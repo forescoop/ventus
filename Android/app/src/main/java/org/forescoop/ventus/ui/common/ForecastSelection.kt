@@ -3,7 +3,7 @@ package org.forescoop.ventus.ui.common
 import com.google.gson.Gson
 import kotlinx.coroutines.flow.first
 import org.forescoop.ventus.data.local.PreferenceStore
-import org.forescoop.ventus.data.remote.openmeteo.ForecastLocations
+import org.forescoop.ventus.data.location.ForecastLocations
 import org.forescoop.ventus.ui.dashboard.SelectedCoordinate
 import org.forescoop.ventus.ui.search.SavedLocation
 import org.forescoop.ventus.ui.search.SpotSearchViewModel
@@ -31,7 +31,7 @@ object ForecastSelection {
             runCatching { gson.fromJson(raw, Array<SavedLocation>::class.java).toList() }.getOrNull()
         }.orEmpty().firstOrNull { it.spotId == spotId && it.latitude != null && it.longitude != null }
         if (saved != null) return SelectedPlace(saved.latitude!!, saved.longitude!!, saved.name, saved.placeDescription, spotId)
-        return ForecastLocations.city(spotId)?.let { SelectedPlace(it.latitude, it.longitude, it.name, it.region, spotId) }
+        return ForecastLocations.city(spotId)?.let { SelectedPlace(it.latitude, it.longitude, it.name, it.localizedRegion, spotId) }
     }
 
     suspend fun knownSpotId(store: PreferenceStore, spotId: String?): String =

@@ -1,6 +1,6 @@
 package org.forescoop.ventus.ui.dashboard
 
-import org.forescoop.ventus.data.remote.openmeteo.ForecastLocations
+import org.forescoop.ventus.data.location.ForecastLocations
 import android.content.Intent
 import android.net.Uri
 import android.text.format.DateUtils
@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -57,7 +58,8 @@ fun ForecastContextHeader(
     lastUpdatedAt: Long?,
     onSelectLocation: () -> Unit,
     onRefresh: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenModels: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val accent = MaterialTheme.colorScheme.primary
@@ -121,6 +123,10 @@ fun ForecastContextHeader(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                }
+                onOpenModels?.let {
+                    HeaderAction(Icons.Outlined.Memory, stringResource(R.string.models_title), it)
+                    Spacer(Modifier.width(VentusSpacing.s))
                 }
                 HeaderAction(Icons.Outlined.Refresh, stringResource(R.string.refresh_forecast), onRefresh)
                 if (hasCoordinate) {
@@ -197,12 +203,11 @@ private fun HeaderAction(
 }
 
 internal fun headerSubtitle(spotForecast: SpotForecast): String {
-    if (spotForecast.isCoordinateLocation) {
-        return listOf(spotForecast.coordinateText, spotForecast.altitude.takeIf { it != 0 }?.let { "$it m" })
-            .filterNotNull()
-            .joinToString(" · ")
-    }
-    return listOfNotNull(spotForecast.countryName?.takeIf { it.isNotBlank() }).joinToString(" · ")
+    spotForecast.countryName?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+    if (!spotForecast.isCoordinateLocation) return ""
+    return listOf(spotForecast.coordinateText, spotForecast.altitude.takeIf { it != 0 }?.let { "$it m" })
+        .filterNotNull()
+        .joinToString(" · ")
 }
 
 private fun localTimeZoneName(spotForecast: SpotForecast): String? {

@@ -27,14 +27,14 @@ APPLE_PLATFORMS = {
 ALL = set(APPLE_PLATFORMS)
 WIDGET_PLATFORMS = {"iOS", "macOS", "watchOS"}
 RULES = [
-    ("Sources/Ventus/Classes/View/TVOS/", {"tvOS"}),
-    ("Sources/Ventus/Classes/View/VisionOS/", {"visionOS"}),
-    ("Sources/Ventus/Classes/View/WatchOS/", {"watchOS"}),
-    ("Sources/Ventus/Classes/View/Widget/", WIDGET_PLATFORMS),
+    ("App/VentusDev/", set()),
     ("Sources/VentusWidgets/", WIDGET_PLATFORMS),
     ("Sources/", ALL),
     ("Package.swift", ALL),
     ("Package.resolved", ALL),
+    ("App/project.yml", ALL),
+    ("App/xcodegen/", ALL),
+    ("App/Scripts/", ALL),
     ("App/Ventus.xcodeproj/", ALL),
     ("App/Ventus/AppDelegate.swift", {"iOS", "macOS", "tvOS"}),
     ("App/Ventus/VisionVentusApp.swift", {"visionOS"}),

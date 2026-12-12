@@ -1,6 +1,7 @@
 package org.forescoop.ventus.ui.common
 
 import android.provider.Settings
+import android.media.AudioManager
 import android.widget.VideoView
 import androidx.core.net.toUri
 import androidx.compose.animation.AnimatedVisibility
@@ -23,9 +24,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -48,29 +46,12 @@ internal object LaunchIntroSession {
 @Composable
 fun LaunchIntroOverlay() {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
     val animationsOff = remember {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
-    var playId by rememberSaveable { mutableIntStateOf(if (!LaunchIntroSession.hasPlayed && !animationsOff) 1 else 0) }
+    val playId by rememberSaveable { mutableIntStateOf(if (!LaunchIntroSession.hasPlayed && !animationsOff) 1 else 0) }
     var visible by rememberSaveable { mutableStateOf(playId > 0) }
     LaunchedEffect(Unit) { LaunchIntroSession.hasPlayed = true }
-    DisposableEffect(lifecycleOwner) {
-        var wasStopped = false
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_STOP -> wasStopped = true
-                Lifecycle.Event.ON_START -> if (wasStopped && !animationsOff) {
-                    wasStopped = false
-                    playId += 1
-                    visible = true
-                }
-                else -> Unit
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
     if (visible) {
         key(playId) {
             val alpha = remember { Animatable(1f) }
@@ -132,6 +113,7 @@ private fun LaunchIntro(onFinish: () -> Unit) {
         AndroidView(
             factory = { ctx ->
                 VideoView(ctx).apply {
+                    setAudioFocusRequest(AudioManager.AUDIOFOCUS_NONE)
                     setVideoURI("android.resource://${context.packageName}/${R.raw.launch_intro}".toUri())
                     setOnPreparedListener { player ->
                         player.setVolume(0f, 0f)

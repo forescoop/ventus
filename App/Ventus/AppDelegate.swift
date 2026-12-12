@@ -8,6 +8,10 @@
 
 import Ventus
 import VentusFirebase
+import VentusProviders
+#if VENTUS_DEV && canImport(VentusWindguru)
+import VentusWindguru
+#endif
 
 #if os(macOS)
 import Cocoa
@@ -16,6 +20,14 @@ import SwiftUI
 @NSApplicationMain
 class AppDelegate: NSObject, NSApplicationDelegate {
     private let environment = AppEnvironment(analytics: VentusFirebase())
+
+    override init() {
+        VentusProviders.register()
+#if VENTUS_DEV && canImport(VentusWindguru)
+        ForecastProviderRegistry.register(WindguruForecastService.option)
+#endif
+        super.init()
+    }
     private var window: NSWindow?
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
@@ -139,6 +151,14 @@ import SwiftUI
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
     let environment = AppEnvironment(analytics: VentusFirebase())
+
+    override init() {
+        VentusProviders.register()
+#if VENTUS_DEV && canImport(VentusWindguru)
+        ForecastProviderRegistry.register(WindguruForecastService.option)
+#endif
+        super.init()
+    }
 
     func application(
         _ application: UIApplication,

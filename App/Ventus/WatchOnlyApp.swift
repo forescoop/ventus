@@ -10,6 +10,10 @@
 import SwiftUI
 import WatchKit
 import Ventus
+import VentusProviders
+#if VENTUS_DEV && canImport(VentusWindguru)
+import VentusWindguru
+#endif
 import VentusFirebase
 
 @main
@@ -25,6 +29,14 @@ struct VentusWatchOnlyApp: App {
 
 class WatchExtensionDelegate: NSObject, WKApplicationDelegate {
     let environment = AppEnvironment(analytics: VentusFirebase())
+
+    override init() {
+        VentusProviders.register()
+#if VENTUS_DEV && canImport(VentusWindguru)
+        ForecastProviderRegistry.register(WindguruForecastService.option)
+#endif
+        super.init()
+    }
 
     func applicationDidFinishLaunching() {
         environment.analytics.configure()

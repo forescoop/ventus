@@ -1,7 +1,7 @@
 # Google Play release
 
-Android phone/tablet and Wear OS ship as version `1.0.0`, independently of
-Apple's `1.1.0`. The package is `org.forescoop.ventus`; phone/tablet require
+Android phone/tablet and Wear OS ship as version `1.2.0`, the same version as
+Apple. The package is `org.forescoop.ventus`; phone/tablet require
 Android 8.0 (API 26) or later and Wear OS requires API 30 or later. Both target
 API 36 and compile against API 37.
 
@@ -18,7 +18,7 @@ commercial plans provide a commercial-use licence and a customer endpoint. Revie
 the current [terms](https://open-meteo.com/en/terms) and [pricing](https://open-meteo.com/en/pricing),
 and confirm that Ventus's distribution and request volume are authorized before
 public release. Record the provider decision and Android-specific sign-off in
-[#336](https://github.com/southfox/ventus/issues/336) and [#365](https://github.com/southfox/ventus/issues/365).
+[#336](https://github.com/forescoop/ventus/issues/336) and [#365](https://github.com/forescoop/ventus/issues/365).
 Do not ship a reusable provider key in the Android app.
 
 The [Ventus privacy policy](https://ventus.ar/privacy/) describes the Android
@@ -50,11 +50,12 @@ configuration before submission.
 The manual **Android release** workflow runs Android CI, builds signed AABs and
 uploads them to the selected phone and Wear OS tracks. First merge the reviewed
 release-preparation PR into `dev`. Then tag the approved RC snapshot on `dev` as
-`v1.0.0-rc.N` and dispatch the production submission from that tag. After Google
-approves the release, merge that same snapshot to `master` and tag it `v1.0.0`.
-These Android tags do not change Apple's release tags. See
-[#260](https://github.com/southfox/ventus/issues/260) and
-[#365](https://github.com/southfox/ventus/issues/365).
+`v1.2.0-rc.N` (shared with Apple) and dispatch the production submission from that
+tag; the workflow refuses any other ref. After Google approves the release, merge
+that same snapshot to `master` and tag it `v1.2.0`. Tag ventus-core and ventus-openmeteo at the commits
+pinned in `Android/dependencies.properties` too. See
+[#260](https://github.com/forescoop/ventus/issues/260) and
+[#365](https://github.com/forescoop/ventus/issues/365).
 
 ## Play Console setup and checks
 
@@ -90,4 +91,4 @@ and Wear OS screenshots in Play Console.
 Before production, record the candidate SHA, CI/security results, signed AAB
 version codes, upload-certificate checks, and phone/tablet/watch install and
 upgrade results. Follow the Open-Meteo, migration, link, accessibility, offline
-and regression checklist in [#365](https://github.com/southfox/ventus/issues/365).
+and regression checklist in [#365](https://github.com/forescoop/ventus/issues/365).
