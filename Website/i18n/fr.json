@@ -86,7 +86,22 @@
     "Who makes it": "Qui la fait",
     "under the MIT license. The license covers the Ventus software only, not weather data or third-party trademarks.": "sous licence MIT. La licence couvre uniquement le logiciel Ventus, pas les données météo ni les marques de tiers.",
     "Ventus for iPhone, iPad, Mac and Apple Watch uses Firebase Analytics and Crashlytics to understand app usage and diagnose reliability issues. These services may process a device-generated identifier, diagnostic data, and app interaction data; they never receive the coordinates of your locations. Ventus for Android and Wear OS uses Firebase Remote Config to download app settings, which processes a Firebase installation identifier; it does not use analytics or advertising. Ventus does not sell personal information.": "Ventus pour iPhone, iPad, Mac et Apple Watch utilise Firebase Analytics et Crashlytics pour comprendre l’utilisation de l’app et diagnostiquer les problèmes de fiabilité. Ces services peuvent traiter un identifiant généré par l’appareil, des données de diagnostic et des données d’interaction avec l’app ; ils ne reçoivent jamais les coordonnées de vos lieux. Ventus pour Android et Wear OS utilise Firebase Remote Config pour télécharger les réglages de l'app, ce qui traite un identifiant d'installation Firebase ; il n'utilise ni analyse ni publicité. Ventus ne vend pas de données personnelles.",
-    "Coming soon to Google Play": "Bientôt sur Google Play"
+    "Coming soon to Google Play": "Bientôt sur Google Play",
+    "What’s new in Ventus": "Nouveautés de Ventus",
+    "What’s new": "Nouveautés",
+    "New in 1.2": "Nouveau dans 1.2",
+    "Coming soon in 1.3": "Bientôt dans 1.3",
+    "Ventus on Android and Wear OS": "Ventus sur Android et Wear OS",
+    "Choose forecast models, each with a short description": "Choisissez les modèles de prévision, chacun avec une courte description",
+    "Models button on Dashboard, Grid, Graph and Overview": "Bouton Modèles dans Tableau de bord, Grille, Graphique et Aperçu",
+    "Country or region under city names": "Pays ou région sous le nom de la ville",
+    "Moon phase, moonrise and moonset": "Phase de la lune, lever et coucher de lune",
+    "Faster, more reliable forecasts": "Prévisions plus rapides et plus fiables",
+    "Activities: ski, trekking, kayak, fly fishing and more": "Activités : ski, trekking, kayak, pêche à la mouche et plus",
+    "New Apple TV design": "Nouveau design pour Apple TV",
+    "New app icons": "Nouvelles icônes d’app",
+    "See": "Découvrez",
+    "what’s new and what’s coming": "les nouveautés et ce qui arrive"
   },
   "regions": {
     "Africa": "Afrique",
