@@ -50,9 +50,23 @@ fun ForecastGraphScreen(
     onCurrentLocationClick: () -> Unit,
     onNavigateBack: () -> Unit,
     lastUpdatedAt: Long? = null,
-    onRefresh: () -> Unit = {}
+    onRefresh: () -> Unit = {},
+    isUpdating: Boolean = false,
+    onStopUpdating: (() -> Unit)? = null
 ) {
     val points = remember(spotForecast, tempUnit, hourStep) { createPoints(spotForecast, tempUnit, hourStep) }
+    val morph = remember { androidx.compose.animation.core.Animatable(1f) }
+    var fromPoints by remember { mutableStateOf(points) }
+    var lastPoints by remember { mutableStateOf(points) }
+    LaunchedEffect(points) {
+        if (points != lastPoints) {
+            fromPoints = blendGraphPoints(fromPoints, lastPoints, morph.value)
+            lastPoints = points
+            morph.snapTo(0f)
+            morph.animateTo(1f, androidx.compose.animation.core.tween(600, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        }
+    }
+    val shownPoints = if (morph.value >= 1f) points else blendGraphPoints(fromPoints, points, morph.value)
     val windStops = remember(windColors) { ForecastGraphScale.stopsFrom(windColors, thresholdScale = 1 / 1.852) }
     val temperatureStops = remember(temperatureColors) { ForecastGraphScale.stopsFrom(temperatureColors, thresholdScale = 1.0) }
     val locationPermissionState = rememberPermissionState(
@@ -72,6 +86,8 @@ fun ForecastGraphScreen(
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             VentusTopBar(
                 currentRoute = "graph",
+                onRefresh = onRefresh,
+                onOpenModels = onOpenModels,
                 onNavigateToDashboard = onNavigateToDashboard,
                 onNavigateToGrid = onNavigateToGrid,
                 onNavigateToGraph = onNavigateToGraph,
@@ -90,8 +106,8 @@ fun ForecastGraphScreen(
                 spotForecast = spotForecast,
                 lastUpdatedAt = lastUpdatedAt,
                 onSelectLocation = onNavigateToSearch,
-                onRefresh = onRefresh,
-                onOpenModels = onOpenModels
+                isUpdating = isUpdating,
+                onStopUpdating = onStopUpdating
             )
 
             if (points.isEmpty()) {
@@ -99,9 +115,32 @@ fun ForecastGraphScreen(
                     Text(stringResource(R.string.graph_unavailable))
                 }
             } else {
-                ForecastGraphContent(points, tempUnit, windStops, temperatureStops, timeZone = spotForecast.tz)
+                ForecastGraphContent(shownPoints, tempUnit, windStops, temperatureStops, timeZone = spotForecast.tz)
             }
         }
+    }
+}
+
+private fun blendGraphPoints(from: List<ForecastGraphPoint>, to: List<ForecastGraphPoint>, t: Float): List<ForecastGraphPoint> {
+    if (t >= 1f || from.isEmpty()) return to
+    val old = from.associateBy { it.id }
+    fun mix(a: Double, b: Double) = a + (b - a) * t
+    fun mix(a: Double?, b: Double?) = if (a != null && b != null) mix(a, b) else b
+    return to.map { point ->
+        val start = old[point.id] ?: return@map point
+        point.copy(
+            wind = mix(start.wind, point.wind),
+            gust = mix(start.gust, point.gust),
+            cloudCover = mix(start.cloudCover, point.cloudCover),
+            humidity = mix(start.humidity, point.humidity),
+            pressure = mix(start.pressure, point.pressure),
+            temperature = mix(start.temperature, point.temperature),
+            precipitation = mix(start.precipitation, point.precipitation),
+            wave = mix(start.wave, point.wave),
+            cloudCoverLow = mix(start.cloudCoverLow, point.cloudCoverLow),
+            cloudCoverMid = mix(start.cloudCoverMid, point.cloudCoverMid),
+            cloudCoverHigh = mix(start.cloudCoverHigh, point.cloudCoverHigh)
+        )
     }
 }
 
