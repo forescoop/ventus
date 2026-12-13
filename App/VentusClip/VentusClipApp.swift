@@ -76,6 +76,7 @@ private struct VentusClipForecastView: View {
     let forecast: SpotForecast
     let units: ForecastUnitPreferences
     let onGetApp: () -> Void
+    @Environment(\.locale) private var locale
 
     private var hour: String? { forecast.currentForecastHour }
     private var data: Forecast? { forecast.forecast }
@@ -196,7 +197,7 @@ private struct VentusClipForecastView: View {
     }
 
     private func hourLabel(_ hour: String) -> String {
-        forecast.forecastDate(hour: hour)?.formatted(.dateTime.hour()) ?? hour
+        forecast.forecastDate(hour: hour)?.forecastTime(.compactHour, locale: locale) ?? hour
     }
 }
 

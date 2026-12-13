@@ -1,6 +1,5 @@
 package org.forescoop.ventus.ui.common
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
@@ -13,7 +12,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -27,9 +25,7 @@ import androidx.compose.ui.unit.dp
 import org.forescoop.ventus.ui.R
 import org.forescoop.ventus.data.model.SpotForecast
 import org.forescoop.ventus.ui.theme.VentusSpacing
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import java.util.TimeZone
 
 @Composable
@@ -39,19 +35,18 @@ fun ForecastHourSelector(
     step: Int,
     onHourSelected: (String) -> Unit
 ) {
-    val context = LocalContext.current
     val current = forecast.currentForecastHour
     val hours = forecast.dashboardHours(step)
     val selection = nearestHour(selectedHour, hours) ?: current?.takeIf { it in hours } ?: hours.firstOrNull()
     val index = hours.indexOf(selection)
     var expanded by remember { mutableStateOf(false) }
     val accent = MaterialTheme.colorScheme.primary
-    val is24Hour = DateFormat.is24HourFormat(context)
+    val is24Hour = use24HourClock()
     val hoursSuffix = stringResource(R.string.hours_suffix)
     val today = stringResource(R.string.today)
 
     fun label(hour: String): String {
-        val date = forecast.forecastDate(hour) ?: return "%02d:00".format((hour.toIntOrNull() ?: 0) % 24)
+        val date = forecast.forecastDate(hour) ?: return ClockFormat.formatClockText("${(hour.toIntOrNull() ?: 0) % 24}:00", is24Hour)
         val day = if (ForecastDateFormatter.isToday(date, forecast.tz)) today
                   else ForecastDateFormatter.formatDay(date, forecast.tz)
         return "$day, ${hourText(date, forecast.tz, is24Hour, hoursSuffix)}"
@@ -141,11 +136,8 @@ fun ForecastHourSelector(
 
 private fun hourText(date: Date, timeZone: String?, is24Hour: Boolean, suffix: String): String {
     val tz = timeZone?.let { TimeZone.getTimeZone(it) } ?: TimeZone.getDefault()
-    val locale = Locale.getDefault()
-    val pattern = DateFormat.getBestDateTimePattern(locale, if (is24Hour) "HH" else "ha")
-    val formatter = SimpleDateFormat(pattern, locale).apply { this.timeZone = tz }
-    val text = formatter.format(date)
-    return if (is24Hour && !text.any { !it.isDigit() }) text + suffix else text
+    val text = ClockFormat.format(date, tz, is24Hour, minutes = false)
+    return if (is24Hour && text.all { it.isDigit() }) text + suffix else text
 }
 
 internal fun nearestHour(hour: String?, hours: List<String>): String? {

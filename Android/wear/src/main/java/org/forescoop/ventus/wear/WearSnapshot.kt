@@ -1,6 +1,9 @@
 package org.forescoop.ventus.wear
 
 import android.content.Context
+import android.text.format.DateFormat
+import java.util.Date
+import java.util.TimeZone
 import androidx.core.content.edit
 import com.google.gson.Gson
 import kotlinx.coroutines.CancellationException
@@ -15,6 +18,7 @@ import org.forescoop.ventus.data.provider.ForecastProviderRegistry
 import org.forescoop.ventus.data.provider.ForecastUnavailableException
 import org.forescoop.ventus.openmeteo.OpenMeteoForecastProvider
 import org.forescoop.ventus.metno.MetNorwayForecastProvider
+import org.forescoop.ventus.ui.common.ClockFormat
 
 data class WearSnapshotHour(
     val label: String,
@@ -24,8 +28,16 @@ data class WearSnapshotHour(
     val directionDegrees: Double?,
     val directionName: String?,
     val temperatureCelsius: Double?,
-    val symbolName: String
-)
+    val symbolName: String,
+    val dateMillis: Long? = null,
+    val timeZone: String? = null
+) {
+    fun timeText(use24Hour: Boolean): String {
+        val millis = dateMillis?.takeIf { it > 0 } ?: return time
+        val zone = timeZone?.let { TimeZone.getTimeZone(it) } ?: TimeZone.getDefault()
+        return ClockFormat.formatHour(Date(millis), zone, use24Hour)
+    }
+}
 
 data class WearSnapshot(
     val spotId: String,
@@ -44,6 +56,7 @@ data class WearSnapshot(
         fun from(
             forecast: SpotForecast,
             spotId: String,
+            use24Hour: Boolean,
             fetchedAtMillis: Long = System.currentTimeMillis(),
             limit: Int = 8
         ): WearSnapshot =
@@ -52,15 +65,19 @@ data class WearSnapshot(
                 spotName = forecast.locationDisplayName(),
                 fetchedAtMillis = fetchedAtMillis,
                 hours = forecast.upcomingHours(limit).map {
+                    val date = forecast.forecastDate(it.hour)
+                    val zone = forecast.tz?.let { id -> TimeZone.getTimeZone(id) } ?: TimeZone.getDefault()
                     WearSnapshotHour(
-                        label = forecast.hourLabel(it.hour),
-                        time = forecast.hourLabel(it.hour, skeleton = "jm"),
+                        label = forecast.hourLabel(it.hour, use24Hour),
+                        time = date?.let { d -> ClockFormat.formatHour(d, zone, use24Hour) } ?: it.hour,
                         windKnots = it.windKnots,
                         gustKnots = it.gustKnots,
                         directionDegrees = it.directionDegrees,
                         directionName = it.directionName,
                         temperatureCelsius = it.temperatureCelsius,
-                        symbolName = it.symbolName
+                        symbolName = it.symbolName,
+                        dateMillis = date?.time,
+                        timeZone = forecast.tz
                     )
                 }
             )
@@ -125,7 +142,7 @@ object WearForecastSource {
         val stored = snapshot(context)
         if (stored != null && stored.spotId == spotId && stored.isFresh()) return stored
         return try {
-            val fresh = WearSnapshot.from(forecast(context, spotId), spotId)
+            val fresh = WearSnapshot.from(forecast(context, spotId), spotId, DateFormat.is24HourFormat(context))
             if (!isCurrent(context, fresh)) return selectedSnapshot(context)
             fresh.also { save(context, it) }
         } catch (e: CancellationException) {

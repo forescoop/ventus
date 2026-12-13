@@ -222,7 +222,7 @@ fun ForecastColumn(
         is GridHour.Forecast -> spotForecast.forecastDate(gridHour.hour)
         is GridHour.SunEvent -> gridHour.date
     }
-    val hourLabel = ForecastDateFormatter.formatHour(LocalContext.current, date, spotForecast.tz)
+    val hourLabel = ForecastDateFormatter.formatHour(date, spotForecast.tz, use24HourClock())
     
     val hasWaveData = forecast.waveHeight("0") != null
 

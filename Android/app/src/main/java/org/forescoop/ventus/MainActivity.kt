@@ -127,6 +127,7 @@ class MainActivity : AppCompatActivity() {
         val preferenceStore = org.forescoop.ventus.data.local.PreferenceStore(app)
         setContent {
             val themeKey by preferenceStore.getString(org.forescoop.ventus.data.local.PreferenceStore.KEY_THEME_TYPE).collectAsState(initial = null)
+            org.forescoop.ventus.ui.common.ProvideClockFormat {
             VentusTheme(palette = org.forescoop.ventus.ui.theme.VentusPalette.from(themeKey)) {
                 val navController = rememberNavController()
                 val dashboardViewModel: DashboardViewModel = viewModel(
@@ -427,6 +428,7 @@ class MainActivity : AppCompatActivity() {
                 org.forescoop.ventus.ui.common.LaunchIntroOverlay()
                 org.forescoop.ventus.ui.common.RemoteNotices()
                 }
+            }
             }
         }
     }

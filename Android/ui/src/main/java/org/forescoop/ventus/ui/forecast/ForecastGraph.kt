@@ -125,7 +125,8 @@ fun ForecastGraphContent(
         var chipWidth by remember { mutableStateOf(0) }
         val scope = rememberCoroutineScope()
         val selectedSample = selectedIndex?.let { samples.getOrNull(it) }
-        val selectedLabel = selectedSample?.let { ForecastDateFormatter.formatHour(context, it.date, timeZone) }
+        val use24Hour = use24HourClock()
+        val selectedLabel = selectedSample?.let { ForecastDateFormatter.formatHour(it.date, timeZone, use24Hour) }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -151,7 +152,7 @@ fun ForecastGraphContent(
                         }
                     }
             ) {
-                drawForecastGraph(samples, events, textMeasurer, colors, visibleLayers, selectedIndex, selectedLabel)
+                drawForecastGraph(samples, events, textMeasurer, colors, visibleLayers, selectedIndex, selectedLabel, use24Hour)
             }
             selectedSample?.let { sample ->
                 val first = samples.first()
@@ -166,7 +167,7 @@ fun ForecastGraphContent(
                     val isLeading = markerX < visibleLeft
                     val chipX = if (isLeading) visibleLeft + 4.dp else visibleRight - 4.dp - with(density) { chipWidth.toDp() }
                     GraphOffscreenChip(
-                        label = "${ForecastDateFormatter.formatDayTitle(sample.date, timeZone, compact = true)} ${ForecastDateFormatter.formatHour(context, sample.date, timeZone)} · ${formatWindSpeed(sample.wind, windUnit)}",
+                        label = "${ForecastDateFormatter.formatDayTitle(sample.date, timeZone, compact = true)} ${ForecastDateFormatter.formatHour(sample.date, timeZone, use24Hour)} · ${formatWindSpeed(sample.wind, windUnit)}",
                         isLeading = isLeading,
                         modifier = Modifier.offset(x = chipX, y = 44.dp).onSizeChanged { chipWidth = it.width },
                         onClick = {
@@ -312,7 +313,7 @@ private fun GraphValuesCard(
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(
-                ForecastDateFormatter.formatDay(sample.date, timeZone) + " · " + ForecastDateFormatter.formatHour(context, sample.date, timeZone),
+                ForecastDateFormatter.formatDay(sample.date, timeZone) + " · " + ForecastDateFormatter.formatHour(sample.date, timeZone, use24HourClock()),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -386,7 +387,8 @@ private fun DrawScope.drawForecastGraph(
     colors: ForecastGraphColors,
     visible: Set<GraphLayer> = GraphLayer.entries.toSet(),
     selectedIndex: Int? = null,
-    selectedLabel: String? = null
+    selectedLabel: String? = null,
+    use24Hour: Boolean = true
 ) {
     if (samples.isEmpty()) return
     val inset = GraphHorizontalInset.toPx()
@@ -504,7 +506,7 @@ private fun DrawScope.drawForecastGraph(
     while (hourCalendar.timeInMillis <= end) {
         val hour = hourCalendar.get(Calendar.HOUR_OF_DAY)
         if (hourCalendar.timeInMillis >= start && hour % 3 == 0) {
-            drawCentered("${hour}h", Offset(xAt(hourCalendar.timeInMillis), 27.dp.toPx()), TextStyle(fontSize = 10.sp, color = colors.secondaryText))
+            drawCentered(ClockFormat.formatHour(hourCalendar.time, hourCalendar.timeZone, use24Hour), Offset(xAt(hourCalendar.timeInMillis), 27.dp.toPx()), TextStyle(fontSize = 10.sp, color = colors.secondaryText))
         }
         hourCalendar.add(Calendar.HOUR_OF_DAY, 1)
     }

@@ -69,6 +69,7 @@ import org.forescoop.ventus.ui.common.WeatherColorScale
 import org.forescoop.ventus.ui.common.WindSpeedUnit
 import org.forescoop.ventus.ui.common.conditionImageVector
 import org.forescoop.ventus.ui.common.formatWindDirection
+import org.forescoop.ventus.ui.common.use24HourClock
 import org.forescoop.ventus.ui.dashboard.ForecastContextHeader
 import org.forescoop.ventus.ui.dashboard.parseMarkdown
 import org.forescoop.ventus.ui.theme.VentusShapes
@@ -264,7 +265,7 @@ private fun HourlySection(spotForecast: SpotForecast, units: OverviewUnits) {
                 val direction = weather.windDirection(h)
                 val freezing = weather.freezingLevelHeightInMeters(h)
                 val precip = weather.precipitation(h) ?: weather.precipitation1(h)
-                val timeLabel = if (isNow) nowLabel else ForecastDateFormatter.formatHour(context, spotForecast.forecastDate(h), spotForecast.tz)
+                val timeLabel = if (isNow) nowLabel else ForecastDateFormatter.formatHour(spotForecast.forecastDate(h), spotForecast.tz, use24HourClock())
                 val cells = listOf(
                     temp?.let { "${Temperature(it).value(units.temperature).roundToInt()}°" } ?: "—",
                     wind?.let { "${Knots(it).value(units.wind).roundToInt()}" } ?: "—",

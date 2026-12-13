@@ -56,7 +56,8 @@ object ForecastWidgetEntryBuilder {
         context: Context,
         forecast: SpotForecast,
         prefs: ForecastUnitPreferences,
-        updatedAtMillis: Long = System.currentTimeMillis()
+        updatedAtMillis: Long = System.currentTimeMillis(),
+        use24Hour: Boolean = android.text.format.DateFormat.is24HourFormat(context)
     ): ForecastWidgetEntry {
         val hour = forecast.currentForecastHour ?: forecast.availableForecastHours.firstOrNull() ?: "0"
         val weather = forecast.forecast
@@ -82,7 +83,7 @@ object ForecastWidgetEntryBuilder {
         val hourly = forecast.overviewHours(limit = 11).drop(1).map { h ->
             val t = weather?.temperatureReal(h) ?: weather?.temperature(h) ?: 0.0
             ForecastWidgetHour(
-                label = ForecastDateFormatter.formatHour(context, forecast.forecastDate(h), forecast.tz),
+                label = ForecastDateFormatter.formatHour(forecast.forecastDate(h), forecast.tz, use24Hour),
                 symbolName = forecast.weatherSymbolName(h),
                 temperature = degrees(t),
                 temperatureCelsius = t,
@@ -109,7 +110,7 @@ object ForecastWidgetEntryBuilder {
             )
         }
 
-        val updated = ForecastDateFormatter.formatHour(context, java.util.Date(updatedAtMillis), null)
+        val updated = ForecastDateFormatter.formatTime(java.util.Date(updatedAtMillis), null, use24Hour)
 
         return ForecastWidgetEntry(
             locationName = forecast.displayName,

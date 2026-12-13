@@ -87,7 +87,7 @@ class WearForecastViewModel(application: Application) : AndroidViewModel(applica
             WearSurfaces.requestUpdate(context)
             return
         }
-        WearForecastSource.save(context, WearSnapshot.from(entry.forecast, spotId, entry.fetchedAtMillis))
+        WearForecastSource.save(context, WearSnapshot.from(entry.forecast, spotId, android.text.format.DateFormat.is24HourFormat(context), entry.fetchedAtMillis))
     }
 
     fun selectHour(hour: String?) {

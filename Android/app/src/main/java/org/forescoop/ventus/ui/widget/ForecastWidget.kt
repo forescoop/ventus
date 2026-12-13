@@ -2,6 +2,7 @@ package org.forescoop.ventus.ui.widget
 
 import org.forescoop.ventus.ui.R as UiR
 import android.content.Context
+import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -44,7 +45,10 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.forescoop.ventus.MainActivity
 import org.forescoop.ventus.R
 import org.forescoop.ventus.VentusApplication
@@ -476,14 +480,23 @@ private fun LargeWidget(entry: ForecastWidgetEntry, colors: WidgetColors) {
     }
 }
 
-class ForecastWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = ForecastWidget()
+open class ClockAwareWidgetReceiver(override val glanceAppWidget: GlanceAppWidget) : GlanceAppWidgetReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action != Intent.ACTION_TIME_CHANGED && intent.action != Intent.ACTION_TIMEZONE_CHANGED) return
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.Default).launch {
+            try {
+                runCatching { glanceAppWidget.updateAll(context) }
+            } finally {
+                pending.finish()
+            }
+        }
+    }
 }
 
-class MediumForecastWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = MediumForecastWidget()
-}
+class ForecastWidgetReceiver : ClockAwareWidgetReceiver(ForecastWidget())
 
-class LargeForecastWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = LargeForecastWidget()
-}
+class MediumForecastWidgetReceiver : ClockAwareWidgetReceiver(MediumForecastWidget())
+
+class LargeForecastWidgetReceiver : ClockAwareWidgetReceiver(LargeForecastWidget())

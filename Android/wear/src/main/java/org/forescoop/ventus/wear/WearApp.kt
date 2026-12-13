@@ -66,6 +66,7 @@ import org.forescoop.ventus.ui.common.Temperature
 import org.forescoop.ventus.ui.common.TemperatureUnit
 import org.forescoop.ventus.ui.common.WindSpeedUnit
 import org.forescoop.ventus.ui.common.conditionImageVector
+import org.forescoop.ventus.ui.common.use24HourClock
 
 private object Routes {
     const val DASHBOARD = "dashboard"
@@ -145,7 +146,7 @@ private fun DashboardScreen(
                     val hours = forecast.upcomingHours()
                     val current = hours.firstOrNull { it.hour == state.selectedHour } ?: hours.firstOrNull()
                     if (current != null) {
-                        item { Text(forecast.hourLabel(current.hour), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        item { Text(forecast.hourLabel(current.hour, use24HourClock()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         item { WindSummary(current, state.windUnit) }
                         item { ConditionRow(current, state.temperatureUnit) }
                     }
@@ -265,7 +266,7 @@ private fun HourButton(forecast: SpotForecast, hour: WearHour, state: WearUiStat
             )
         }
     ) {
-        Text(forecast.hourLabel(hour.hour), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(forecast.hourLabel(hour.hour, use24HourClock()), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

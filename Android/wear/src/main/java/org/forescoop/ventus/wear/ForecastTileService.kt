@@ -76,7 +76,7 @@ class ForecastTileService : TileService() {
                     next.addContent(
                         LayoutElementBuilders.Column.Builder()
                             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
-                            .addContent(text(hour.time, 10f, SECONDARY))
+                            .addContent(text(hour.timeText(android.text.format.DateFormat.is24HourFormat(context)), 10f, SECONDARY))
                             .addContent(text(temperatureText(hour.temperatureCelsius, temperatureUnit), 14f, temperatureColor(hour.temperatureCelsius), bold = true))
                             .addContent(text(windText(hour.windKnots, windUnit), 10f, SECONDARY))
                             .build()

@@ -429,7 +429,8 @@ object ForecastIntelligence {
         }
 
         private fun getHourLabel(context: Context, hour: String, forecast: SpotForecast, locale: Locale): String {
-            val date = forecast.forecastDate(hour) ?: return String.format("%02d:00", (hour.toIntOrNull() ?: 0) % 24)
+            val date = forecast.forecastDate(hour)
+                ?: return ClockFormat.formatClockText("${(hour.toIntOrNull() ?: 0) % 24}:00", android.text.format.DateFormat.is24HourFormat(context), locale)
             val zone = spotTimeZone(forecast)
             val now = Calendar.getInstance(zone)
             val forecastCal = Calendar.getInstance(zone).apply { time = date }
