@@ -26,8 +26,12 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.state.updateAppWidgetState
-import androidx.glance.appwidget.updateAll
 import androidx.glance.currentState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
@@ -85,10 +89,17 @@ object ForecastWidgetUpdater {
     val spotKey = ActionParameters.Key<String>(EXTRA_SPOT_ID)
 
     suspend fun refresh(context: Context) {
-        val manager = GlanceAppWidgetManager(context)
-        if (manager.getGlanceIds(ForecastWidget::class.java).isNotEmpty()) ForecastWidget().updateAll(context)
-        if (manager.getGlanceIds(MediumForecastWidget::class.java).isNotEmpty()) MediumForecastWidget().updateAll(context)
-        if (manager.getGlanceIds(LargeForecastWidget::class.java).isNotEmpty()) LargeForecastWidget().updateAll(context)
+        refresh(context, ForecastWidget())
+        refresh(context, MediumForecastWidget())
+        refresh(context, LargeForecastWidget())
+    }
+
+    suspend fun refresh(context: Context, widget: GlanceAppWidget) {
+        val now = System.currentTimeMillis()
+        GlanceAppWidgetManager(context).getGlanceIds(widget.javaClass).forEach { id ->
+            updateAppWidgetState(context, id) { it[WIDGET_REFRESH_KEY] = now }
+            widget.update(context, id)
+        }
     }
 }
 
@@ -123,6 +134,20 @@ open class ForecastWidget(private val kind: WidgetKind = WidgetKind.SMALL) : Gla
     override val sizeMode: SizeMode = if (kind == WidgetKind.SMALL) SizeMode.Single else SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val initial = loadEntry(context)
+        provideContent {
+            val refreshedAt = currentState(WIDGET_REFRESH_KEY)
+            var loaded by remember { mutableStateOf(initial) }
+            LaunchedEffect(refreshedAt) {
+                if (refreshedAt != null) loaded = loadEntry(context)
+            }
+            GlanceTheme {
+                ForecastWidgetContent(loaded.first, WidgetColors.from(loaded.second), kind)
+            }
+        }
+    }
+
+    private suspend fun loadEntry(context: Context): Pair<ForecastWidgetEntry, VentusPalette> {
         val app = context.applicationContext as VentusApplication
         val provider = app.forecastProvider
         val prefs = PreferenceStore(context)
@@ -138,9 +163,7 @@ open class ForecastWidget(private val kind: WidgetKind = WidgetKind.SMALL) : Gla
             waveHeightUnit = WaveHeightUnit.fromPreference(prefs.getString(PreferenceStore.KEY_WAVE_HEIGHT_UNIT).first())
         )
         val palette = VentusPalette.from(prefs.getString(PreferenceStore.KEY_THEME_TYPE).first())
-
-        val updatedAt = System.currentTimeMillis()
-        val entryFor: (Boolean) -> ForecastWidgetEntry = try {
+        val entry = try {
             requireNotNull(place)
             val mixMode = PrecipitationMixMode.from(prefs.getString(ForecastPrecipitationSettings.KEY_MIX_MODE).first())
             val selectedModels = ForecastModelSelection.selection(prefs.getString(place.modelSelectionKey).first())
@@ -148,25 +171,15 @@ open class ForecastWidget(private val kind: WidgetKind = WidgetKind.SMALL) : Gla
                 .withMix(mixMode)
                 .restrictedTo(selectedModels)
                 .withMix(mixMode)
-            val sources = provider.sourceShortNames(selectedModels)
+            val built = ForecastWidgetEntryBuilder.build(context, forecast, unitPreferences)
             val name = place.name?.takeIf { it.isNotBlank() }
-            ;{ use24Hour: Boolean ->
-                val built = ForecastWidgetEntryBuilder.build(context, forecast, unitPreferences, updatedAt, use24Hour)
-                val sourced = built.copy(sources = sources)
-                if (name != null) sourced.copy(locationName = name, insight = sourced.insight.replace(sourced.locationName, name)) else sourced
-            }
+            val sourced = built.copy(sources = provider.sourceShortNames(selectedModels))
+            if (name != null) sourced.copy(locationName = name, insight = sourced.insight.replace(sourced.locationName, name)) else sourced
         } catch (e: Exception) {
-            val placeholder = ForecastWidgetEntry.placeholder.copy(errorMessage = context.getString(UiR.string.forecast_unavailable), spotId = spotId)
-            ;{ _: Boolean -> placeholder }
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            ForecastWidgetEntry.placeholder.copy(errorMessage = context.getString(UiR.string.forecast_unavailable), spotId = spotId)
         }
-
-        provideContent {
-            currentState(CLOCK_CHANGED_KEY)
-            val entry = entryFor(android.text.format.DateFormat.is24HourFormat(context))
-            GlanceTheme {
-                ForecastWidgetContent(entry, WidgetColors.from(palette), kind)
-            }
-        }
+        return entry to palette
     }
 }
 
@@ -490,7 +503,7 @@ private fun LargeWidget(entry: ForecastWidgetEntry, colors: WidgetColors) {
     }
 }
 
-private val CLOCK_CHANGED_KEY = longPreferencesKey("clock_changed")
+internal val WIDGET_REFRESH_KEY = longPreferencesKey("widget_refreshed_at")
 
 open class ClockAwareWidgetReceiver(override val glanceAppWidget: GlanceAppWidget) : GlanceAppWidgetReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -499,12 +512,7 @@ open class ClockAwareWidgetReceiver(override val glanceAppWidget: GlanceAppWidge
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                runCatching {
-                    GlanceAppWidgetManager(context).getGlanceIds(glanceAppWidget.javaClass).forEach { id ->
-                        updateAppWidgetState(context, id) { it[CLOCK_CHANGED_KEY] = System.currentTimeMillis() }
-                        glanceAppWidget.update(context, id)
-                    }
-                }
+                runCatching { ForecastWidgetUpdater.refresh(context, glanceAppWidget) }
             } finally {
                 pending.finish()
             }

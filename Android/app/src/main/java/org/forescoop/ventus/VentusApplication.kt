@@ -11,6 +11,9 @@ import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.forescoop.ventus.analytics.AnalyticsLogging
@@ -21,6 +24,7 @@ import org.forescoop.ventus.data.model.PrecipitationMixMode
 import org.forescoop.ventus.data.remote.RemoteConfigSync
 import org.forescoop.ventus.data.provider.ForecastProvider
 import org.forescoop.ventus.data.provider.ForecastProviderRegistry
+import org.forescoop.ventus.ui.widget.ForecastWidgetUpdater
 import org.forescoop.ventus.openmeteo.OpenMeteoForecastProvider
 import org.forescoop.ventus.metno.MetNorwayForecastProvider
 
@@ -60,6 +64,22 @@ class VentusApplication : Application() {
                 prefs.getBoolean(PreferenceStore.KEY_MOON_PHASES, true).collect {
                     org.forescoop.ventus.data.model.ForecastMoonCalendar.isEnabled = it
                 }
+            }
+            launch {
+                combine(
+                    listOf(
+                        PreferenceStore.KEY_WIND_UNIT,
+                        PreferenceStore.KEY_TEMP_UNIT,
+                        PreferenceStore.KEY_PRECIP_UNIT,
+                        PreferenceStore.KEY_FREEZING_LEVEL_UNIT,
+                        PreferenceStore.KEY_PRESSURE_UNIT,
+                        PreferenceStore.KEY_WAVE_HEIGHT_UNIT,
+                        PreferenceStore.KEY_THEME_TYPE
+                    ).map { prefs.getString(it) }
+                ) { it.toList() }
+                    .distinctUntilChanged()
+                    .drop(1)
+                    .collect { runCatching { ForecastWidgetUpdater.refresh(this@VentusApplication) } }
             }
             val lang = prefs.getString(PreferenceStore.KEY_LANGUAGE_CODE).first()
             if (lang != null && lang != "System") {
