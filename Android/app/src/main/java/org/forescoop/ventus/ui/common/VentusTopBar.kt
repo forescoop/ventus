@@ -186,11 +186,6 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                 TextButton(onClick = { runCatching { uriHandler.openUri(org.forescoop.ventus.data.remote.RemoteSettings.current.websiteUrl) } }) {
                     Text(stringResource(R.string.about_website))
                 }
-                Text(stringResource(R.string.help_also_apple_title), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(R.string.about_also_apple), style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = { runCatching { uriHandler.openUri(org.forescoop.ventus.data.remote.RemoteSettings.current.appStoreUrl) } }) {
-                    Text(stringResource(R.string.store_app_store))
-                }
                 Text(stringResource(R.string.about_launch_video), style = MaterialTheme.typography.titleSmall)
                 TextButton(onClick = { uriHandler.openUri("https://www.pexels.com/video/dramatic-storm-clouds-over-torres-del-paine-37271731/") }) {
                     Text(stringResource(R.string.about_launch_video_title))
