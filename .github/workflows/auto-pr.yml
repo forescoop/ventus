@@ -2,7 +2,7 @@ name: Auto PR
 
 on:
   push:
-    branches-ignore: [dev, master, main]
+    branches-ignore: [dev, master, main, "release/**"]
 
 concurrency:
   group: auto-pr-${{ github.ref }}
