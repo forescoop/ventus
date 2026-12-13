@@ -205,6 +205,8 @@ schemes:
         VentusIOS: all
     run:
       config: Debug
+      enableGPUFrameCaptureMode: disabled
+      enableGPUValidationMode: disabled
     test:
       config: Debug
     profile:
@@ -219,6 +221,8 @@ schemes:
         VentusMacOS: all
     run:
       config: Debug
+      enableGPUFrameCaptureMode: disabled
+      enableGPUValidationMode: disabled
     test:
       config: Debug
     profile:
@@ -233,6 +237,8 @@ schemes:
         VentusTVOS: all
     run:
       config: Debug
+      enableGPUFrameCaptureMode: disabled
+      enableGPUValidationMode: disabled
     test:
       config: Debug
     profile:
@@ -247,6 +253,8 @@ schemes:
         VentusVisionOS: all
     run:
       config: Debug
+      enableGPUFrameCaptureMode: disabled
+      enableGPUValidationMode: disabled
     test:
       config: Debug
     profile:
@@ -261,6 +269,8 @@ schemes:
         VentusWatchOnly: all
     run:
       config: Debug
+      enableGPUFrameCaptureMode: disabled
+      enableGPUValidationMode: disabled
     test:
       config: Debug
     profile:
@@ -275,6 +285,8 @@ schemes:
         VentusClip: all
     run:
       config: Debug
+      enableGPUFrameCaptureMode: disabled
+      enableGPUValidationMode: disabled
     test:
       config: Debug
     profile:
