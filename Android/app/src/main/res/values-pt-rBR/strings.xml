@@ -296,7 +296,7 @@
     <string name="picker_done">Concluído</string>
     <string name="picker_cancel">Cancelar</string>
     <string name="picker_save_map_location">Salvar também nos locais do mapa</string>
-    <string name="picker_save_map_location_footnote">Veja esta previsão sem salvar o local, ou mantenha-o nos seus locais do mapa.</string>
+    <string name="picker_save_map_location_footnote">Ativado por padrão. Desative para ver esta previsão sem salvar o local.</string>
     <string name="picker_manage_locations">Gerenciar localizações</string>
     <string name="picker_rename_location">Renomear localização</string>
     <string name="picker_location_name">Nome da localização</string>
@@ -457,4 +457,5 @@
     <string name="about_metno_independent">O Ventus não é afiliado nem endossado pelo MET Norway.</string>
     <string name="header_change">Alterar</string>
     <string name="header_change_hint">Toque em Alterar para escolher outro lugar</string>
+    <string name="picker_saved">Salvo</string>
 </resources>

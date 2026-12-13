@@ -292,7 +292,7 @@
     <string name="picker_done">Fertig</string>
     <string name="picker_cancel">Abbrechen</string>
     <string name="picker_save_map_location">Auch in Kartenorten speichern</string>
-    <string name="picker_save_map_location_footnote">Sieh dir die Vorhersage an, ohne den Ort zu speichern, oder behalte ihn in deinen Kartenorten.</string>
+    <string name="picker_save_map_location_footnote">Standardmäßig an. Schalte es aus, um diese Vorhersage anzusehen, ohne den Ort zu speichern.</string>
     <string name="picker_manage_locations">Standorte verwalten</string>
     <string name="picker_rename_location">Standort umbenennen</string>
     <string name="picker_location_name">Standortname</string>
@@ -452,4 +452,5 @@
     <string name="about_metno_independent">Ventus ist weder mit MET Norway verbunden noch von MET Norway unterstützt.</string>
     <string name="header_change">Ändern</string>
     <string name="header_change_hint">Tippe auf „Ändern“, um einen anderen Ort zu wählen</string>
+    <string name="picker_saved">Gespeichert</string>
 </resources>

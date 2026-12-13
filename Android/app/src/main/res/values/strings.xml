@@ -293,7 +293,7 @@
     <string name="picker_done">Done</string>
     <string name="picker_cancel">Cancel</string>
     <string name="picker_save_map_location">Also save to Map locations</string>
-    <string name="picker_save_map_location_footnote">View this forecast without saving the location, or keep it in your map locations.</string>
+    <string name="picker_save_map_location_footnote">On by default. Turn it off to view this forecast without saving the place.</string>
     <string name="picker_manage_locations">Manage locations</string>
     <string name="picker_rename_location">Rename location</string>
     <string name="picker_location_name">Location name</string>
@@ -453,4 +453,5 @@
     <string name="about_metno_independent">Ventus is not affiliated with or endorsed by MET Norway.</string>
     <string name="header_change">Change</string>
     <string name="header_change_hint">Tap Change to pick another place</string>
+    <string name="picker_saved">Saved</string>
 </resources>

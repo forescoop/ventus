@@ -40,7 +40,7 @@ data class SpotSearchState(
     val savedLocations: List<SavedLocation> = emptyList(),
     val pending: PendingLocation? = null,
     val current: PendingLocation? = null,
-    val saveNew: Boolean = false,
+    val saveNew: Boolean = true,
     val error: String? = null
 ) {
     val trimmedQuery: String get() = query.trim()
@@ -153,7 +153,7 @@ class SpotSearchViewModel(
     }
 
     private fun SpotSearchState.choosing(location: PendingLocation): SpotSearchState =
-        copy(pending = location, saveNew = if (location.key != pending?.key) false else saveNew)
+        copy(pending = location, saveNew = if (location.key != pending?.key) true else saveNew)
 
     fun setSaveNew(value: Boolean) {
         _state.update { it.copy(saveNew = value) }

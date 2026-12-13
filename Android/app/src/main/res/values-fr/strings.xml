@@ -296,7 +296,7 @@
     <string name="picker_done">Terminé</string>
     <string name="picker_cancel">Annuler</string>
     <string name="picker_save_map_location">Enregistrer aussi dans les lieux de la carte</string>
-    <string name="picker_save_map_location_footnote">Consultez cette prévision sans enregistrer le lieu, ou gardez-le dans vos lieux de la carte.</string>
+    <string name="picker_save_map_location_footnote">Activé par défaut. Désactivez-le pour voir cette prévision sans enregistrer le lieu.</string>
     <string name="picker_manage_locations">Gérer les emplacements</string>
     <string name="picker_rename_location">Renommer l\'emplacement</string>
     <string name="picker_location_name">Nom de l\'emplacement</string>
@@ -457,4 +457,5 @@
     <string name="about_metno_independent">Ventus n’est ni affiliée à MET Norway ni approuvée par celui-ci.</string>
     <string name="header_change">Changer</string>
     <string name="header_change_hint">Touchez Changer pour choisir un autre lieu</string>
+    <string name="picker_saved">Enregistré</string>
 </resources>

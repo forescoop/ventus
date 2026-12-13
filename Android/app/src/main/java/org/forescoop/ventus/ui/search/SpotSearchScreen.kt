@@ -56,6 +56,7 @@ import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
@@ -560,6 +561,10 @@ private fun ConfirmationBar(
     val saveOption = if (state.canSaveNew && location.key == state.pending?.key) {
         Triple(R.string.picker_save_map_location, Icons.Outlined.BookmarkBorder, R.string.picker_save_map_location_footnote)
     } else null
+    if (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480) {
+        CompactConfirmationBar(state, location, currentLocationTitle, status, saveOption != null, onSaveNew, onDone)
+        return
+    }
     Surface(
         shape = RoundedCornerShape(18.dp),
         tonalElevation = 3.dp,
@@ -610,6 +615,53 @@ private fun ConfirmationBar(
                 )
             }
             state.error?.let { ErrorLabel(it) }
+        }
+    }
+}
+
+@Composable
+private fun CompactConfirmationBar(
+    state: SpotSearchState,
+    location: PendingLocation,
+    currentLocationTitle: String,
+    status: SavedStatus,
+    canSave: Boolean,
+    onSaveNew: (Boolean) -> Unit,
+    onDone: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        tonalElevation = 3.dp,
+        shadowElevation = 6.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
+        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 4.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+        ) {
+            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text(location.title(currentLocationTitle), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                location.subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            if (canSave) {
+                FilterChip(
+                    selected = state.saveNew,
+                    onClick = { onSaveNew(!state.saveNew) },
+                    label = { Text(stringResource(R.string.picker_save)) },
+                    leadingIcon = { Icon(if (state.saveNew) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+            } else if (status == SavedStatus.MAP_LOCATION) {
+                StatusText(Icons.Outlined.Bookmark, stringResource(R.string.picker_saved))
+            }
+            Button(onClick = onDone, shape = CircleShape) { Text(stringResource(R.string.picker_done), fontWeight = FontWeight.SemiBold) }
         }
     }
 }
