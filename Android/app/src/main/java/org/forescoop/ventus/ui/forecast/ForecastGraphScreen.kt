@@ -46,6 +46,8 @@ fun ForecastGraphScreen(
     windColors: List<CustomColor> = emptyList(),
     temperatureColors: List<CustomColor> = emptyList(),
     hourStep: Int = 1,
+    selectedHour: String? = null,
+    onSelectHour: (String) -> Unit = {},
     onNavigateToDashboard: () -> Unit,
     onNavigateToGrid: () -> Unit,
     onNavigateToGraph: () -> Unit,
@@ -125,7 +127,9 @@ fun ForecastGraphScreen(
                     windUnit = windUnit,
                     pressureUnit = pressureUnit,
                     precipitationUnit = precipitationUnit,
-                    waveUnit = waveUnit
+                    waveUnit = waveUnit,
+                    selectedHour = selectedHour,
+                    onSelectHour = onSelectHour
                 )
             }
         }

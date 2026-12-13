@@ -69,7 +69,9 @@ fun ForecastGraphContent(
     windUnit: WindSpeedUnit = WindSpeedUnit.KNOTS,
     pressureUnit: PressureUnit = PressureUnit.HECTOPASCALS,
     precipitationUnit: PrecipitationUnit = PrecipitationUnit.MILLIMETERS,
-    waveUnit: WaveHeightUnit = WaveHeightUnit.METERS
+    waveUnit: WaveHeightUnit = WaveHeightUnit.METERS,
+    selectedHour: String? = null,
+    onSelectHour: (String) -> Unit = {}
 ) {
     val textMeasurer = rememberTextMeasurer()
     val scrollState = rememberScrollState()
@@ -95,16 +97,20 @@ fun ForecastGraphContent(
         waveUnit = waveUnit
     )
 
-    LaunchedEffect(samples) {
+    val sharedIndex = remember(samples, selectedHour) { selectedHour?.let { hour -> samples.indexOfFirst { it.id == hour }.takeIf { it >= 0 } } }
+    var viewportWidth by remember { mutableStateOf(0) }
+    LaunchedEffect(samples, viewportWidth > 0) {
         val first = samples.firstOrNull() ?: return@LaunchedEffect
-        val hoursAhead = ((Date().time - first.date.time) / 3_600_000.0).coerceAtLeast(0.0)
-        val target = with(density) { (GraphHourWidth * hoursAhead.toFloat()).toPx() } - 40f
+        val focus = sharedIndex?.let { samples[it].date } ?: Date()
+        val hoursAhead = ((focus.time - first.date.time) / 3_600_000.0).coerceAtLeast(0.0)
+        val lead = if (sharedIndex != null) viewportWidth / 3f else 40f
+        val target = with(density) { (GraphHorizontalInset + GraphHourWidth * hoursAhead.toFloat()).toPx() } - lead
         scrollState.scrollTo(target.toInt().coerceIn(0, scrollState.maxValue.coerceAtLeast(0)))
     }
 
     val allLayers = remember(samples) { GraphLayerSelection.available(samples) }
     var visibleLayers by rememberSaveable(stateSaver = GraphLayerSaver) { mutableStateOf(GraphLayer.entries.toSet()) }
-    var selectedIndex by rememberSaveable(samples.size) { mutableStateOf<Int?>(null) }
+    var selectedIndex by rememberSaveable(samples.size) { mutableStateOf(sharedIndex) }
     val context = LocalContext.current
     val seriesSummary = remember(samples, visibleLayers, colors) { graphSeriesSummary(context, samples, visibleLayers, colors) }
 
@@ -116,7 +122,6 @@ fun ForecastGraphContent(
             onToggle = { visibleLayers = GraphLayerSelection.toggle(visibleLayers, it) },
             onShowOnly = { visibleLayers = GraphLayerSelection.showOnly(visibleLayers, it, allLayers) }
         )
-        var viewportWidth by remember { mutableStateOf(0) }
         var chipWidth by remember { mutableStateOf(0) }
         val scope = rememberCoroutineScope()
         val selectedSample = selectedIndex?.let { samples.getOrNull(it) }
@@ -142,6 +147,7 @@ fun ForecastGraphContent(
                             val date = Date(first.date.time + (hours * 3_600_000f).toLong())
                             val index = GraphLayerSelection.nearestIndex(samples, date)
                             selectedIndex = if (selectedIndex != null) null else index
+                            if (selectedIndex != null) index?.let { samples.getOrNull(it) }?.let { onSelectHour(it.id) }
                         }
                     }
             ) {

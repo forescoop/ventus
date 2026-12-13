@@ -393,6 +393,8 @@ class MainActivity : AppCompatActivity() {
                                 precipitationUnit = success.precipitationUnit,
                                 waveUnit = success.waveHeightUnit,
                                 hourStep = graphHourStep,
+                                selectedHour = success.selectedHour,
+                                onSelectHour = { dashboardViewModel.selectHour(it) },
                                 onNavigateToDashboard = {
                                     navController.navigate("dashboard") {
                                         popUpTo("dashboard") { inclusive = true }
