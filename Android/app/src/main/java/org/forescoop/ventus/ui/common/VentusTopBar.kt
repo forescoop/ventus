@@ -283,8 +283,15 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                 TextButton(onClick = { runCatching { uriHandler.openUri("https://open-meteo.com") } }) {
                     Text(stringResource(R.string.about_powered_by))
                 }
+                TextButton(onClick = { runCatching { uriHandler.openUri("https://www.met.no/en") } }) {
+                    Text(stringResource(R.string.about_metno))
+                }
+                TextButton(onClick = { runCatching { uriHandler.openUri("https://creativecommons.org/licenses/by/4.0/") } }) {
+                    Text(stringResource(R.string.about_data_license))
+                }
                 Text(stringResource(R.string.about_data_detail), style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(R.string.about_independent), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.about_metno_independent), style = MaterialTheme.typography.bodySmall)
                 Text("© 2023–2026 southfox · MIT License", style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(R.string.about_license), style = MaterialTheme.typography.bodySmall)
             }

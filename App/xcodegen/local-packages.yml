@@ -3,3 +3,5 @@ packages:
     path: "../../../ventus-core"
   ventus-openmeteo:
     path: "../../../ventus-openmeteo"
+  ventus-metno:
+    path: "../../../ventus-metno"

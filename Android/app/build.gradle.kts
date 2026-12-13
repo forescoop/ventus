@@ -93,6 +93,7 @@ android {
 dependencies {
     implementation("org.forescoop.ventus:core")
     implementation("org.forescoop.ventus:openmeteo")
+    implementation("org.forescoop.ventus:metno")
     implementation(project(":ui"))
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.config)
