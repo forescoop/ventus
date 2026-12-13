@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -127,7 +128,7 @@ private fun rememberSpotSearchViewModel(): SpotSearchViewModel {
     })
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun SpotSearchScreen(
     viewModel: SpotSearchViewModel = rememberSpotSearchViewModel(),
@@ -203,9 +204,11 @@ fun SpotSearchScreen(
         currentLocationTitle = currentLocationTitle
     )
 
+    val isTypingOnShortScreen = androidx.compose.foundation.layout.WindowInsets.isImeVisible &&
+        androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
+            if (!isTypingOnShortScreen) CenterAlignedTopAppBar(
                 title = { Text(stringResource(R.string.picker_choose_location)) },
                 navigationIcon = {
                     TextButton(onClick = onNavigateBack) { Text(stringResource(R.string.picker_cancel)) }
@@ -216,7 +219,7 @@ fun SpotSearchScreen(
             )
         },
         bottomBar = {
-            AnimatedVisibility(visible = state.shownInBar != null) {
+            AnimatedVisibility(visible = state.shownInBar != null && !isTypingOnShortScreen) {
                 state.shownInBar?.let { shown ->
                     ConfirmationBar(state, shown, currentLocationTitle, viewModel::setSaveNew, ::commit)
                 }
