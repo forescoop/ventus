@@ -448,4 +448,7 @@
     <string name="compare_all">Compare all</string>
     <string name="stop_comparing">Stop comparing</string>
     <string name="grid_compare_hint">Tap a row\'s expand button to compare its models</string>
+    <string name="about_metno">Data from MET Norway</string>
+    <string name="about_data_license">Data license: CC BY 4.0</string>
+    <string name="about_metno_independent">Ventus is not affiliated with or endorsed by MET Norway.</string>
 </resources>

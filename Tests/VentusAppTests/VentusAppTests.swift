@@ -3,10 +3,10 @@ import XCTest
 import VentusProviders
 
 final class VentusAppTests: XCTestCase {
-    func testTheStoreAppRegistersOpenMeteoOnly() {
+    func testTheStoreAppRegistersPublicProvidersOnly() {
         VentusProviders.register()
-        XCTAssertEqual(ForecastProviderRegistry.options.map(\.id), ["open-meteo"])
-        XCTAssertEqual(ForecastProviderRegistry.current.providerShortName, "OM")
+        XCTAssertEqual(ForecastProviderRegistry.options.map(\.id), ["open-meteo", "metno"])
+        XCTAssertEqual(ForecastProviderRegistry.current.providerShortName, "OM · MET")
     }
 
     func testCityTableMatchesTheWebsite() throws {

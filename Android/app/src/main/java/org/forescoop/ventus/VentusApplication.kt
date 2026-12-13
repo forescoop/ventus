@@ -22,6 +22,7 @@ import org.forescoop.ventus.data.remote.RemoteConfigSync
 import org.forescoop.ventus.data.provider.ForecastProvider
 import org.forescoop.ventus.data.provider.ForecastProviderRegistry
 import org.forescoop.ventus.openmeteo.OpenMeteoForecastProvider
+import org.forescoop.ventus.metno.MetNorwayForecastProvider
 
 class VentusApplication : Application() {
     val analytics: AnalyticsLogging by lazy { DebugAnalyticsLogger() }
@@ -30,6 +31,7 @@ class VentusApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         ForecastProviderRegistry.register(OpenMeteoForecastProvider())
+        ForecastProviderRegistry.register(MetNorwayForecastProvider.withAppVersion(BuildConfig.VERSION_NAME.substringBefore(" ")))
         DevProviders.register(this)
         RemoteConfigSync.start(this)
         

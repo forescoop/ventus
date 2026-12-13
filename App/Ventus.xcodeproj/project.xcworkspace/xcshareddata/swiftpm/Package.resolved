@@ -137,6 +137,15 @@
       }
     },
     {
+      "identity" : "ventus-metno",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/forescoop/ventus-metno.git",
+      "state" : {
+        "branch" : "dev",
+        "revision" : "f50f75aa1a896f14730a114ad0f9120d29574018"
+      }
+    },
+    {
       "identity" : "ventus-openmeteo",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/forescoop/ventus-openmeteo.git",

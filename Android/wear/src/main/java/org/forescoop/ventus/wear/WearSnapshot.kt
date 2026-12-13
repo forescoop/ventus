@@ -14,6 +14,7 @@ import org.forescoop.ventus.data.provider.ForecastProvider
 import org.forescoop.ventus.data.provider.ForecastProviderRegistry
 import org.forescoop.ventus.data.provider.ForecastUnavailableException
 import org.forescoop.ventus.openmeteo.OpenMeteoForecastProvider
+import org.forescoop.ventus.metno.MetNorwayForecastProvider
 
 data class WearSnapshotHour(
     val label: String,
@@ -71,6 +72,7 @@ object WearForecastSource {
     private val gson = Gson()
     private val registration = lazy {
         ForecastProviderRegistry.register(OpenMeteoForecastProvider())
+        ForecastProviderRegistry.register(MetNorwayForecastProvider.withAppVersion(org.forescoop.ventus.wear.BuildConfig.VERSION_NAME.substringBefore(" ")))
         DevProviders.register()
     }
 
