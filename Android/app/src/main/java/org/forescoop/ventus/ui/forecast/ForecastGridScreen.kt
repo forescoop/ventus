@@ -160,7 +160,7 @@ fun ForecastGridScreen(
         modifier = Modifier
             .fillMaxSize()
             .forecastAccessibilityContainer(
-                label = ForecastAccessibility.summary(LocalContext.current, spotForecast, null),
+                label = ForecastAccessibility.summary(LocalContext.current, spotForecast, null, tempUnit, windUnit, precipUnit),
                 hint = "",
                 identifier = "forecast_grid_root"
             ),

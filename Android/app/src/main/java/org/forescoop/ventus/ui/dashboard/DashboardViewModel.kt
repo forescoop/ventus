@@ -186,7 +186,14 @@ class DashboardViewModel(
                     context = getApplication(),
                     forecast = forecast,
                     hour = hour,
-                    prefs = ForecastUnitPreferences(temperatureUnit = temp, windSpeedUnit = wind)
+                    prefs = ForecastUnitPreferences(
+                        temperatureUnit = temp,
+                        windSpeedUnit = wind,
+                        precipitationUnit = precip,
+                        freezingLevelUnit = freezing,
+                        pressureUnit = pressure,
+                        waveHeightUnit = wave
+                    )
                 )
                 DashboardUiState.Success(
                     spotForecast = forecast,

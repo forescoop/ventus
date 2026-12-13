@@ -60,6 +60,10 @@ import org.forescoop.ventus.data.provider.ForecastLocation
 import org.forescoop.ventus.data.provider.ForecastModelSelection
 import org.forescoop.ventus.ui.common.ForecastUnitPreferences
 import org.forescoop.ventus.ui.common.TemperatureUnit
+import org.forescoop.ventus.ui.common.PrecipitationUnit
+import org.forescoop.ventus.ui.common.FreezingLevelUnit
+import org.forescoop.ventus.ui.common.PressureUnit
+import org.forescoop.ventus.ui.common.WaveHeightUnit
 import org.forescoop.ventus.ui.common.WeatherColorScale
 import org.forescoop.ventus.ui.common.WindSpeedUnit
 import org.forescoop.ventus.ui.common.conditionDrawable
@@ -115,6 +119,14 @@ open class ForecastWidget(private val kind: WidgetKind = WidgetKind.SMALL) : Gla
         val (spotId, place) = ForecastSelection.current(prefs)
         val windUnit = WindSpeedUnit.fromWindguruPreference(prefs.getString(PreferenceStore.KEY_WIND_UNIT).first()) ?: WindSpeedUnit.KNOTS
         val tempUnit = TemperatureUnit.fromWindguruPreference(prefs.getString(PreferenceStore.KEY_TEMP_UNIT).first()) ?: TemperatureUnit.CELSIUS
+        val unitPreferences = ForecastUnitPreferences(
+            temperatureUnit = tempUnit,
+            windSpeedUnit = windUnit,
+            precipitationUnit = PrecipitationUnit.fromPreference(prefs.getString(PreferenceStore.KEY_PRECIP_UNIT).first()),
+            freezingLevelUnit = FreezingLevelUnit.fromPreference(prefs.getString(PreferenceStore.KEY_FREEZING_LEVEL_UNIT).first()),
+            pressureUnit = PressureUnit.fromPreference(prefs.getString(PreferenceStore.KEY_PRESSURE_UNIT).first()),
+            waveHeightUnit = WaveHeightUnit.fromPreference(prefs.getString(PreferenceStore.KEY_WAVE_HEIGHT_UNIT).first())
+        )
         val palette = VentusPalette.from(prefs.getString(PreferenceStore.KEY_THEME_TYPE).first())
 
         val entry = try {
@@ -125,7 +137,7 @@ open class ForecastWidget(private val kind: WidgetKind = WidgetKind.SMALL) : Gla
                 .withMix(mixMode)
                 .restrictedTo(selectedModels)
                 .withMix(mixMode)
-            val built = ForecastWidgetEntryBuilder.build(context, forecast, ForecastUnitPreferences(temperatureUnit = tempUnit, windSpeedUnit = windUnit))
+            val built = ForecastWidgetEntryBuilder.build(context, forecast, unitPreferences)
             val name = place.name?.takeIf { it.isNotBlank() }
             val sourced = built.copy(sources = provider.sourceShortNames(selectedModels))
             if (name != null) sourced.copy(locationName = name, insight = sourced.insight.replace(sourced.locationName, name)) else sourced

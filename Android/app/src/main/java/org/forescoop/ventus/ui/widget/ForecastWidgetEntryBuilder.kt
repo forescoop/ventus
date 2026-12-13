@@ -13,6 +13,8 @@ import org.forescoop.ventus.ui.common.ForecastIntelligence
 import org.forescoop.ventus.ui.common.ForecastUnitPreferences
 import org.forescoop.ventus.ui.common.Knots
 import org.forescoop.ventus.ui.common.Temperature
+import org.forescoop.ventus.ui.common.formatPrecipitation
+import org.forescoop.ventus.ui.common.formatPressure
 import org.forescoop.ventus.ui.overview.overviewDays
 import org.forescoop.ventus.ui.overview.overviewHours
 
@@ -43,10 +45,11 @@ object ForecastWidgetEntryBuilder {
         val tempUnit = prefs.temperatureUnit
         fun degrees(celsius: Double) = String.format(locale, "%.0f°", Temperature(celsius).value(tempUnit))
 
-        val tempValue = weather?.temperatureReal(hour) ?: weather?.temperature(hour) ?: 0.0
-        val windValue = weather?.windSpeed(hour) ?: 0.0
-        val gustValue = weather?.windGustsKnots(hour) ?: 0.0
-        val rainValue = weather?.precipitation(hour) ?: weather?.precipitation1(hour) ?: 0.0
+        val tempReading = weather?.temperatureReal(hour) ?: weather?.temperature(hour)
+        val tempValue = tempReading ?: 0.0
+        val windValue = weather?.windSpeed(hour)
+        val gustValue = weather?.windGustsKnots(hour)
+        val rainValue = weather?.precipitation(hour) ?: weather?.precipitation1(hour)
         val range = forecast.dailyTemperatureRange(hour)
 
         fun windText(knots: Double) = String.format(locale, "%.0f %s", Knots(knots).value(prefs.windSpeedUnit), prefs.windSpeedUnit.label)
@@ -86,16 +89,16 @@ object ForecastWidgetEntryBuilder {
 
         return ForecastWidgetEntry(
             locationName = forecast.displayName,
-            temperature = String.format(locale, "%.0f%s", Temperature(tempValue).value(tempUnit), tempUnit.label),
+            temperature = tempReading?.let { String.format(locale, "%.0f%s", Temperature(it).value(tempUnit), tempUnit.label) } ?: "--",
             temperatureCelsius = tempValue,
-            wind = windText(windValue),
-            gust = windText(gustValue),
+            wind = windValue?.let(::windText) ?: "--",
+            gust = gustValue?.let(::windText) ?: "--",
             windDirection = weather?.windDirectionName(hour) ?: "--",
             windDirectionDegrees = weather?.windDirection(hour) ?: 0.0,
-            rain = String.format(locale, "%.1f mm", rainValue),
-            humidity = "${weather?.relativeHumidity(hour) ?: 0}%",
-            cloudCover = "${weather?.cloudCoverTotal(hour) ?: 0}%",
-            pressure = String.format(locale, "%.0f hPa", weather?.seaLevelPressure(hour) ?: 1013.0),
+            rain = rainValue?.let { formatPrecipitation(it, prefs.precipitationUnit, locale) } ?: "--",
+            humidity = weather?.relativeHumidity(hour)?.let { "$it%" } ?: "--",
+            cloudCover = weather?.cloudCoverTotal(hour)?.let { "$it%" } ?: "--",
+            pressure = weather?.seaLevelPressure(hour)?.let { formatPressure(it, prefs.pressureUnit, locale) } ?: "--",
             symbolName = forecast.weatherSymbolName(hour),
             condition = context.getString(WidgetCondition.labelRes(forecast.weatherSymbolNames(hour))),
             high = range?.let { degrees(it.second) } ?: "--",

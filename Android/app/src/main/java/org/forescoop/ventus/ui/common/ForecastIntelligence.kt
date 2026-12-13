@@ -462,7 +462,8 @@ object ForecastIntelligence {
 
         private fun formatPrecipitation(mm: Double, unit: PrecipitationUnit, locale: Locale): String {
             val value = Precipitation(mm).value(unit)
-            return String.format(locale, "%.0f %s", value, unit.label)
+            val precision = if (unit == PrecipitationUnit.INCHES) 2 else 0
+            return String.format(locale, "%.${precision}f %s", value, unit.label)
         }
 
         private fun formatFreezingLevel(meters: Double, unit: FreezingLevelUnit, locale: Locale): String {

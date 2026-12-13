@@ -388,6 +388,10 @@ class MainActivity : AppCompatActivity() {
                                 onStopUpdating = { dashboardViewModel.cancelForecastLoad() },
                                 spotForecast = success.spotForecast,
                                 tempUnit = success.tempUnit,
+                                windUnit = success.windUnit,
+                                pressureUnit = success.pressureUnit,
+                                precipitationUnit = success.precipitationUnit,
+                                waveUnit = success.waveHeightUnit,
                                 hourStep = graphHourStep,
                                 onNavigateToDashboard = {
                                     navController.navigate("dashboard") {

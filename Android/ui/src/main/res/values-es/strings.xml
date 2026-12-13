@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_rain_label">lluvia %1$.1f milímetros</string>
-    <string name="accessibility_temp_label">temperatura %1$d grados Celsius</string>
-    <string name="accessibility_wind_label">viento %1$d nudos</string>
+    <string name="accessibility_rain_label">lluvia %1$s</string>
+    <string name="accessibility_temp_label">temperatura %1$s</string>
+    <string name="accessibility_wind_label">viento %1$s</string>
     <string name="cant_reach_forecast_service">No se pudo conectar con el servicio de pronóstico</string>
     <string name="check_connection_try_again">Revisa tu Wi-Fi o datos móviles e inténtalo de nuevo.</string>
     <string name="forecast_date_hour">Fecha y hora del pronóstico</string>

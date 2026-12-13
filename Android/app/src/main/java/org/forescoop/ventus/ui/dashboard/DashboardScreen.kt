@@ -156,7 +156,7 @@ fun DashboardScreen(
                 Box(modifier = Modifier
                     .fillMaxSize()
                     .forecastAccessibilityContainer(
-                        label = ForecastAccessibility.summary(LocalContext.current, state.spotForecast, state.selectedHour),
+                        label = ForecastAccessibility.summary(LocalContext.current, state.spotForecast, state.selectedHour, state.tempUnit, state.windUnit, state.precipitationUnit),
                         hint = "",
                         identifier = "dashboard_root"
                     )
@@ -888,7 +888,7 @@ fun WeatherDetailsSection(
             selected = pressureUnit,
             showDivider = false
         )
-        ForecastModelSourceRows(comparisonSources, comparisonSources.isNotEmpty()) { it.info?.seaLevelPressure(it.alignedHour(hour, baseStamp))?.let { v -> "${AtmosphericPressure(v).value(pressureUnit).toInt()} ${pressureUnit.label}" } ?: "—" }
+        ForecastModelSourceRows(comparisonSources, comparisonSources.isNotEmpty()) { it.info?.seaLevelPressure(it.alignedHour(hour, baseStamp))?.let { v -> formatPressure(v, pressureUnit) } ?: "—" }
     }
 }
 

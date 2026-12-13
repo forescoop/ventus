@@ -445,7 +445,7 @@ fun ForecastColumn(
                 if (a != null && b != null) (a + b) / 2.0 else a ?: b
             }
         }
-        DataCell(text = rawPressure?.let { AtmosphericPressure(it).value(pressureUnit).toInt().toString() } ?: "--")
+        DataCell(text = rawPressure?.let { AtmosphericPressure(it).value(pressureUnit).let { v -> if (pressureUnit == PressureUnit.INCHES_OF_MERCURY) String.format(Locale.getDefault(), "%.2f", v) else v.toInt().toString() } } ?: "--")
 
         // Humidity
         val rawHum = when(gridHour) {

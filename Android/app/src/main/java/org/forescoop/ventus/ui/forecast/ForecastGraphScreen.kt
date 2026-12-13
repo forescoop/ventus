@@ -39,6 +39,10 @@ fun ForecastGraphScreen(
     spotForecast: SpotForecast,
     onOpenModels: (() -> Unit)? = null,
     tempUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
+    windUnit: WindSpeedUnit = WindSpeedUnit.KNOTS,
+    pressureUnit: PressureUnit = PressureUnit.HECTOPASCALS,
+    precipitationUnit: PrecipitationUnit = PrecipitationUnit.MILLIMETERS,
+    waveUnit: WaveHeightUnit = WaveHeightUnit.METERS,
     windColors: List<CustomColor> = emptyList(),
     temperatureColors: List<CustomColor> = emptyList(),
     hourStep: Int = 1,
@@ -77,7 +81,7 @@ fun ForecastGraphScreen(
         modifier = Modifier
             .fillMaxSize()
             .forecastAccessibilityContainer(
-                label = ForecastAccessibility.summary(LocalContext.current, spotForecast, null),
+                label = ForecastAccessibility.summary(LocalContext.current, spotForecast, null, tempUnit, windUnit, precipitationUnit),
                 hint = "",
                 identifier = "forecast_graph_root"
             ),
@@ -115,7 +119,14 @@ fun ForecastGraphScreen(
                     Text(stringResource(R.string.graph_unavailable))
                 }
             } else {
-                ForecastGraphContent(shownPoints, tempUnit, windStops, temperatureStops, timeZone = spotForecast.tz)
+                ForecastGraphContent(
+                    shownPoints, tempUnit, windStops, temperatureStops,
+                    timeZone = spotForecast.tz,
+                    windUnit = windUnit,
+                    pressureUnit = pressureUnit,
+                    precipitationUnit = precipitationUnit,
+                    waveUnit = waveUnit
+                )
             }
         }
     }
