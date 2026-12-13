@@ -151,7 +151,7 @@ fun ForecastContextHeader(
                             }
                         }
                     }
-                    ChangeHint()
+                    ChangeHint(isPhone)
                 }
                 if (hasCoordinate) {
                     Spacer(Modifier.width(VentusSpacing.s))
@@ -289,7 +289,7 @@ private fun localTimeZoneName(spotForecast: SpotForecast): String? {
 }
 
 @Composable
-private fun ChangeHint() {
+private fun ChangeHint(isPhone: Boolean) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("header", android.content.Context.MODE_PRIVATE) }
     var visible by remember { mutableStateOf(false) }
@@ -314,7 +314,7 @@ private fun ChangeHint() {
                 shadowElevation = 4.dp
             ) {
                 Text(
-                    stringResource(R.string.header_change_hint),
+                    stringResource(if (isPhone) R.string.header_change_hint_phone else R.string.header_change_hint),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 )

@@ -452,5 +452,6 @@
     <string name="about_metno_independent">Ventus ist weder mit MET Norway verbunden noch von MET Norway unterstützt.</string>
     <string name="header_change">Ändern</string>
     <string name="header_change_hint">Tippe auf „Ändern“, um einen anderen Ort zu wählen</string>
+    <string name="header_change_hint_phone">Tippe auf die Lupe, um einen anderen Ort zu wählen</string>
     <string name="picker_saved">Gespeichert</string>
 </resources>

@@ -457,5 +457,6 @@
     <string name="about_metno_independent">Ventus no está afiliada ni respaldada por MET Norway.</string>
     <string name="header_change">Cambiar</string>
     <string name="header_change_hint">Tocá Cambiar para elegir otro lugar</string>
+    <string name="header_change_hint_phone">Tocá la lupa para elegir otro lugar</string>
     <string name="picker_saved">Guardado</string>
 </resources>

@@ -453,5 +453,6 @@
     <string name="about_metno_independent">Ventus is not affiliated with or endorsed by MET Norway.</string>
     <string name="header_change">Change</string>
     <string name="header_change_hint">Tap Change to pick another place</string>
+    <string name="header_change_hint_phone">Tap the magnifier to pick another place</string>
     <string name="picker_saved">Saved</string>
 </resources>
