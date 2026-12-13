@@ -4,6 +4,7 @@ import org.forescoop.ventus.ui.R as UiR
 import android.content.Context
 import java.util.Locale
 import org.forescoop.ventus.R
+import org.forescoop.ventus.data.model.Forecast
 import org.forescoop.ventus.data.model.ForecastWidgetDay
 import org.forescoop.ventus.data.model.ForecastWidgetEntry
 import org.forescoop.ventus.data.model.ForecastWidgetHour
@@ -12,6 +13,8 @@ import org.forescoop.ventus.ui.common.ForecastDateFormatter
 import org.forescoop.ventus.ui.common.ForecastIntelligence
 import org.forescoop.ventus.ui.common.ForecastUnitPreferences
 import org.forescoop.ventus.ui.common.Knots
+import org.forescoop.ventus.ui.common.Precipitation
+import org.forescoop.ventus.ui.common.PrecipitationUnit
 import org.forescoop.ventus.ui.common.Temperature
 import org.forescoop.ventus.ui.common.formatPrecipitation
 import org.forescoop.ventus.ui.common.formatPressure
@@ -32,6 +35,22 @@ object WidgetCondition {
 }
 
 object ForecastWidgetEntryBuilder {
+
+    fun dayRainMillimeters(weather: Forecast?, hours: List<String>): Double? {
+        val amounts = hours.mapNotNull { weather?.precipitation1(it) ?: weather?.precipitation(it) }
+        return if (amounts.isEmpty()) null else amounts.sum()
+    }
+
+    fun dayRainText(millimeters: Double?, unit: PrecipitationUnit, locale: Locale = Locale.getDefault()): String? {
+        val value = millimeters?.let { Precipitation(it).value(unit) } ?: return null
+        val text = when {
+            unit == PrecipitationUnit.INCHES -> String.format(locale, "%.2f", value)
+            value < 1 -> String.format(locale, "%.1f", value)
+            else -> String.format(locale, "%.0f", value)
+        }
+        if ((text.replace(',', '.').toDoubleOrNull() ?: 0.0) <= 0.0) return null
+        return "$text ${unit.label}"
+    }
 
     fun build(
         context: Context,
@@ -66,12 +85,15 @@ object ForecastWidgetEntryBuilder {
                 label = ForecastDateFormatter.formatHour(context, forecast.forecastDate(h), forecast.tz),
                 symbolName = forecast.weatherSymbolName(h),
                 temperature = degrees(t),
-                temperatureCelsius = t
+                temperatureCelsius = t,
+                wind = weather?.windSpeed(h)?.let(::windText),
+                windDirectionDegrees = weather?.windDirection(h)
             )
         }
 
         val daily = forecast.overviewDays(context.getString(UiR.string.today), locale, maxDays = 11).map { day ->
             val midday = middayHour(day.hours)
+            val rainTotal = dayRainMillimeters(weather, day.hours)
             ForecastWidgetDay(
                 wind = midday?.let { weather?.windSpeed(it) }?.let(::windText),
                 gust = midday?.let { weather?.windGustsKnots(it) }?.let(::windText),
@@ -81,7 +103,9 @@ object ForecastWidgetEntryBuilder {
                 low = degrees(day.low),
                 high = degrees(day.high),
                 lowValue = day.low,
-                highValue = day.high
+                highValue = day.high,
+                rain = dayRainText(rainTotal, prefs.precipitationUnit, locale),
+                rainMillimeters = rainTotal
             )
         }
 
@@ -89,20 +113,20 @@ object ForecastWidgetEntryBuilder {
 
         return ForecastWidgetEntry(
             locationName = forecast.displayName,
-            temperature = tempReading?.let { String.format(locale, "%.0f%s", Temperature(it).value(tempUnit), tempUnit.label) } ?: "--",
+            temperature = tempReading?.let { String.format(locale, "%.0f%s", Temperature(it).value(tempUnit), tempUnit.label) } ?: "—",
             temperatureCelsius = tempValue,
-            wind = windValue?.let(::windText) ?: "--",
-            gust = gustValue?.let(::windText) ?: "--",
-            windDirection = weather?.windDirectionName(hour) ?: "--",
+            wind = windValue?.let(::windText) ?: "—",
+            gust = gustValue?.let(::windText) ?: "—",
+            windDirection = weather?.windDirectionName(hour) ?: "—",
             windDirectionDegrees = weather?.windDirection(hour) ?: 0.0,
-            rain = rainValue?.let { formatPrecipitation(it, prefs.precipitationUnit, locale) } ?: "--",
-            humidity = weather?.relativeHumidity(hour)?.let { "$it%" } ?: "--",
-            cloudCover = weather?.cloudCoverTotal(hour)?.let { "$it%" } ?: "--",
-            pressure = weather?.seaLevelPressure(hour)?.let { formatPressure(it, prefs.pressureUnit, locale) } ?: "--",
+            rain = rainValue?.let { formatPrecipitation(it, prefs.precipitationUnit, locale) } ?: "—",
+            humidity = weather?.relativeHumidity(hour)?.let { "$it%" } ?: "—",
+            cloudCover = weather?.cloudCoverTotal(hour)?.let { "$it%" } ?: "—",
+            pressure = weather?.seaLevelPressure(hour)?.let { formatPressure(it, prefs.pressureUnit, locale) } ?: "—",
             symbolName = forecast.weatherSymbolName(hour),
             condition = context.getString(WidgetCondition.labelRes(forecast.weatherSymbolNames(hour))),
-            high = range?.let { degrees(it.second) } ?: "--",
-            low = range?.let { degrees(it.first) } ?: "--",
+            high = range?.let { degrees(it.second) } ?: "—",
+            low = range?.let { degrees(it.first) } ?: "—",
             insight = ForecastIntelligence.summary(context, forecast, hour, prefs, locale),
             hourly = hourly,
             daily = daily,
