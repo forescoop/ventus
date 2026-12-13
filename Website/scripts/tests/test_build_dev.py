@@ -22,6 +22,15 @@ class BuildDevTests(unittest.TestCase):
             self.assertIn(".dev-banner", (output / "styles.css").read_text())
             self.assertNotIn("dev-banner", (build_dev.PUBLIC / "index.html").read_text())
 
+    def test_dev_shows_dev_only_and_drops_live_only(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = build_dev.build(output=Path(folder) / "dev-public")
+            for page in output.rglob("whats-new/index.html"):
+                text = page.read_text()
+                self.assertNotIn("live-only", text, page)
+                self.assertIn('class="dev-only">', text, page)
+                self.assertNotIn(" hidden>", text, page)
+
 
 if __name__ == "__main__":
     unittest.main()
