@@ -50,6 +50,9 @@ import org.forescoop.ventus.data.model.ForecastGraphPoint
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.outlined.ChevronLeft
+import androidx.compose.material.icons.outlined.ChevronRight
 
 import org.forescoop.ventus.ui.common.*
 
@@ -106,6 +109,8 @@ fun ForecastGraphContent(
             onShowOnly = { visibleLayers = GraphLayerSelection.showOnly(visibleLayers, it, allLayers) }
         )
         var viewportWidth by remember { mutableStateOf(0) }
+        var chipWidth by remember { mutableStateOf(0) }
+        val scope = rememberCoroutineScope()
         val selectedSample = selectedIndex?.let { samples.getOrNull(it) }
         val selectedLabel = selectedSample?.let { ForecastDateFormatter.formatHour(context, it.date, timeZone) }
         Box(
@@ -143,11 +148,25 @@ fun ForecastGraphContent(
                 val visibleRight = visibleLeft + with(density) { viewportWidth.toDp() }
                 val proposed = if (markerX + gap + cardWidth <= visibleRight) markerX + gap else markerX - gap - cardWidth
                 val cardX = proposed.coerceIn(visibleLeft + 4.dp, maxOf(visibleRight - cardWidth - 4.dp, visibleLeft + 4.dp))
-                GraphValuesCard(
-                    sample, tempUnit, timeZone, visibleLayers, colors,
-                    modifier = Modifier.offset(x = cardX, y = 44.dp).width(cardWidth),
-                    onClose = { selectedIndex = null }
-                )
+                if (viewportWidth > 0 && (markerX < visibleLeft || markerX > visibleRight)) {
+                    val isLeading = markerX < visibleLeft
+                    val chipX = if (isLeading) visibleLeft + 4.dp else visibleRight - 4.dp - with(density) { chipWidth.toDp() }
+                    GraphOffscreenChip(
+                        label = "${ForecastDateFormatter.formatDayTitle(sample.date, timeZone, compact = true)} ${ForecastDateFormatter.formatHour(context, sample.date, timeZone)} · ${sample.wind.roundToInt()} kt",
+                        isLeading = isLeading,
+                        modifier = Modifier.offset(x = chipX, y = 44.dp).onSizeChanged { chipWidth = it.width },
+                        onClick = {
+                            val target = with(density) { markerX.toPx() } - viewportWidth / 3f
+                            scope.launch { scrollState.animateScrollTo(target.toInt().coerceIn(0, scrollState.maxValue.coerceAtLeast(0))) }
+                        }
+                    )
+                } else {
+                    GraphValuesCard(
+                        sample, tempUnit, timeZone, visibleLayers, colors,
+                        modifier = Modifier.offset(x = cardX, y = 44.dp).width(cardWidth),
+                        onClose = { selectedIndex = null }
+                    )
+                }
             }
         }
     }
@@ -631,3 +650,21 @@ private fun DrawScope.drawForecastGraph(
     }
 }
 
+@Composable
+private fun GraphOffscreenChip(label: String, isLeading: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.primary,
+        tonalElevation = 3.dp,
+        shadowElevation = 2.dp,
+        modifier = modifier
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+            if (isLeading) Icon(Icons.Outlined.ChevronLeft, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            if (!isLeading) Icon(Icons.Outlined.ChevronRight, contentDescription = null, modifier = Modifier.size(16.dp))
+        }
+    }
+}
