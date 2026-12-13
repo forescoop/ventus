@@ -450,4 +450,6 @@
     <string name="about_metno">Daten von MET Norway</string>
     <string name="about_data_license">Datenlizenz: CC BY 4.0</string>
     <string name="about_metno_independent">Ventus ist weder mit MET Norway verbunden noch von MET Norway unterstützt.</string>
+    <string name="header_change">Ändern</string>
+    <string name="header_change_hint">Tippe auf „Ändern“, um einen anderen Ort zu wählen</string>
 </resources>

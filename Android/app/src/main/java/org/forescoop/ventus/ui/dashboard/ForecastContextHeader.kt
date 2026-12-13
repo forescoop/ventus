@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Schedule
@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -108,13 +109,6 @@ fun ForecastContextHeader(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
                         )
-                        Spacer(Modifier.width(VentusSpacing.xs))
-                        Icon(
-                            imageVector = Icons.Outlined.ExpandMore,
-                            contentDescription = null,
-                            tint = accent,
-                            modifier = Modifier.size(18.dp)
-                        )
                     }
                     if (subtitle.isNotEmpty()) {
                         Text(
@@ -126,7 +120,26 @@ fun ForecastContextHeader(
                         )
                     }
                 }
+                Box {
+                    Surface(
+                        onClick = onSelectLocation,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                        color = accent.copy(alpha = 0.12f),
+                        contentColor = accent
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        ) {
+                            Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.header_change), style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                    ChangeHint()
+                }
                 if (hasCoordinate) {
+                    Spacer(Modifier.width(VentusSpacing.s))
                     HeaderAction(Icons.Outlined.Map, showOnMap) {
                         val label = Uri.encode(title)
                         val uri = "geo:${spotForecast.latitude},${spotForecast.longitude}?q=${spotForecast.latitude},${spotForecast.longitude}($label)".toUri()
@@ -245,4 +258,39 @@ internal fun headerSubtitle(spotForecast: SpotForecast): String {
 private fun localTimeZoneName(spotForecast: SpotForecast): String? {
     val zone = spotForecast.tz?.takeIf { it.isNotBlank() }?.let { TimeZone.getTimeZone(it) } ?: return null
     return zone.getDisplayName(zone.inDaylightTime(java.util.Date()), TimeZone.SHORT, Locale.getDefault())
+}
+
+@Composable
+private fun ChangeHint() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("header", android.content.Context.MODE_PRIVATE) }
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (prefs.getBoolean("changeHintShown", false)) return@LaunchedEffect
+        prefs.edit().putBoolean("changeHintShown", true).apply()
+        delay(1_000)
+        visible = true
+        delay(4_000)
+        visible = false
+    }
+    if (visible) {
+        androidx.compose.ui.window.Popup(
+            alignment = Alignment.TopEnd,
+            offset = androidx.compose.ui.unit.IntOffset(0, with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.roundToPx() }),
+            onDismissRequest = { visible = false }
+        ) {
+            Surface(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.inverseSurface,
+                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                shadowElevation = 4.dp
+            ) {
+                Text(
+                    stringResource(R.string.header_change_hint),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                )
+            }
+        }
+    }
 }

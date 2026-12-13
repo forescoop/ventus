@@ -451,4 +451,6 @@
     <string name="about_metno">Data from MET Norway</string>
     <string name="about_data_license">Data license: CC BY 4.0</string>
     <string name="about_metno_independent">Ventus is not affiliated with or endorsed by MET Norway.</string>
+    <string name="header_change">Change</string>
+    <string name="header_change_hint">Tap Change to pick another place</string>
 </resources>
