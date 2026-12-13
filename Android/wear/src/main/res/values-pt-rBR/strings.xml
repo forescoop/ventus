@@ -22,7 +22,6 @@
     <string name="wear_complication_temperature">Temperatura</string>
     <string name="wear_complication_forecast">Previsão</string>
     <string name="wear_complication_wind_long">%1$s %2$s %3$s, rajadas %4$s</string>
-    <string name="wear_also_apple">Também no iPhone, iPad, Mac e Apple Watch.</string>
     <string name="wear_independent">O Ventus é um aplicativo desenvolvido de forma independente e não é afiliado nem endossado pelo Open-Meteo ou por seus fornecedores de modelos de previsão.</string>
     <string name="wear_tips">Como usar o Ventus</string>
     <string name="wear_tip_spots">Toque no alfinete para pesquisar spots ou escolher um salvo.</string>

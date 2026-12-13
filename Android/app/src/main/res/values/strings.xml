@@ -324,10 +324,6 @@
     <string name="settings_rain_mix_average">Average of models</string>
     <string name="settings_rain_footer">Rain model agreement is the share of the selected models that forecast at least 0.1 mm in that hour. It isn\'t an official chance of rain. The median ignores rain that only one or two models forecast; the average counts every model the same. ≤ marks rain that only some models forecast.</string>
     <string name="precipitation_agreement_short">%1$d%% of models</string>
-    <string name="help_also_apple_title">Also on Apple devices</string>
-    <string name="help_also_apple_detail">Ventus is also available for iPhone, iPad, Mac and Apple Watch, with the same forecast views.</string>
-    <string name="about_also_apple">iPhone, iPad, Mac and Apple Watch.</string>
-    <string name="store_app_store">Download on the App Store</string>
     <string name="about_data_sources">Data sources</string>
     <string name="about_powered_by">Weather data by Open-Meteo.com</string>
     <string name="about_data_detail">Forecasts come from numerical weather models run by national weather services and other providers, such as NOAA, ECMWF, DWD, Environment and Climate Change Canada, Météo-France, the UK Met Office and JMA, served by Open-Meteo.com under the CC BY 4.0 license. Waves come from Open-Meteo’s marine models. Grid and Compare models name the model behind each forecast. Ventus Mix is calculated by Ventus as an equal average of those models.</string>

@@ -328,10 +328,6 @@
     <string name="settings_rain_mix_average">Promedio de los modelos</string>
     <string name="settings_rain_footer">El acuerdo de modelos sobre lluvia es la proporción de los modelos seleccionados que pronostican al menos 0,1 mm en esa hora. No es una probabilidad oficial de lluvia. La mediana ignora la lluvia que solo pronostican uno o dos modelos; el promedio cuenta todos los modelos por igual. ≤ indica lluvia que solo pronostican algunos modelos.</string>
     <string name="precipitation_agreement_short">%1$d%% de los modelos</string>
-    <string name="help_also_apple_title">También en dispositivos Apple</string>
-    <string name="help_also_apple_detail">Ventus también está disponible para iPhone, iPad, Mac y Apple Watch, con las mismas vistas de pronóstico.</string>
-    <string name="about_also_apple">iPhone, iPad, Mac y Apple Watch.</string>
-    <string name="store_app_store">Descargar en el App Store</string>
     <string name="about_data_sources">Fuentes de datos</string>
     <string name="about_powered_by">Datos meteorológicos de Open-Meteo.com</string>
     <string name="about_data_detail">Los pronósticos provienen de modelos meteorológicos numéricos de servicios meteorológicos nacionales y otros proveedores, como NOAA, ECMWF, DWD, Environment and Climate Change Canada, Météo-France, el UK Met Office y JMA, ofrecidos por Open-Meteo.com bajo la licencia CC BY 4.0. Las olas vienen de los modelos marinos de Open-Meteo. Grilla y Comparar modelos indican el modelo de cada pronóstico. Ventus Mix lo calcula Ventus como el promedio de esos modelos, donde todos cuentan igual.</string>

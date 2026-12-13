@@ -26,7 +26,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Checklist
@@ -159,15 +158,6 @@ fun VentusHelpContent(modifier: Modifier = Modifier, scrollState: ScrollState = 
                 }
             }
         }
-        HelpSection(Icons.Outlined.Devices, stringResource(R.string.help_also_apple_title)) {
-            Text(
-                stringResource(R.string.help_also_apple_detail),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            HelpLink(stringResource(R.string.store_app_store)) { uriHandler.openUri(RemoteSettings.current.appStoreUrl) }
-        }
-
         Column(verticalArrangement = Arrangement.spacedBy(VentusSpacing.s)) {
             HelpLink(stringResource(R.string.help_open_website)) { uriHandler.openUri(RemoteSettings.current.websiteUrl) }
             HelpLink(stringResource(R.string.help_open_intro)) { uriHandler.openUri(RemoteSettings.current.helpUrl) }
