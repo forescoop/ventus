@@ -164,8 +164,10 @@ private fun SelectAllRow(
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.weight(1f))
-        TextButton(onClick = { onChange(if (allSelected) selection - ids.toSet() else selection + ids) }) {
-            Text(stringResource(if (allSelected) R.string.models_deselect_all else R.string.models_select_all))
+        if (ids.size > 1) {
+            TextButton(onClick = { onChange(if (allSelected) selection - ids.toSet() else selection + ids) }) {
+                Text(stringResource(if (allSelected) R.string.models_deselect_all else R.string.models_select_all))
+            }
         }
     }
 }
