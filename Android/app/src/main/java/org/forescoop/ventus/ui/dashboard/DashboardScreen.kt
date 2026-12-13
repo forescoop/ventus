@@ -171,6 +171,8 @@ fun DashboardScreen(
                     val topSection: @Composable () -> Unit = {
                     VentusTopBar(
                         currentRoute = "dashboard",
+                        onRefresh = { viewModel.retry() },
+                        onOpenModels = { showModelPicker = true },
                         onNavigateToDashboard = onNavigateToDashboard,
                         onNavigateToGrid = onNavigateToGrid,
                         onNavigateToGraph = onNavigateToGraph,
@@ -189,50 +191,11 @@ fun DashboardScreen(
                         spotForecast = state.spotForecast,
                         lastUpdatedAt = lastUpdatedAt,
                         onSelectLocation = onNavigateToSearch,
-                        onRefresh = { viewModel.retry() },
-                        onOpenModels = { showModelPicker = true }
+                        isUpdating = state.isRefreshing,
+                        onStopUpdating = { viewModel.cancelForecastLoad() }
                     )
 
-                    // Status banner
-                    if (state.isRefreshing) {
-                        val updatingLabel = stringResource(R.string.forecast_updating_a11y)
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 4.dp)
-                                .semantics(mergeDescendants = true) { contentDescription = updatingLabel },
-                            shape = VentusShapes.small,
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(16.dp),
-                                    strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Text(
-                                    text = stringResource(R.string.updating_forecast),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(modifier = Modifier.weight(1f))
-                                IconButton(
-                                    onClick = { viewModel.cancelForecastLoad() },
-                                    modifier = Modifier.size(24.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.Close,
-                                        contentDescription = stringResource(R.string.stop),
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
-                        }
-                    } else if (state.refreshError != null) {
+                    if (state.refreshError != null && !state.isRefreshing) {
                         val errorLabel = stringResource(R.string.forecast_update_unavailable_a11y, state.refreshError)
                         Surface(
                             modifier = Modifier

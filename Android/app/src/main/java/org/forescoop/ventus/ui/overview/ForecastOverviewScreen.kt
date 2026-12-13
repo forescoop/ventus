@@ -128,6 +128,8 @@ fun ForecastOverviewScreen(
     units: OverviewUnits,
     lastUpdatedAt: Long?,
     onRefresh: () -> Unit,
+    isUpdating: Boolean = false,
+    onStopUpdating: (() -> Unit)? = null,
     onNavigateToDashboard: () -> Unit,
     onNavigateToGrid: () -> Unit,
     onNavigateToGraph: () -> Unit,
@@ -139,6 +141,8 @@ fun ForecastOverviewScreen(
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             VentusTopBar(
                 currentRoute = "overview",
+                onRefresh = onRefresh,
+                onOpenModels = onOpenModels,
                 onNavigateToDashboard = onNavigateToDashboard,
                 onNavigateToGrid = onNavigateToGrid,
                 onNavigateToGraph = onNavigateToGraph,
@@ -157,8 +161,8 @@ fun ForecastOverviewScreen(
                         spotForecast = spotForecast,
                         lastUpdatedAt = lastUpdatedAt,
                         onSelectLocation = onNavigateToSearch,
-                        onRefresh = onRefresh,
-                        onOpenModels = onOpenModels
+                        isUpdating = isUpdating,
+                        onStopUpdating = onStopUpdating
                     )
                     OverviewContent(spotForecast, summary, units)
                 }

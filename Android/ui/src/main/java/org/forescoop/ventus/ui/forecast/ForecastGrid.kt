@@ -126,7 +126,9 @@ fun GridLabel(
     isHeader: Boolean = false, 
     isExpanded: Boolean = true,
     onClick: (() -> Unit)? = null,
-    onToggleExpand: (() -> Unit)? = null
+    onToggleExpand: (() -> Unit)? = null,
+    isComparing: Boolean? = null,
+    onToggleCompare: (() -> Unit)? = null
 ) {
     Box(
         modifier = Modifier
@@ -149,6 +151,17 @@ fun GridLabel(
                     tint = MaterialTheme.colorScheme.primary
                 )
             } else {
+                if (isComparing != null && onToggleCompare != null) {
+                    Icon(
+                        imageVector = if (isComparing) Icons.Outlined.UnfoldLess else Icons.Outlined.UnfoldMore,
+                        contentDescription = stringResource(R.string.grid_compare_row, text),
+                        modifier = Modifier
+                            .size(18.dp)
+                            .clickable(onClick = onToggleCompare),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.width(2.dp))
+                }
                 if (icon != null) {
                     val collapsedIconSize = if (LocalConfiguration.current.smallestScreenWidthDp >= 600) 24.dp else 20.dp
                     Icon(
@@ -199,10 +212,12 @@ fun ForecastColumn(
     isSelected: Boolean = false,
     isFirstOfDay: Boolean = false,
     comparisonSources: List<org.forescoop.ventus.data.model.ForecastModel> = emptyList(),
+    comparedRows: Set<String>? = null,
     columnWidth: Dp = GridColumnWidth,
     onSelect: () -> Unit = {}
 ) {
     val forecast = spotForecast.forecast ?: return
+    fun rowSources(id: String) = if (comparedRows == null || id in comparedRows) comparisonSources else emptyList()
     val date = when (gridHour) {
         is GridHour.Forecast -> spotForecast.forecastDate(gridHour.hour)
         is GridHour.SunEvent -> gridHour.date
@@ -283,7 +298,7 @@ fun ForecastColumn(
             text = rawWind?.let { Knots(it).value(windUnit).toInt().toString() } ?: "--",
             backgroundColor = rawWind?.let { WeatherColorScale.windColor(it) } ?: Color.Transparent
         )
-        SourceCells(comparisonSources, gridHour, spotForecast) { model, h -> model.windSpeed(h)?.let { Knots(it).value(windUnit).toInt().toString() } }
+        SourceCells(rowSources("wind"), gridHour, spotForecast) { model, h -> model.windSpeed(h)?.let { Knots(it).value(windUnit).toInt().toString() } }
         
         // Wind gusts
         val rawGust = when(gridHour) {
@@ -298,7 +313,7 @@ fun ForecastColumn(
             text = rawGust?.let { Knots(it).value(windUnit).toInt().toString() } ?: "--",
             backgroundColor = rawGust?.let { WeatherColorScale.gustColor(it) } ?: Color.Transparent
         )
-        SourceCells(comparisonSources, gridHour, spotForecast) { model, h -> model.windGustsKnots(h)?.let { Knots(it).value(windUnit).toInt().toString() } }
+        SourceCells(rowSources("gusts"), gridHour, spotForecast) { model, h -> model.windGustsKnots(h)?.let { Knots(it).value(windUnit).toInt().toString() } }
         
         // Wind direction
         val dirDegrees = when(gridHour) {
@@ -332,7 +347,7 @@ fun ForecastColumn(
             text = rawTemp?.let { Temperature(it).value(tempUnit).toInt().toString() } ?: "--",
             backgroundColor = rawTemp?.let { WeatherColorScale.temperatureColor(it) } ?: Color.Transparent
         )
-        SourceCells(comparisonSources, gridHour, spotForecast) { model, h -> model.temperature(h)?.let { Temperature(it).value(tempUnit).toInt().toString() } }
+        SourceCells(rowSources("temp"), gridHour, spotForecast) { model, h -> model.temperature(h)?.let { Temperature(it).value(tempUnit).toInt().toString() } }
 
         // Real Temperature
         val rawTempReal = when(gridHour) {
@@ -417,7 +432,7 @@ fun ForecastColumn(
                 else -> Color.Unspecified
             }
         )
-        SourceCells(comparisonSources, gridHour, spotForecast) { model, h ->
+        SourceCells(rowSources("precip"), gridHour, spotForecast) { model, h ->
             ForecastPrecipitationDisplay.make(model.precipitationPerHour(h), null, precipUnit, Locale.getDefault()).text
         }
 

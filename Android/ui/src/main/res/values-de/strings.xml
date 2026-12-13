@@ -32,4 +32,5 @@
     <string name="temperature">Temperatur</string>
     <string name="today">heute</string>
     <string name="toggle_labels">Beschriftungen ein- oder ausblenden</string>
+    <string name="grid_compare_row">%1$s vergleichen</string>
 </resources>

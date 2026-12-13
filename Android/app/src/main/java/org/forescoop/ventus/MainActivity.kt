@@ -266,6 +266,8 @@ class MainActivity : AppCompatActivity() {
                                 spotForecast = success.spotForecast,
                                 lastUpdatedAt = gridLastUpdated,
                                 onRefresh = { dashboardViewModel.retry() },
+                                isUpdating = (state as? org.forescoop.ventus.ui.dashboard.DashboardUiState.Success)?.isRefreshing == true,
+                                onStopUpdating = { dashboardViewModel.cancelForecastLoad() },
                                 selectedHour = success.selectedHour,
                                 onSelectHour = { dashboardViewModel.selectHour(it) },
                                 onOpenHourInDashboard = { hour ->
@@ -345,6 +347,8 @@ class MainActivity : AppCompatActivity() {
                                 ),
                                 lastUpdatedAt = lastUpdated,
                                 onRefresh = { dashboardViewModel.retry() },
+                                isUpdating = (state as? org.forescoop.ventus.ui.dashboard.DashboardUiState.Success)?.isRefreshing == true,
+                                onStopUpdating = { dashboardViewModel.cancelForecastLoad() },
                                 onNavigateToDashboard = {
                                     navController.navigate("dashboard") {
                                         popUpTo("dashboard") { inclusive = true }
@@ -380,6 +384,8 @@ class MainActivity : AppCompatActivity() {
                                 onOpenModels = { showModelPicker = true },
                                 lastUpdatedAt = graphLastUpdated,
                                 onRefresh = { dashboardViewModel.retry() },
+                                isUpdating = (state as? org.forescoop.ventus.ui.dashboard.DashboardUiState.Success)?.isRefreshing == true,
+                                onStopUpdating = { dashboardViewModel.cancelForecastLoad() },
                                 spotForecast = success.spotForecast,
                                 tempUnit = success.tempUnit,
                                 hourStep = graphHourStep,

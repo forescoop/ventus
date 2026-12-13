@@ -312,7 +312,7 @@
     </plurals>
     <string name="help_compare_title">Comparez avant de vous fier à une prévision</string>
     <string name="help_compare_detail">Dans la Grille, utilisez Comparer les modèles pour afficher les valeurs des sources ligne par ligne.</string>
-    <string name="help_models_choose_grid">Dans la grille, la liste des modèles sous les heures permet de les activer, de les réinitialiser et de les comparer.</string>
+    <string name="help_models_choose_grid">Dans la grille, la rangée de modèles au-dessus des heures permet de les activer ou de les réinitialiser. Comparez-les avec le bouton des calques dans la barre du haut.</string>
     <string name="help_overview_detail">Affiche la même grande mise en page que le widget de l\'écran d\'accueil, avec une analyse écrite des conditions actuelles et des prochains jours — signalant vent fort et refroidissement éolien, risque de verglas, pluie ou neige prolongées, températures extrêmes et houle si pertinent.</string>
     <string name="help_forecast_models_detail">Ventus combine les modèles sélectionnés en une seule prévision. Touchez Modèles de prévision pour changer les sources.</string>
     <string name="help_maps_title">Cartes et lieux enregistrés</string>
@@ -335,8 +335,8 @@
     <string name="about_license">La licence MIT couvre uniquement le logiciel Ventus, pas les données météorologiques ni les marques de tiers.</string>
     <string name="about_website">Site web de Ventus</string>
     <string name="help_open_website">Ouvrir le site web de Ventus</string>
-    <string name="guide_title">Guide Ventus</string>
-    <string name="guide_open">Ouvrir le guide Ventus</string>
+    <string name="guide_title">Guide</string>
+    <string name="guide_open">Ouvrir le guide</string>
     <string name="guide_open_hint">Des chapitres illustrés pour chaque écran</string>
     <string name="guide_chapter_of">Chapitre %1$d sur %2$d</string>
     <string name="guide_previous">Chapitre précédent</string>
@@ -396,7 +396,7 @@
     <string name="guide_grid_3_title">Couleurs et unités</string>
     <string name="guide_grid_3_detail">Des couleurs plus intenses indiquent plus de vent, plus de pluie ou des températures plus élevées. Touchez le libellé d’une ligne pour changer son unité.</string>
     <string name="guide_grid_4_title">Comparer les modèles</string>
-    <string name="guide_grid_4_detail">Utilisez Comparer les modèles pour afficher les valeurs de chaque modèle sous Ventus Mix, ligne par ligne.</string>
+    <string name="guide_grid_4_detail">Touchez une fois le bouton des calques dans la barre du haut pour afficher un bouton de dépliage sur chaque ligne, puis touchez celui d’une ligne pour voir les valeurs de chaque modèle sous Ventus Mix. Touchez à nouveau pour déplier toutes les lignes, et encore une fois pour arrêter la comparaison. Maintenez-le appuyé pour choisir un mode.</string>
     <string name="guide_graph_1_title">Une seule chronologie</string>
     <string name="guide_graph_1_detail">Vent et rafales, nuages, température, pluie et vagues sur une seule chronologie, colorée selon la force du vent.</string>
     <string name="guide_graph_2_title">La légende</string>
@@ -449,4 +449,7 @@
     <string name="guide_sources_2_detail">Ventus est une application développée de manière indépendante. Elle n’est ni affiliée à Open-Meteo ou à ses fournisseurs de modèles de prévision, ni approuvée par eux.</string>
     <string name="guide_sources_3_title">Vérifiez avant de partir</string>
     <string name="guide_sources_3_detail">Les prévisions peuvent être fausses. Vérifiez les alertes officielles et les conditions sur place avant de partir.</string>
+    <string name="compare_all">Tout comparer</string>
+    <string name="stop_comparing">Arrêter la comparaison</string>
+    <string name="grid_compare_hint">Touchez le bouton de dépliage d’une ligne pour comparer ses modèles</string>
 </resources>

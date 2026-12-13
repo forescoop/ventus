@@ -1,5 +1,9 @@
 package org.forescoop.ventus.ui.dashboard
 
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.ui.draw.alpha
 import org.forescoop.ventus.data.location.ForecastLocations
 import android.content.Intent
 import android.net.Uri
@@ -20,8 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -57,9 +59,9 @@ fun ForecastContextHeader(
     spotForecast: SpotForecast,
     lastUpdatedAt: Long?,
     onSelectLocation: () -> Unit,
-    onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenModels: (() -> Unit)? = null
+    isUpdating: Boolean = false,
+    onStopUpdating: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val accent = MaterialTheme.colorScheme.primary
@@ -124,13 +126,7 @@ fun ForecastContextHeader(
                         )
                     }
                 }
-                onOpenModels?.let {
-                    HeaderAction(Icons.Outlined.Memory, stringResource(R.string.models_title), it)
-                    Spacer(Modifier.width(VentusSpacing.s))
-                }
-                HeaderAction(Icons.Outlined.Refresh, stringResource(R.string.refresh_forecast), onRefresh)
                 if (hasCoordinate) {
-                    Spacer(Modifier.width(VentusSpacing.s))
                     HeaderAction(Icons.Outlined.Map, showOnMap) {
                         val label = Uri.encode(title)
                         val uri = "geo:${spotForecast.latitude},${spotForecast.longitude}?q=${spotForecast.latitude},${spotForecast.longitude}($label)".toUri()
@@ -139,9 +135,10 @@ fun ForecastContextHeader(
                 }
             }
             val zone = localTimeZoneName(spotForecast)
-            if (lastUpdatedAt != null || zone != null) {
+            if (lastUpdatedAt != null || zone != null || isUpdating) {
                 FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    if (lastUpdatedAt != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (lastUpdatedAt != null || isUpdating) Box(contentAlignment = Alignment.CenterStart) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.alpha(if (isUpdating) 0f else 1f)) {
                         var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                         LaunchedEffect(lastUpdatedAt) {
                             while (true) {
@@ -156,14 +153,49 @@ fun ForecastContextHeader(
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(Modifier.width(VentusSpacing.xs))
-                        val elapsed = (now - lastUpdatedAt).coerceAtLeast(0)
-                        val relative = if (elapsed < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.header_just_now)
-                            else DateUtils.getRelativeTimeSpanString(lastUpdatedAt, now, DateUtils.MINUTE_IN_MILLIS).toString()
+                        val relative = lastUpdatedAt?.let { updated ->
+                            val elapsed = (now - updated).coerceAtLeast(0)
+                            if (elapsed < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.header_just_now)
+                            else DateUtils.getRelativeTimeSpanString(updated, now, DateUtils.MINUTE_IN_MILLIS).toString()
+                        }
                         Text(
-                            text = stringResource(R.string.header_updated, relative),
+                            text = relative?.let { stringResource(R.string.header_updated, it) } ?: stringResource(R.string.updating_forecast),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
+                    if (isUpdating) {
+                        val updatingLabel = stringResource(R.string.forecast_updating_a11y)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .wrapContentSize(unbounded = true, align = Alignment.CenterStart)
+                                .semantics(mergeDescendants = true) { contentDescription = updatingLabel }
+                        ) {
+                            androidx.compose.material3.CircularProgressIndicator(
+                                modifier = Modifier.size(12.dp),
+                                strokeWidth = 1.5.dp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(Modifier.width(VentusSpacing.xs))
+                            Text(
+                                text = stringResource(R.string.updating_forecast),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            onStopUpdating?.let { stop ->
+                                Spacer(Modifier.width(VentusSpacing.xs))
+                                Icon(
+                                    imageVector = Icons.Outlined.Close,
+                                    contentDescription = stringResource(R.string.stop),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier
+                                        .size(14.dp)
+                                        .clickable(onClick = stop)
+                                )
+                            }
+                        }
+                    }
                     }
                     zone?.let {
                         Text(

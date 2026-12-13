@@ -4,6 +4,35 @@
     "" : {
       "shouldTranslate" : false
     },
+    "Open the Guide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leitfaden öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir la guía"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir le guide"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o guia"
+          }
+        }
+      }
+    },
     "—" : {
       "comment" : "A placeholder value for wind direction.",
       "extractionState" : "stale",
@@ -10686,35 +10715,6 @@
         }
       }
     },
-    "Open the Ventus Guide" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ventus-Leitfaden öffnen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir la Guía de Ventus"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir le guide Ventus"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir o Guia do Ventus"
-          }
-        }
-      }
-    },
     "Open the Ventus website" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17782,35 +17782,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Ventus não conseguiu obter sua localização atual. Verifique se os Serviços de Localização estão ativados para o Ventus nos Ajustes do Sistema."
-          }
-        }
-      }
-    },
-    "Ventus Guide" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ventus-Leitfaden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guía de Ventus"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guide Ventus"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guia do Ventus"
           }
         }
       }

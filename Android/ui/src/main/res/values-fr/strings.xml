@@ -32,4 +32,5 @@
     <string name="temperature">Température</string>
     <string name="today">aujourd\'hui</string>
     <string name="toggle_labels">Afficher ou masquer les libellés</string>
+    <string name="grid_compare_row">Comparer %1$s</string>
 </resources>
