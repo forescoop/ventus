@@ -6,6 +6,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.ui.draw.alpha
 import org.forescoop.ventus.data.location.ForecastLocations
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
@@ -102,12 +103,20 @@ fun ForecastContextHeader(
                         }
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        val configuration = LocalConfiguration.current
+                        val portraitPhone = configuration.smallestScreenWidthDp < 600 &&
+                            configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+                        val compactTitle = remember(title) { compactPlaceName(title) }
+                        var titleOverflows by remember(title, portraitPhone) { mutableStateOf(false) }
                         Text(
-                            text = title,
+                            text = if (portraitPhone && titleOverflows) compactTitle else title,
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            onTextLayout = { layout ->
+                                if (portraitPhone && !titleOverflows && layout.hasVisualOverflow) titleOverflows = true
+                            },
                             modifier = Modifier.weight(1f, fill = false)
                         )
                     }
@@ -252,6 +261,19 @@ private fun HeaderAction(
         )
     }
 }
+
+internal fun compactPlaceName(name: String): String {
+    val parts = name.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
+    if (parts.size < 2) return name
+    if (parts.first().any { it.isDigit() }) parts.removeAt(0)
+    val cleaned = parts
+        .map { part -> part.split(" ").filterNot { isPostalCode(it) }.joinToString(" ").trim() }
+        .filter { it.isNotEmpty() }
+    return if (cleaned.isEmpty()) name else cleaned.joinToString(", ")
+}
+
+private fun isPostalCode(word: String): Boolean =
+    word.length >= 3 && word.any { it.isDigit() } && word.all { it.isLetterOrDigit() || it == '-' }
 
 internal fun headerSubtitle(spotForecast: SpotForecast): String {
     spotForecast.countryName?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
