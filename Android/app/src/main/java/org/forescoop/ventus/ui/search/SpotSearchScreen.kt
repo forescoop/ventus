@@ -229,7 +229,7 @@ fun SpotSearchScreen(
         Column(modifier = Modifier.padding(innerPadding).fillMaxSize().imePadding()) {
             TextField(
                 value = state.query,
-                onValueChange = viewModel::onQueryChange,
+                onValueChange = { viewModel.onQueryChange(it.withoutEmoji()) },
                 placeholder = { Text(stringResource(R.string.picker_search_prompt)) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 singleLine = true,
@@ -756,4 +756,21 @@ private fun RenameDialog(location: SavedLocation, onSave: (String) -> Unit, onDi
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.picker_cancel)) }
         }
     )
+}
+
+internal fun String.withoutEmoji(): String {
+    val out = StringBuilder()
+    var index = 0
+    while (index < length) {
+        val codePoint = codePointAt(index)
+        val type = Character.getType(codePoint)
+        val isEmoji = type == Character.OTHER_SYMBOL.toInt() ||
+            type == Character.SURROGATE.toInt() ||
+            type == Character.PRIVATE_USE.toInt() ||
+            codePoint == 0x200D || codePoint == 0x20E3 ||
+            codePoint in 0xFE00..0xFE0F || codePoint in 0x1F3FB..0x1F3FF || codePoint in 0xE0020..0xE007F
+        if (!isEmoji) out.appendCodePoint(codePoint)
+        index += Character.charCount(codePoint)
+    }
+    return out.toString()
 }
