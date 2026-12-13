@@ -57,6 +57,16 @@ import kotlin.math.roundToInt
 
 val GridColumnWidth = 60.dp
 private val GridDayBandHeight = 20.dp
+
+@Composable
+private fun isPhoneLandscape(): Boolean {
+    val configuration = LocalConfiguration.current
+    return configuration.smallestScreenWidthDp < 600 &&
+        configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+}
+
+@Composable
+private fun gridHeaderHeight() = if (isPhoneLandscape()) 61.dp else 85.dp
 private val LocalGridColumnSelected = compositionLocalOf { false }
 
 data class GridDaySegment(val date: Date, val start: Int, val end: Int)
@@ -132,7 +142,7 @@ fun GridLabel(
 ) {
     Box(
         modifier = Modifier
-            .height(if (isHeader) 85.dp else 30.dp)
+            .height(if (isHeader) gridHeaderHeight() else 30.dp)
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
             .clickable(enabled = onClick != null || onToggleExpand != null) { 
@@ -517,7 +527,7 @@ fun GridHeaderCell(
     val accent = MaterialTheme.colorScheme.primary
     Box(
         modifier = Modifier
-            .height(85.dp - GridDayBandHeight)
+            .height(gridHeaderHeight() - GridDayBandHeight)
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.secondaryContainer)
             .semantics { selected = isSelected }
@@ -564,7 +574,7 @@ fun GridHeaderCell(
                 Spacer(modifier = Modifier.height(10.dp))
             }
 
-            Row(
+            if (!isPhoneLandscape()) Row(
                 modifier = Modifier.height(24.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically
