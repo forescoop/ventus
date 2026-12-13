@@ -122,7 +122,7 @@ fun ForecastGridScreen(
     fun rowCompare(id: String): Boolean? = if (comparing) id in comparedRows else null
     LaunchedEffect(spotForecast.idSpot, hours.size) {
         val index = hours.indexOfFirst { it is GridHour.Forecast && it.hour == activeHour }
-        if (index > 0) listState.scrollToItem(index)
+        if (index > 0) listState.scrollToItem(index - 1)
     }
     LaunchedEffect(activeHour) {
         val index = hours.indexOfFirst { it is GridHour.Forecast && it.hour == activeHour }
