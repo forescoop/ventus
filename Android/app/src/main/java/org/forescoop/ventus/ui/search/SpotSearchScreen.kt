@@ -537,7 +537,7 @@ private fun LocationRow(
 
 @Composable
 private fun savedLocationMenu(location: SavedLocation, viewModel: SpotSearchViewModel, onRename: (SavedLocation) -> Unit): List<ContextMenuAction> =
-    listOfNotNull(
+    if (location.isPrimary) emptyList() else listOfNotNull(
         ContextMenuAction(stringResource(R.string.picker_rename), Icons.Outlined.Edit) { onRename(location) },
         ContextMenuAction(stringResource(R.string.picker_delete), Icons.Outlined.Delete, destructive = true) { viewModel.delete(location) }
     )
@@ -691,10 +691,11 @@ private fun ManageSheet(state: SpotSearchState, viewModel: SpotSearchViewModel, 
                 items(saved, key = { "m:" + it.key }) { location ->
                     val index = saved.indexOf(location)
                     ManageRow(location.name, PendingLocation.Saved(location).subtitle) {
+                        if (!location.isPrimary) {
                         IconButton(onClick = { onRename(location) }) {
                             Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.picker_rename))
                         }
-                        IconButton(onClick = { viewModel.move(location, -1) }, enabled = index > 0) {
+                        IconButton(onClick = { viewModel.move(location, -1) }, enabled = index > 1) {
                             Icon(Icons.Outlined.ArrowUpward, contentDescription = null)
                         }
                         IconButton(onClick = { viewModel.move(location, 1) }, enabled = index < saved.lastIndex) {
@@ -702,6 +703,7 @@ private fun ManageSheet(state: SpotSearchState, viewModel: SpotSearchViewModel, 
                         }
                         IconButton(onClick = { viewModel.delete(location) }) {
                             Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.picker_delete), tint = MaterialTheme.colorScheme.error)
+                        }
                         }
                     }
                 }

@@ -179,11 +179,12 @@ class SpotSearchViewModel(
 
     fun rename(location: SavedLocation, name: String) {
         val trimmed = name.trim()
-        if (trimmed.isEmpty()) return
+        if (trimmed.isEmpty() || location.isPrimary) return
         updateSaved(_state.value.savedLocations.map { if (it.key == location.key) it.copy(name = trimmed) else it })
     }
 
     fun delete(location: SavedLocation) {
+        if (location.isPrimary) return
         updateSaved(_state.value.savedLocations.filterNot { it.key == location.key })
         _state.update { if (it.pending?.key == location.key) it.copy(pending = null) else it }
     }
@@ -191,6 +192,7 @@ class SpotSearchViewModel(
     fun move(location: SavedLocation, offset: Int) {
         val list = _state.value.savedLocations
         val from = list.indexOfFirst { it.key == location.key }
+        if (location.isPrimary || from + offset < 1) return
         updateSaved(LocationPickerRules.moving(list, from, from + offset))
     }
 
@@ -214,7 +216,8 @@ class SpotSearchViewModel(
         return SearchSpot(id, city.name, city.localizedRegion).also { spotNames[id] = it }
     }
 
-    private fun updateSaved(locations: List<SavedLocation>) {
+    private fun updateSaved(all: List<SavedLocation>) {
+        val locations = LocationPickerRules.normalized(all)
         _state.update { it.copy(savedLocations = locations) }
         persist { preferenceStore.saveString(KEY_SAVED_LOCATIONS, gson.toJson(locations)) }
     }
@@ -227,7 +230,7 @@ class SpotSearchViewModel(
         val saved = preferenceStore.getString(KEY_SAVED_LOCATIONS).first()?.let { raw ->
             runCatching { gson.fromJson<List<SavedLocation>>(raw, object : TypeToken<List<SavedLocation>>() {}.type) }.getOrNull()
         }.orEmpty().filter { LocationPickerRules.canLocate(it) }
-        return saved
+        return LocationPickerRules.normalized(saved)
     }
 
     private fun errorText(e: Exception): String =

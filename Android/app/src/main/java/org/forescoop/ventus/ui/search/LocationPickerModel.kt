@@ -16,6 +16,14 @@ data class SavedLocation(
     val key: String
         get() = spotId?.let { LocationKeys.spot(it) }
             ?: LocationKeys.coordinate(latitude ?: 0.0, longitude ?: 0.0)
+
+    val isPrimary: Boolean
+        get() = spotId == PRIMARY_SPOT_ID
+
+    companion object {
+        const val PRIMARY_SPOT_ID = "bariloche"
+        val primary = SavedLocation("Bariloche", -41.1281, -71.3480, PRIMARY_SPOT_ID, "Argentina")
+    }
 }
 
 enum class LocationFilter { ALL, MAP_SPOTS, DISCOVER }
@@ -94,6 +102,13 @@ object LocationPickerRules {
         location.name.contains(query, ignoreCase = true) ||
             location.placeDescription.orEmpty().contains(query, ignoreCase = true) ||
             location.spotId == query
+
+    fun normalized(locations: List<SavedLocation>): List<SavedLocation> {
+        val primary = locations.firstOrNull { it.isPrimary } ?: SavedLocation.primary
+        return locations.filterNot { it.isPrimary }.fold(listOf(primary)) { unique, location ->
+            if (unique.any { it.key == location.key }) unique else unique + location
+        }
+    }
 
     fun adding(locations: List<SavedLocation>, location: SavedLocation): List<SavedLocation> =
         locations.filterNot { it.key == location.key } + location
