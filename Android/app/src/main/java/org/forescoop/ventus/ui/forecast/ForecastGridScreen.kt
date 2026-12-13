@@ -194,11 +194,24 @@ fun ForecastGridScreen(
                 isUpdating = isUpdating,
                 onStopUpdating = onStopUpdating
             )
-            GridModelBar(
-                models = availableModels,
-                selectedIds = selectedModelIds,
-                onSelectionChange = onModelSelectionChange
-            )
+            val configuration = LocalConfiguration.current
+            val isPhoneLandscape = configuration.smallestScreenWidthDp < 600 &&
+                configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            var modelBarWasVisible by rememberSaveable { mutableStateOf(!isPhoneLandscape) }
+            val modelBarState = remember { androidx.compose.animation.core.MutableTransitionState(modelBarWasVisible) }
+            modelBarState.targetState = !isPhoneLandscape
+            LaunchedEffect(isPhoneLandscape) { modelBarWasVisible = !isPhoneLandscape }
+            androidx.compose.animation.AnimatedVisibility(
+                visibleState = modelBarState,
+                enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
+            ) {
+                GridModelBar(
+                    models = availableModels,
+                    selectedIds = selectedModelIds,
+                    onSelectionChange = onModelSelectionChange
+                )
+            }
 
             val isTablet = LocalConfiguration.current.smallestScreenWidthDp >= 600
             val labelColumnWidth by animateDpAsState(
