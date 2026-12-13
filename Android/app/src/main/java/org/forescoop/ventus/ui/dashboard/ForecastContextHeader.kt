@@ -130,7 +130,8 @@ fun ForecastContextHeader(
                         )
                     }
                 }
-                val isPhone = LocalConfiguration.current.smallestScreenWidthDp < 600
+                val isPhone = LocalConfiguration.current.smallestScreenWidthDp < 600 &&
+                    LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
                 Box {
                     Surface(
                         onClick = onSelectLocation,
@@ -147,7 +148,7 @@ fun ForecastContextHeader(
                             } else {
                                 Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.header_change), style = MaterialTheme.typography.labelLarge)
+                                Text(stringResource(R.string.header_change), style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
                             }
                         }
                     }
