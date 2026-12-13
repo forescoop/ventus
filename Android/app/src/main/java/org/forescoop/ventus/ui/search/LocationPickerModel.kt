@@ -93,6 +93,26 @@ object LocationPickerRules {
 
     fun runsRemoteSearch(query: String) = query.length >= MIN_REMOTE_QUERY && !isNumeric(query)
 
+    const val NEARBY_METERS = 5_000.0
+
+    fun hasSavedNear(fix: SavedLocation, saved: List<SavedLocation>): Boolean {
+        val lat = fix.latitude ?: return false
+        val lon = fix.longitude ?: return false
+        return saved.any { other ->
+            val oLat = other.latitude ?: return@any false
+            val oLon = other.longitude ?: return@any false
+            distanceMeters(lat, lon, oLat, oLon) <= NEARBY_METERS
+        }
+    }
+
+    fun distanceMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val dLat = Math.toRadians(lat2 - lat1)
+        val dLon = Math.toRadians(lon2 - lon1)
+        val a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2)
+        return 6_371_000.0 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+    }
+
     fun status(location: PendingLocation, savedKeys: Set<String>): SavedStatus = when {
         location.key in savedKeys -> SavedStatus.MAP_LOCATION
         else -> SavedStatus.NEW

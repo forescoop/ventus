@@ -41,6 +41,7 @@ data class SpotSearchState(
     val pending: PendingLocation? = null,
     val current: PendingLocation? = null,
     val saveNew: Boolean = true,
+    val currentFix: SavedLocation? = null,
     val error: String? = null
 ) {
     val trimmedQuery: String get() = query.trim()
@@ -50,7 +51,9 @@ data class SpotSearchState(
     val shownInBar: PendingLocation? get() = pending ?: current
     val selectedKey: String? get() = (pending ?: current)?.key
 
-    fun status(location: PendingLocation): SavedStatus = LocationPickerRules.status(location, savedKeys)
+    fun status(location: PendingLocation): SavedStatus =
+        if (location is PendingLocation.CurrentLocation && currentFix != null && LocationPickerRules.hasSavedNear(currentFix, savedLocations)) SavedStatus.MAP_LOCATION
+        else LocationPickerRules.status(location, savedKeys)
 
     val discoveredPlaces: List<PendingLocation.Place>
         get() = if (placesQuery == trimmedQuery) placeResults else emptyList()
@@ -59,7 +62,7 @@ data class SpotSearchState(
         get() {
             val location = pending ?: return false
             if (status(location) != SavedStatus.NEW) return false
-            return location is PendingLocation.Place
+            return location is PendingLocation.Place || (location is PendingLocation.CurrentLocation && currentFix != null)
         }
 }
 
@@ -150,6 +153,17 @@ class SpotSearchViewModel(
 
     fun choose(location: PendingLocation) {
         _state.update { it.copy(error = null).choosing(location) }
+        if (location is PendingLocation.CurrentLocation) resolveCurrentFix()
+    }
+
+    private fun resolveCurrentFix() {
+        viewModelScope.launch {
+            val tracker = org.forescoop.ventus.util.LocationTracker(getApplication())
+            val fix = runCatching { tracker.getCurrentLocation() }.getOrNull() ?: return@launch
+            val name = runCatching { tracker.placeName(fix.latitude, fix.longitude) }.getOrNull()
+                ?: getApplication<Application>().getString(org.forescoop.ventus.R.string.picker_current_location)
+            _state.update { it.copy(currentFix = SavedLocation(name, fix.latitude, fix.longitude)) }
+        }
     }
 
     private fun SpotSearchState.choosing(location: PendingLocation): SpotSearchState =
@@ -173,7 +187,11 @@ class SpotSearchViewModel(
                 }
                 PickerResult.Coordinate(location.latitude, location.longitude, location.name)
             }
-            PendingLocation.CurrentLocation -> PickerResult.CurrentLocation
+            PendingLocation.CurrentLocation -> {
+                val fix = current.currentFix
+                if (saves && fix != null) updateSaved(LocationPickerRules.adding(current.savedLocations, fix))
+                PickerResult.CurrentLocation
+            }
         }
     }
 

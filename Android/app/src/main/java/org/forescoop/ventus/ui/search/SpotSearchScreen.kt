@@ -553,9 +553,9 @@ private fun ConfirmationBar(
 ) {
     val status = state.status(location)
     val caption = when {
+        location is PendingLocation.CurrentLocation -> R.string.picker_current_location
         status != SavedStatus.NEW -> R.string.picker_selected_location
         location is PendingLocation.Place -> R.string.picker_geographic_place
-        location is PendingLocation.CurrentLocation -> R.string.picker_current_location
         else -> R.string.picker_selected_location
     }
     val saveOption = if (state.canSaveNew && location.key == state.pending?.key) {
