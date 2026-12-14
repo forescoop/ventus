@@ -6,6 +6,7 @@ import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import org.forescoop.ventus.data.provider.ForecastModelInfo
 import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
@@ -68,13 +69,22 @@ internal fun modelShortName(name: String): String = name.replace(resolutionPatte
 
 internal fun modelResolution(name: String): String? = resolutionPattern.find(name)?.value?.trim()
 
+private val NoDataColor = androidx.compose.ui.graphics.Color(0xFFFF9F0A)
+
+internal fun modelIdsWithoutData(selectedIds: Set<String>, forecast: org.forescoop.ventus.data.model.SpotForecast?): Set<String> {
+    val shown = forecast?.forecasts?.mapNotNull { it.model }?.toSet().orEmpty()
+    if (shown.isEmpty()) return emptySet()
+    return selectedIds - shown
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ForecastModelPickerSheet(
     groups: List<ForecastModelGroup>,
     selectedIds: Set<String>,
     onDone: (Set<String>) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    modelIdsWithoutData: Set<String> = emptySet()
 ) {
     val allIds = groups.flatMap { group -> group.models.map { it.id } }.distinct()
     val initial = selectedIds.filter { it in allIds }.toSet().ifEmpty { allIds.toSet() }
@@ -128,7 +138,7 @@ fun ForecastModelPickerSheet(
                 }
                 group.models.forEach { model ->
                     val isSelected = model.id in selection
-                    ModelCard(model, isSelected) { selection = if (isSelected) selection - model.id else selection + model.id }
+                    ModelCard(model, isSelected, model.id in modelIdsWithoutData) { selection = if (isSelected) selection - model.id else selection + model.id }
                 }
             }
             Text(
@@ -173,7 +183,7 @@ private fun SelectAllRow(
 }
 
 @Composable
-private fun ModelCard(model: ForecastModelInfo, isSelected: Boolean, onToggle: () -> Unit) {
+private fun ModelCard(model: ForecastModelInfo, isSelected: Boolean, hasNoData: Boolean, onToggle: () -> Unit) {
     val accent = MaterialTheme.colorScheme.primary
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
     Row(
@@ -201,6 +211,13 @@ private fun ModelCard(model: ForecastModelInfo, isSelected: Boolean, onToggle: (
             }
             model.summary?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
+            }
+            if (hasNoData) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.CloudOff, contentDescription = null, tint = NoDataColor, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(VentusSpacing.xs))
+                    Text(stringResource(R.string.models_no_data_here), style = MaterialTheme.typography.bodySmall, color = NoDataColor)
+                }
             }
         }
         Spacer(Modifier.width(VentusSpacing.s))

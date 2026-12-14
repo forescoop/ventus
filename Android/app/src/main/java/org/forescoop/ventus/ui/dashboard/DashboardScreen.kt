@@ -143,7 +143,8 @@ fun DashboardScreen(
                             viewModel.setModelSelection(it)
                             showModelPicker = false
                         },
-                        onDismiss = { showModelPicker = false }
+                        onDismiss = { showModelPicker = false },
+                        modelIdsWithoutData = if (state.isRefreshing) emptySet() else modelIdsWithoutData(selectedModelIds, state.spotForecast)
                     )
                 }
                 if (showModelInfo) {

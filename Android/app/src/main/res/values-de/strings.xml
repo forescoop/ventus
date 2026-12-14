@@ -146,6 +146,7 @@
     <string name="models_select_all">Alle auswählen</string>
     <string name="models_deselect_all">Alle abwählen</string>
     <string name="models_resolution">Auflösung %1$s</string>
+    <string name="models_no_data_here">Dieses Modell hat gerade keine Vorhersage für diesen Ort.</string>
     <string name="models_reset_defaults">Auf Standard zurücksetzen</string>
     <string name="models_select_one">Wähle mindestens ein Modell.</string>
     <string name="models_tap_done">Tippe auf Fertig, um die Vorhersage zu aktualisieren.</string>

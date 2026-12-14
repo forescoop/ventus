@@ -210,6 +210,7 @@ class MainActivity : AppCompatActivity() {
                 if (showModelPicker) {
                     val pickerSelected by dashboardViewModel.selectedModelIds.collectAsState()
                     val pickerModels by dashboardViewModel.availableModels.collectAsState()
+                    val pickerState by dashboardViewModel.uiState.collectAsState()
                     org.forescoop.ventus.ui.dashboard.ForecastModelPickerSheet(
                         groups = remember(pickerModels) { dashboardViewModel.modelGroups() },
                         selectedIds = pickerSelected,
@@ -217,7 +218,11 @@ class MainActivity : AppCompatActivity() {
                             dashboardViewModel.setModelSelection(it)
                             showModelPicker = false
                         },
-                        onDismiss = { showModelPicker = false }
+                        onDismiss = { showModelPicker = false },
+                        modelIdsWithoutData = (pickerState as? org.forescoop.ventus.ui.dashboard.DashboardUiState.Success)
+                            ?.takeUnless { it.isRefreshing }
+                            ?.let { org.forescoop.ventus.ui.dashboard.modelIdsWithoutData(pickerSelected, it.spotForecast) }
+                            .orEmpty()
                     )
                 }
                 NavHost(
