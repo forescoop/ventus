@@ -74,6 +74,9 @@ fun SettingsScreen(
 ) {
     val windUnit by viewModel.windUnit.collectAsState()
     val tempUnit by viewModel.tempUnit.collectAsState()
+    val pressureUnit by viewModel.pressureUnit.collectAsState()
+    val precipitationUnit by viewModel.precipitationUnit.collectAsState()
+    val waveHeightUnit by viewModel.waveHeightUnit.collectAsState()
     val gridHourStep by viewModel.gridHourStep.collectAsState()
     val disabledProviderIds by viewModel.disabledProviderIds.collectAsState()
     val appearanceMode by viewModel.appearanceMode.collectAsState()
@@ -350,6 +353,48 @@ fun SettingsScreen(
                             icon = Icons.Outlined.DeviceThermostat,
                             isSelected = tempUnit == unit,
                             onClick = { viewModel.setTempUnit(unit) }
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(UiR.string.pressure),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.s)
+                    )
+                    org.forescoop.ventus.ui.common.PressureUnit.entries.forEach { unit ->
+                        SettingsOptionRow(
+                            title = unit.label,
+                            icon = Icons.Outlined.Compress,
+                            isSelected = pressureUnit == unit,
+                            onClick = { viewModel.setPressureUnit(unit) }
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.precipitation),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.s)
+                    )
+                    org.forescoop.ventus.ui.common.PrecipitationUnit.entries.forEach { unit ->
+                        SettingsOptionRow(
+                            title = unit.label,
+                            icon = Icons.Outlined.BeachAccess,
+                            isSelected = precipitationUnit == unit,
+                            onClick = { viewModel.setPrecipitationUnit(unit) }
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.wave_height),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.s)
+                    )
+                    org.forescoop.ventus.ui.common.WaveHeightUnit.entries.forEach { unit ->
+                        SettingsOptionRow(
+                            title = unit.label,
+                            icon = Icons.Outlined.Water,
+                            isSelected = waveHeightUnit == unit,
+                            onClick = { viewModel.setWaveHeightUnit(unit) }
                         )
                     }
                 }

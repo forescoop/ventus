@@ -38,6 +38,25 @@ class SettingsViewModel(application: Application, private val analytics: Analyti
         .map { TemperatureUnit.fromWindguruPreference(it) ?: TemperatureUnit.CELSIUS }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TemperatureUnit.CELSIUS)
 
+    val pressureUnit: StateFlow<org.forescoop.ventus.ui.common.PressureUnit> = preferenceStore.getString(PreferenceStore.KEY_PRESSURE_UNIT)
+        .map {
+            when (it) {
+                "mbar" -> org.forescoop.ventus.ui.common.PressureUnit.MILLIBARS
+                "inHg" -> org.forescoop.ventus.ui.common.PressureUnit.INCHES_OF_MERCURY
+                "mmHg" -> org.forescoop.ventus.ui.common.PressureUnit.MILLIMETERS_OF_MERCURY
+                else -> org.forescoop.ventus.ui.common.PressureUnit.HECTOPASCALS
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), org.forescoop.ventus.ui.common.PressureUnit.HECTOPASCALS)
+
+    val precipitationUnit: StateFlow<org.forescoop.ventus.ui.common.PrecipitationUnit> = preferenceStore.getString(PreferenceStore.KEY_PRECIP_UNIT)
+        .map { if (it == "in") org.forescoop.ventus.ui.common.PrecipitationUnit.INCHES else org.forescoop.ventus.ui.common.PrecipitationUnit.MILLIMETERS }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), org.forescoop.ventus.ui.common.PrecipitationUnit.MILLIMETERS)
+
+    val waveHeightUnit: StateFlow<org.forescoop.ventus.ui.common.WaveHeightUnit> = preferenceStore.getString(PreferenceStore.KEY_WAVE_HEIGHT_UNIT)
+        .map { if (it == "ft") org.forescoop.ventus.ui.common.WaveHeightUnit.FEET else org.forescoop.ventus.ui.common.WaveHeightUnit.METERS }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), org.forescoop.ventus.ui.common.WaveHeightUnit.METERS)
+
     val gridHourStep: StateFlow<Int> = preferenceStore.getInt(PreferenceStore.KEY_GRID_HOUR_STEP, 3)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 3)
 
@@ -102,6 +121,33 @@ class SettingsViewModel(application: Application, private val analytics: Analyti
         viewModelScope.launch {
             preferenceStore.saveString(PreferenceStore.KEY_TEMP_UNIT, unit.name.lowercase())
             analytics.log(AnalyticsEvent.UnitChanged("temperature", unit.name.lowercase()))
+        }
+    }
+
+    fun setPressureUnit(unit: org.forescoop.ventus.ui.common.PressureUnit) {
+        viewModelScope.launch {
+            val value = when (unit) {
+                org.forescoop.ventus.ui.common.PressureUnit.MILLIBARS -> "mbar"
+                org.forescoop.ventus.ui.common.PressureUnit.INCHES_OF_MERCURY -> "inHg"
+                org.forescoop.ventus.ui.common.PressureUnit.MILLIMETERS_OF_MERCURY -> "mmHg"
+                else -> "hPa"
+            }
+            preferenceStore.saveString(PreferenceStore.KEY_PRESSURE_UNIT, value)
+            analytics.log(AnalyticsEvent.UnitChanged("pressure", unit.name.lowercase()))
+        }
+    }
+
+    fun setPrecipitationUnit(unit: org.forescoop.ventus.ui.common.PrecipitationUnit) {
+        viewModelScope.launch {
+            preferenceStore.saveString(PreferenceStore.KEY_PRECIP_UNIT, if (unit == org.forescoop.ventus.ui.common.PrecipitationUnit.INCHES) "in" else "mm")
+            analytics.log(AnalyticsEvent.UnitChanged("precipitation", unit.name.lowercase()))
+        }
+    }
+
+    fun setWaveHeightUnit(unit: org.forescoop.ventus.ui.common.WaveHeightUnit) {
+        viewModelScope.launch {
+            preferenceStore.saveString(PreferenceStore.KEY_WAVE_HEIGHT_UNIT, if (unit == org.forescoop.ventus.ui.common.WaveHeightUnit.FEET) "ft" else "m")
+            analytics.log(AnalyticsEvent.UnitChanged("wave_height", unit.name.lowercase()))
         }
     }
 
