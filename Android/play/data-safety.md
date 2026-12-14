@@ -6,8 +6,8 @@ Draft for the store build of 1.2.0. Check each answer against the build you uplo
 
 | Data type | Collected | Shared | Why | Notes |
 |---|---|---|---|---|
-| Approximate location | Yes | Yes, Open-Meteo | App functionality | Only when the user picks "Current location". Optional. Processed ephemerally. |
-| Precise location | Yes | Yes, Open-Meteo | App functionality | Only if the user grants precise location. Optional. Processed ephemerally. |
+| Approximate location | Yes | Yes, Open-Meteo and MET Norway | App functionality | Only when the user picks "Current location". Optional. Processed ephemerally. |
+| Precise location | Yes | Yes, Open-Meteo and MET Norway | App functionality | Only if the user grants precise location. Optional. Processed ephemerally. |
 | In-app search history | Yes | Yes, Open-Meteo | App functionality | The text typed in place search. Processed ephemerally. |
 | Device or other IDs | Yes | No | App functionality | Firebase installation ID used by Remote Config. Only when the build includes `google-services.json`. |
 
@@ -16,7 +16,7 @@ Draft for the store build of 1.2.0. Check each answer against the build you uplo
 - Not collected: personal info, financial info, health, messages, photos, audio, files, calendar, contacts, app activity other than search, web browsing, crash logs, diagnostics.
 - Ads: No. Analytics: No. In-app purchases: No.
 
-Sending coordinates and search text to Open-Meteo could also fall under Play's "user-initiated action" exception. "Shared" is the safer answer.
+Sending coordinates to Open-Meteo and MET Norway, and search text to Open-Meteo, could also fall under Play's "user-initiated action" exception. "Shared" is the safer answer.
 
 ## Other declarations
 

@@ -14,6 +14,6 @@ Ventus zeigt Wind- und Wettervorhersagen für Orte auf der ganzen Welt übersich
 • Helles und dunkles Design, große Schrift und TalkBack-Unterstützung
 • Tastenkürzel, Rechtsklick-Menüs und Layouts für Foldables auf Tablets und Chromebooks
 
-Du brauchst kein Konto. Die Koordinaten des gewählten Orts (oder deines aktuellen Standorts, wenn du ihn verwendest) und Suchtexte werden an Open-Meteo gesendet. Gespeicherte Orte, Einstellungen und zuletzt angezeigte Vorhersagen bleiben auf deinem Gerät.
+Du brauchst kein Konto. Die Koordinaten des gewählten Orts (oder deines aktuellen Standorts, wenn du ihn verwendest) werden an Open-Meteo und MET Norway gesendet, Suchtexte an Open-Meteo. Gespeicherte Orte, Einstellungen und zuletzt angezeigte Vorhersagen bleiben auf deinem Gerät.
 
-Wetterdaten von Open-Meteo.com; die Modellanbieter sind in der App angegeben. Die Daten stehen unter CC BY 4.0. Vorhersagen sind Modellberechnungen, keine Messwerte. Ventus ist unabhängig und wird weder von Open-Meteo noch von den Anbietern unterstützt.
+Wetterdaten von Open-Meteo.com und MET Norway; die Modellanbieter sind in der App angegeben. Die Daten stehen unter CC BY 4.0. Vorhersagen sind Modellberechnungen, keine Messwerte. Ventus ist unabhängig und wird weder von Open-Meteo noch von MET Norway oder den Anbietern unterstützt.

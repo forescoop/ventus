@@ -14,6 +14,6 @@ Ventus rassemble clairement les prévisions de vent et de météo de lieux du mo
 • Thèmes clair et sombre, grand texte et prise en charge de TalkBack
 • Raccourcis clavier, menus du clic droit et dispositions pour pliables sur tablettes et Chromebooks
 
-Vous n’avez pas besoin de compte. Les coordonnées du lieu choisi (ou de votre position actuelle si vous choisissez de l’utiliser) et le texte des recherches sont envoyés à Open-Meteo. Les lieux enregistrés, les réglages et les prévisions récentes restent sur votre appareil.
+Vous n’avez pas besoin de compte. Les coordonnées du lieu choisi (ou de votre position actuelle si vous choisissez de l’utiliser) sont envoyées à Open-Meteo et à MET Norway, et le texte des recherches à Open-Meteo. Les lieux enregistrés, les réglages et les prévisions récentes restent sur votre appareil.
 
-Données météo fournies par Open-Meteo.com ; les fournisseurs des modèles sont indiqués dans l’app. Les données sont proposées sous licence CC BY 4.0. Les prévisions sont des estimations de modèles, pas des observations. Ventus est indépendant et n’est approuvé ni par Open-Meteo ni par ses fournisseurs.
+Données météo fournies par Open-Meteo.com et MET Norway ; les fournisseurs des modèles sont indiqués dans l’app. Les données sont proposées sous licence CC BY 4.0. Les prévisions sont des estimations de modèles, pas des observations. Ventus est indépendant et n’est approuvé ni par Open-Meteo, ni par MET Norway, ni par leurs fournisseurs.
