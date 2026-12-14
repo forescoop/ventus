@@ -14,6 +14,7 @@ import java.io.File
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -140,7 +141,7 @@ class DashboardViewModel(
 
     fun modelGroups(): List<ForecastModelGroup> {
         val hidden = RemoteSettings.current.hiddenModelIds
-        val providers = ForecastProviderRegistry.providers
+        val providers = org.forescoop.ventus.EnabledForecastProviders.enabled()
         val groups = providers.map { source -> ForecastModelGroup(source.name, source.models.filter { it.id !in hidden }) }
         val known = groups.flatMap { group -> group.models.map { it.id } }.toSet()
         val extra = availableModels.value.mapNotNull { model ->
@@ -238,6 +239,9 @@ class DashboardViewModel(
     private var initialSelectionDone = false
 
     init {
+        viewModelScope.launch {
+            org.forescoop.ventus.EnabledForecastProviders.disabledIds.drop(1).collect { retry() }
+        }
         viewModelScope.launch {
             val lastCoordinate = ForecastSelection.lastCoordinate(preferenceStore)
             val lastSpotId = preferenceStore.getString(ForecastSelection.KEY_LAST_SPOT).first()

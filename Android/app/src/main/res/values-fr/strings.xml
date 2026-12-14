@@ -4,8 +4,6 @@
     <string name="forecast_hours">Heures des prévisions</string>
     <string name="every_x_hours">Toutes les %1$d heures</string>
     <string name="forecast_hours_footer">Nombre d\'heures entre les colonnes des prévisions et les sélecteurs d\'heure, dans toute l\'application et sur les autres appareils.</string>
-    <string name="animations">Animations</string>
-    <string name="weather_background">Arrière-plan météo</string>
     <string name="appearance">Apparence</string>
     <string name="appearance_footer">Système suit le réglage d\'apparence claire ou sombre de cet appareil.</string>
     <string name="theme_footer">Les thèmes changent les couleurs et la typographie sans modifier la taille du texte. « Système par défaut » suit l\'apparence actuelle de l\'appareil.</string>
@@ -81,7 +79,6 @@
     <string name="dark">Sombre</string>
 
     <string name="none">Aucune</string>
-    <string name="native_anim">Natif</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="ocean">Océan</string>
     <string name="forest">Forêt</string>
@@ -193,8 +190,6 @@
     <string name="help_graph_detail">Suivez le vent, les rafales, les nuages, la température, la pluie et les vagues dans le temps. Touchez un élément de la légende pour le masquer ou l’afficher, maintenez-le pour n’afficher que cette couche et touchez le graphique pour voir les valeurs de cette heure.</string>
     <string name="help_appearance_detail">Choisissez Système, Clair ou Sombre dans les réglages, ainsi qu’un thème de couleur qui change la palette et la police.</string>
     <string name="app_name">Ventus</string>
-    <string name="metal">Metal</string>
-    <string name="spritekit">SpriteKit</string>
     <string name="current_location">Position actuelle</string>
     <string name="graph_unavailable">Graphique indisponible</string>
     <string name="clear_search">Effacer la recherche</string>
@@ -251,7 +246,6 @@
     <string name="settings_layout">Disposition</string>
     <string name="settings_layout_footer">Choisissez la présentation par défaut des prévisions sur cet appareil.</string>
     <string name="settings_hourly">Toutes les heures</string>
-    <string name="settings_animations_footer">L\'animation sélectionnée est utilisée comme arrière-plan de prévision sur cet appareil.</string>
     <string name="settings_display">Affichage</string>
     <string name="settings_astronomy">Astronomie</string>
     <string name="settings_astronomy_footer">Afficher les phases de la lune, l’illumination, le lever et le coucher de la lune dans les prévisions.</string>
@@ -330,6 +324,8 @@
     <string name="settings_rain_mix_median">Médiane des modèles</string>
     <string name="settings_rain_mix_average">Moyenne des modèles</string>
     <string name="settings_rain_footer">L’accord des modèles sur la pluie est la part des modèles sélectionnés qui prévoient au moins 0,1 mm pendant cette heure. Ce n’est pas une probabilité officielle de pluie. La médiane ignore la pluie prévue par un ou deux modèles seulement ; la moyenne compte chaque modèle autant. ≤ signale une pluie prévue par certains modèles seulement.</string>
+    <string name="settings_forecast_providers">Fournisseurs de prévisions</string>
+    <string name="settings_forecast_providers_footer">Désactivez un fournisseur pour retirer ses modèles des modèles de prévision et de la prévision. Au moins un reste actif.</string>
     <string name="precipitation_agreement_short">%1$d%% des modèles</string>
     <string name="about_data_sources">Sources des données</string>
     <string name="about_powered_by">Données météo d’Open-Meteo.com</string>
@@ -431,7 +427,7 @@
     <string name="guide_settings_1_title">Unités</string>
     <string name="guide_settings_1_detail">Changez les unités de température, de vent, de pression, de précipitations, de vagues et d’isotherme zéro depuis leurs libellés dans le tableau de bord et la grille.</string>
     <string name="guide_settings_2_title">Apparence</string>
-    <string name="guide_settings_2_detail">Choisissez Système, Clair ou Sombre, un thème de couleur et l’animation d’arrière-plan des prévisions.</string>
+    <string name="guide_settings_2_detail">Choisissez Système, Clair ou Sombre et un thème de couleur.</string>
     <string name="guide_settings_3_title">Langue</string>
     <string name="guide_settings_3_detail">Système suit votre appareil. Choisissez une langue pour en utiliser une autre dans Ventus seulement.</string>
     <string name="guide_settings_5_title">Affichage et heures</string>

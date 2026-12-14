@@ -75,7 +75,7 @@ fun SettingsScreen(
     val windUnit by viewModel.windUnit.collectAsState()
     val tempUnit by viewModel.tempUnit.collectAsState()
     val gridHourStep by viewModel.gridHourStep.collectAsState()
-    val weatherBackgroundType by viewModel.weatherBackgroundType.collectAsState()
+    val disabledProviderIds by viewModel.disabledProviderIds.collectAsState()
     val appearanceMode by viewModel.appearanceMode.collectAsState()
     val themeType by viewModel.themeType.collectAsState()
     val languageCode by viewModel.languageCode.collectAsState()
@@ -158,43 +158,6 @@ fun SettingsScreen(
                     ) {
                         Text("1", style = MaterialTheme.typography.labelLarge, modifier = Modifier.clearAndSetSemantics { })
                         Text("6", style = MaterialTheme.typography.labelLarge, modifier = Modifier.clearAndSetSemantics { })
-                    }
-                }
-            }
-
-            item {
-                SettingsSection(
-                    title = stringResource(R.string.animations),
-                    footer = stringResource(R.string.settings_animations_footer)
-                ) {
-                    Text(
-                        stringResource(R.string.weather_background),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.m)
-                    )
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = VentusSpacing.l))
-                    val backgrounds = listOf(
-                        "None" to R.string.none,
-                        "Native" to R.string.native_anim,
-                        "Metal" to R.string.metal,
-                        "SpriteKit" to R.string.spritekit,
-                        "Lottie - Adriana" to null,
-                        "Lottie - Asad" to null
-                    )
-                    backgrounds.forEach { (type, resId) ->
-                        val icon = when (type) {
-                            "None" -> Icons.Outlined.Block
-                            "Native" -> Icons.Outlined.AutoAwesome
-                            "Metal" -> Icons.Outlined.Memory
-                            "SpriteKit" -> Icons.Outlined.Animation
-                            else -> Icons.Outlined.PlayCircle
-                        }
-                        SettingsOptionRow(
-                            title = if (resId != null) stringResource(resId) else type.replace(" - ", " – "),
-                            icon = icon,
-                            isSelected = weatherBackgroundType == type,
-                            onClick = { viewModel.setWeatherBackgroundType(type) }
-                        )
                     }
                 }
             }
@@ -316,6 +279,25 @@ fun SettingsScreen(
                             icon = Icons.Outlined.Language,
                             isSelected = languageCode == code,
                             onClick = { viewModel.setLanguageCode(code) }
+                        )
+                    }
+                }
+            }
+
+            if (org.forescoop.ventus.EnabledForecastProviders.allowsChoosing) item {
+                SettingsSection(
+                    title = stringResource(R.string.settings_forecast_providers),
+                    footer = stringResource(R.string.settings_forecast_providers_footer)
+                ) {
+                    val providers = org.forescoop.ventus.data.provider.ForecastProviderRegistry.providers
+                    val enabledIds = org.forescoop.ventus.EnabledForecastProviders.enabled(providers, disabledProviderIds).map { it.id }.toSet()
+                    providers.forEach { provider ->
+                        val isOn = provider.id in enabledIds
+                        SettingsToggleRow(
+                            title = provider.name,
+                            checked = isOn,
+                            enabled = !(isOn && enabledIds.size == 1),
+                            onCheckedChange = { viewModel.toggleProvider(provider.id) }
                         )
                     }
                 }
@@ -451,13 +433,14 @@ fun SettingsOptionRow(
 fun SettingsToggleRow(
     title: String,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -469,7 +452,8 @@ fun SettingsToggleRow(
         )
         Switch(
             checked = checked,
-            onCheckedChange = null
+            onCheckedChange = null,
+            enabled = enabled
         )
     }
 }

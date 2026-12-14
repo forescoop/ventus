@@ -41,9 +41,7 @@ class SettingsViewModel(application: Application, private val analytics: Analyti
     val gridHourStep: StateFlow<Int> = preferenceStore.getInt(PreferenceStore.KEY_GRID_HOUR_STEP, 3)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 3)
 
-    val weatherBackgroundType: StateFlow<String> = preferenceStore.getString(PreferenceStore.KEY_WEATHER_BACKGROUND_TYPE)
-        .map { it ?: "Native" }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "Native")
+    val disabledProviderIds: StateFlow<Set<String>> = org.forescoop.ventus.EnabledForecastProviders.disabledIds
 
     val appearanceMode: StateFlow<String> = preferenceStore.getString(PreferenceStore.KEY_APPEARANCE_MODE)
         .map { it ?: "System" }
@@ -113,9 +111,11 @@ class SettingsViewModel(application: Application, private val analytics: Analyti
         }
     }
 
-    fun setWeatherBackgroundType(type: String) {
+    fun toggleProvider(id: String) {
+        val next = org.forescoop.ventus.EnabledForecastProviders.toggled(id)
+        org.forescoop.ventus.EnabledForecastProviders.setDisabled(next)
         viewModelScope.launch {
-            preferenceStore.saveString(PreferenceStore.KEY_WEATHER_BACKGROUND_TYPE, type)
+            preferenceStore.saveString(org.forescoop.ventus.EnabledForecastProviders.KEY_DISABLED, org.forescoop.ventus.EnabledForecastProviders.encode(next))
         }
     }
 

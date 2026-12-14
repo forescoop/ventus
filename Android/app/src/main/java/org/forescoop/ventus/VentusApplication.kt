@@ -30,7 +30,7 @@ import org.forescoop.ventus.metno.MetNorwayForecastProvider
 
 class VentusApplication : Application() {
     val analytics: AnalyticsLogging by lazy { DebugAnalyticsLogger() }
-    val forecastProvider: ForecastProvider get() = ForecastProviderRegistry.current
+    val forecastProvider: ForecastProvider get() = EnabledForecastProviders.provider
 
     override fun onCreate() {
         super.onCreate()
@@ -38,6 +38,8 @@ class VentusApplication : Application() {
         ForecastProviderRegistry.register(MetNorwayForecastProvider.withAppVersion(BuildConfig.VERSION_NAME.substringBefore(" ")))
         DevProviders.register(this)
         RemoteConfigSync.start(this)
+        val providerPrefs = PreferenceStore(this)
+        EnabledForecastProviders.setDisabled(EnabledForecastProviders.decode(kotlinx.coroutines.runBlocking { providerPrefs.getString(EnabledForecastProviders.KEY_DISABLED).first() }))
         
         // Apply settings on startup
         val prefs = PreferenceStore(this)
