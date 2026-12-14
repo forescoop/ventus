@@ -164,15 +164,6 @@ private fun DashboardScreen(
                     ActionIcon(Icons.Outlined.Settings, stringResource(R.string.wear_settings), onSettings)
                 }
             }
-            if (forecast != null) {
-                item {
-                    Text(
-                        stringResource(R.string.wear_attribution),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
         }
     }
 }
@@ -396,6 +387,14 @@ private fun SettingsScreen(state: WearUiState, onWind: () -> Unit, onTemperature
             item {
                 Text(
                     stringResource(R.string.wear_attribution),
+                    style = MaterialTheme.typography.labelSmall,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            item {
+                Text(
+                    stringResource(R.string.wear_attribution_metno),
                     style = MaterialTheme.typography.labelSmall,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

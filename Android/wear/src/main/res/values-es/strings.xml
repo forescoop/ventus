@@ -15,6 +15,7 @@
     <string name="wear_wind_unit">Unidad de viento</string>
     <string name="wear_temperature_unit">Unidad de temperatura</string>
     <string name="wear_attribution">Datos meteorológicos de Open-Meteo.com</string>
+    <string name="wear_attribution_metno">Datos de MET Norway</string>
     <string name="wear_tile_label">Ventus viento</string>
     <string name="wear_tile_empty">Abre Ventus para cargar el pronóstico</string>
     <string name="wear_tile_gusts">Ráfagas %1$s</string>
