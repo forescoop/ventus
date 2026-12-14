@@ -76,9 +76,8 @@ fun ForecastContextHeader(
     val hasCoordinate = spotForecast.latitude != 0.0 || spotForecast.longitude != 0.0
 
     val configuration = LocalConfiguration.current
-    val isPhone = configuration.smallestScreenWidthDp < 600 &&
-        configuration.orientation == Configuration.ORIENTATION_PORTRAIT
-    val portraitPhone = isPhone && !inline
+    val isPhone = configuration.smallestScreenWidthDp < 600
+    val portraitPhone = isPhone && configuration.orientation == Configuration.ORIENTATION_PORTRAIT && !inline
     val actions: @Composable () -> Unit = {
         Box {
             Surface(
