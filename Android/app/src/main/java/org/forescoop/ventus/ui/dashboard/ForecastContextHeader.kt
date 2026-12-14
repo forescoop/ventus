@@ -75,6 +75,43 @@ fun ForecastContextHeader(
     val showOnMap = stringResource(R.string.header_show_on_map, title)
     val hasCoordinate = spotForecast.latitude != 0.0 || spotForecast.longitude != 0.0
 
+    val configuration = LocalConfiguration.current
+    val isPhone = configuration.smallestScreenWidthDp < 600 &&
+        configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+    val portraitPhone = isPhone && !inline
+    val actions: @Composable () -> Unit = {
+        Box {
+            Surface(
+                onClick = onSelectLocation,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                color = accent.copy(alpha = 0.12f),
+                contentColor = accent
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    if (isPhone) {
+                        Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.header_change), modifier = Modifier.size(18.dp))
+                    } else {
+                        Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.header_change), style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
+            ChangeHint(isPhone)
+        }
+        if (hasCoordinate) {
+            Spacer(Modifier.width(VentusSpacing.s))
+            HeaderAction(Icons.Outlined.Map, showOnMap) {
+                val label = Uri.encode(title)
+                val uri = "geo:${spotForecast.latitude},${spotForecast.longitude}?q=${spotForecast.latitude},${spotForecast.longitude}($label)".toUri()
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+            }
+        }
+    }
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -109,14 +146,16 @@ fun ForecastContextHeader(
                             configuration.orientation == Configuration.ORIENTATION_PORTRAIT
                         val compactTitle = remember(title) { compactPlaceName(title) }
                         var titleOverflows by remember(title, portraitPhone) { mutableStateOf(false) }
+                        var inlineTitleScale by remember(title, inline) { mutableStateOf(1f) }
                         Text(
                             text = if (portraitPhone && titleOverflows) compactTitle else title,
-                            style = if (inline) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                            style = if (inline) MaterialTheme.typography.titleMedium.let { it.copy(fontSize = it.fontSize * inlineTitleScale) } else MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             onTextLayout = { layout ->
                                 if (portraitPhone && !titleOverflows && layout.hasVisualOverflow) titleOverflows = true
+                                if (inline && layout.hasVisualOverflow && inlineTitleScale > 0.6f) inlineTitleScale -= 0.1f
                             },
                             modifier = Modifier.weight(1f, fill = false)
                         )
@@ -131,43 +170,11 @@ fun ForecastContextHeader(
                         )
                     }
                 }
-                val isPhone = LocalConfiguration.current.smallestScreenWidthDp < 600 &&
-                    LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
-                Box {
-                    Surface(
-                        onClick = onSelectLocation,
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
-                        color = accent.copy(alpha = 0.12f),
-                        contentColor = accent
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                        ) {
-                            if (isPhone) {
-                                Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.header_change), modifier = Modifier.size(18.dp))
-                            } else {
-                                Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.header_change), style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
-                            }
-                        }
-                    }
-                    ChangeHint(isPhone)
-                }
-                if (hasCoordinate) {
-                    Spacer(Modifier.width(VentusSpacing.s))
-                    HeaderAction(Icons.Outlined.Map, showOnMap) {
-                        val label = Uri.encode(title)
-                        val uri = "geo:${spotForecast.latitude},${spotForecast.longitude}?q=${spotForecast.latitude},${spotForecast.longitude}($label)".toUri()
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
-                    }
-                }
+                if (!portraitPhone) actions()
             }
             val zone = localTimeZoneName(spotForecast)
-            if (!inline && (lastUpdatedAt != null || zone != null || isUpdating)) {
-                FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    if (lastUpdatedAt != null || isUpdating) Box(contentAlignment = Alignment.CenterStart) {
+            val updatedContent: @Composable () -> Unit = {
+                    Box(contentAlignment = Alignment.CenterStart) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.alpha(if (isUpdating) 0f else 1f)) {
                         var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                         LaunchedEffect(lastUpdatedAt) {
@@ -188,8 +195,14 @@ fun ForecastContextHeader(
                             if (elapsed < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.header_just_now)
                             else DateUtils.getRelativeTimeSpanString(updated, now, DateUtils.MINUTE_IN_MILLIS).toString()
                         }
+                        val shortText = lastUpdatedAt?.let { updated ->
+                            val elapsed = shortElapsed((now - updated).coerceAtLeast(0) / 1000)
+                            if (zone != null) stringResource(R.string.header_updated_short_zone, elapsed, zone)
+                            else stringResource(R.string.header_updated_short, elapsed)
+                        }
                         Text(
-                            text = relative?.let { stringResource(R.string.header_updated, it) } ?: stringResource(R.string.updating_forecast),
+                            text = (if (portraitPhone) shortText else relative?.let { stringResource(R.string.header_updated, it) })
+                                ?: stringResource(R.string.updating_forecast),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -227,6 +240,25 @@ fun ForecastContextHeader(
                         }
                     }
                     }
+            }
+            if (portraitPhone) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        if (lastUpdatedAt != null || isUpdating) updatedContent()
+                        else zone?.let {
+                            Text(
+                                text = stringResource(R.string.header_local_time, it),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(VentusSpacing.s))
+                    actions()
+                }
+            } else if (!inline && (lastUpdatedAt != null || zone != null || isUpdating)) {
+                FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    if (lastUpdatedAt != null || isUpdating) updatedContent()
                     zone?.let {
                         Text(
                             text = stringResource(R.string.header_local_time, it),
@@ -269,6 +301,13 @@ fun isPhoneLandscapeLayout(): Boolean {
     val configuration = LocalConfiguration.current
     return configuration.smallestScreenWidthDp < 600 &&
         configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+}
+
+internal fun shortElapsed(seconds: Long): String = when {
+    seconds < 60 -> "${seconds}s"
+    seconds < 3_600 -> "${seconds / 60}m"
+    seconds < 86_400 -> "${seconds / 3_600}h"
+    else -> "${seconds / 86_400}d"
 }
 
 internal fun compactPlaceName(name: String): String {
