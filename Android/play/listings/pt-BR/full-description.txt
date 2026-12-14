@@ -14,6 +14,6 @@ O Ventus reúne previsões de vento e tempo de lugares do mundo todo em uma visu
 • Temas claro e escuro, texto grande e suporte ao TalkBack
 • Atalhos de teclado, menus de clique direito e layouts para dobráveis em tablets e Chromebooks
 
-Não é preciso criar uma conta. As coordenadas do lugar escolhido (ou da sua localização atual, se você optar por usá-la) e o texto das buscas são enviados ao Open-Meteo. Lugares salvos, preferências e previsões recentes ficam no dispositivo.
+Não é preciso criar uma conta. As coordenadas do lugar escolhido (ou da sua localização atual, se você optar por usá-la) são enviadas ao Open-Meteo e ao MET Norway, e o texto das buscas ao Open-Meteo. Lugares salvos, preferências e previsões recentes ficam no dispositivo.
 
-Dados meteorológicos do Open-Meteo.com; os provedores dos modelos são identificados no app. Os dados são oferecidos sob a licença CC BY 4.0. As previsões são estimativas de modelos, não observações. O Ventus é independente e não é endossado pelo Open-Meteo nem por seus provedores.
+Dados meteorológicos do Open-Meteo.com e do MET Norway; os provedores dos modelos são identificados no app. Os dados são oferecidos sob a licença CC BY 4.0. As previsões são estimativas de modelos, não observações. O Ventus é independente e não é endossado pelo Open-Meteo, pelo MET Norway nem por seus provedores.

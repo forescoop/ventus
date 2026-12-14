@@ -14,6 +14,6 @@ Ventus brings wind and weather forecasts for places around the world into a clea
 • Light and dark themes, large text and TalkBack support
 • Keyboard shortcuts, mouse right-click menus and foldable layouts on tablets and Chromebooks
 
-No account is needed. The coordinates of the place you choose (or your current location when you choose to use it) and place-search text are sent to Open-Meteo. Saved locations, preferences and recent forecasts stay on your device.
+No account is needed. The coordinates of the place you choose (or your current location when you choose to use it) are sent to Open-Meteo and MET Norway, and place-search text to Open-Meteo. Saved locations, preferences and recent forecasts stay on your device.
 
-Weather data by Open-Meteo.com, with model providers identified in the app. Data are offered under CC BY 4.0. Forecasts are model estimates, not observations. Ventus is independent and is not endorsed by Open-Meteo or its providers.
+Weather data by Open-Meteo.com and MET Norway, with model providers identified in the app. Data are offered under CC BY 4.0. Forecasts are model estimates, not observations. Ventus is independent and is not endorsed by Open-Meteo, MET Norway or their providers.
