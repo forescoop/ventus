@@ -140,8 +140,21 @@ fun ForecastOverviewScreen(
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            val headerInline = org.forescoop.ventus.ui.dashboard.isPhoneLandscapeLayout()
             VentusTopBar(
                 currentRoute = "overview",
+                center = if (headerInline) {
+                    {
+                        ForecastContextHeader(
+                            spotForecast = spotForecast,
+                            lastUpdatedAt = lastUpdatedAt,
+                            onSelectLocation = onNavigateToSearch,
+                            isUpdating = isUpdating,
+                            onStopUpdating = onStopUpdating,
+                            inline = true
+                        )
+                    }
+                } else null,
                 onRefresh = onRefresh,
                 onOpenModels = onOpenModels,
                 onNavigateToDashboard = onNavigateToDashboard,
@@ -158,7 +171,7 @@ fun ForecastOverviewScreen(
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                 ) {
-                    ForecastContextHeader(
+                    if (!headerInline) ForecastContextHeader(
                         spotForecast = spotForecast,
                         lastUpdatedAt = lastUpdatedAt,
                         onSelectLocation = onNavigateToSearch,

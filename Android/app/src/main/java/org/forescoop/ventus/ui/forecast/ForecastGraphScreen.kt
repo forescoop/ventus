@@ -90,8 +90,21 @@ fun ForecastGraphScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            val headerInline = org.forescoop.ventus.ui.dashboard.isPhoneLandscapeLayout()
             VentusTopBar(
                 currentRoute = "graph",
+                center = if (headerInline) {
+                    {
+                        org.forescoop.ventus.ui.dashboard.ForecastContextHeader(
+                            spotForecast = spotForecast,
+                            lastUpdatedAt = lastUpdatedAt,
+                            onSelectLocation = onNavigateToSearch,
+                            isUpdating = isUpdating,
+                            onStopUpdating = onStopUpdating,
+                            inline = true
+                        )
+                    }
+                } else null,
                 onRefresh = onRefresh,
                 onOpenModels = onOpenModels,
                 onNavigateToDashboard = onNavigateToDashboard,
@@ -108,7 +121,7 @@ fun ForecastGraphScreen(
                 },
             )
             
-            org.forescoop.ventus.ui.dashboard.ForecastContextHeader(
+            if (!headerInline) org.forescoop.ventus.ui.dashboard.ForecastContextHeader(
                 spotForecast = spotForecast,
                 lastUpdatedAt = lastUpdatedAt,
                 onSelectLocation = onNavigateToSearch,

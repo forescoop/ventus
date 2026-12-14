@@ -169,8 +169,21 @@ fun DashboardScreen(
                     }
 
                     val topSection: @Composable () -> Unit = {
+                    val headerInline = org.forescoop.ventus.ui.dashboard.isPhoneLandscapeLayout()
                     VentusTopBar(
                         currentRoute = "dashboard",
+                        center = if (headerInline) {
+                            {
+                                ForecastContextHeader(
+                                    spotForecast = state.spotForecast,
+                                    lastUpdatedAt = lastUpdatedAt,
+                                    onSelectLocation = onNavigateToSearch,
+                                    isUpdating = state.isRefreshing,
+                                    onStopUpdating = { viewModel.cancelForecastLoad() },
+                                    inline = true
+                                )
+                            }
+                        } else null,
                         onRefresh = { viewModel.retry() },
                         onOpenModels = { showModelPicker = true },
                         onNavigateToDashboard = onNavigateToDashboard,
@@ -187,7 +200,7 @@ fun DashboardScreen(
                         },
                     )
 
-                    ForecastContextHeader(
+                    if (!headerInline) ForecastContextHeader(
                         spotForecast = state.spotForecast,
                         lastUpdatedAt = lastUpdatedAt,
                         onSelectLocation = onNavigateToSearch,

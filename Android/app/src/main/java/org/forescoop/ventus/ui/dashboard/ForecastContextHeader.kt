@@ -64,7 +64,8 @@ fun ForecastContextHeader(
     onSelectLocation: () -> Unit,
     modifier: Modifier = Modifier,
     isUpdating: Boolean = false,
-    onStopUpdating: (() -> Unit)? = null
+    onStopUpdating: (() -> Unit)? = null,
+    inline: Boolean = false
 ) {
     val context = LocalContext.current
     val accent = MaterialTheme.colorScheme.primary
@@ -77,13 +78,13 @@ fun ForecastContextHeader(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = VentusSpacing.screenHorizontal, vertical = VentusSpacing.xs)
+            .padding(horizontal = if (inline) 0.dp else VentusSpacing.screenHorizontal, vertical = if (inline) 0.dp else VentusSpacing.xs)
             .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), VentusShapes.card),
         shape = VentusShapes.card,
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.m),
+            modifier = Modifier.padding(horizontal = if (inline) VentusSpacing.m else VentusSpacing.l, vertical = if (inline) 4.dp else VentusSpacing.m),
             verticalArrangement = Arrangement.spacedBy(VentusSpacing.s)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -91,7 +92,7 @@ fun ForecastContextHeader(
                     imageVector = Icons.Outlined.Place,
                     contentDescription = null,
                     tint = accent,
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(if (inline) 22.dp else 26.dp)
                 )
                 Spacer(Modifier.width(VentusSpacing.m))
                 Column(
@@ -110,7 +111,7 @@ fun ForecastContextHeader(
                         var titleOverflows by remember(title, portraitPhone) { mutableStateOf(false) }
                         Text(
                             text = if (portraitPhone && titleOverflows) compactTitle else title,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = if (inline) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -120,7 +121,7 @@ fun ForecastContextHeader(
                             modifier = Modifier.weight(1f, fill = false)
                         )
                     }
-                    if (subtitle.isNotEmpty()) {
+                    if (subtitle.isNotEmpty() && !inline) {
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.bodyMedium,
@@ -164,7 +165,7 @@ fun ForecastContextHeader(
                 }
             }
             val zone = localTimeZoneName(spotForecast)
-            if (lastUpdatedAt != null || zone != null || isUpdating) {
+            if (!inline && (lastUpdatedAt != null || zone != null || isUpdating)) {
                 FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                     if (lastUpdatedAt != null || isUpdating) Box(contentAlignment = Alignment.CenterStart) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.alpha(if (isUpdating) 0f else 1f)) {
@@ -261,6 +262,13 @@ private fun HeaderAction(
             modifier = Modifier.padding(11.dp)
         )
     }
+}
+
+@Composable
+fun isPhoneLandscapeLayout(): Boolean {
+    val configuration = LocalConfiguration.current
+    return configuration.smallestScreenWidthDp < 600 &&
+        configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 }
 
 internal fun compactPlaceName(name: String): String {
