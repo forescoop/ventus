@@ -93,11 +93,14 @@ object WearForecastSource {
         DevProviders.register()
     }
 
-    private val provider: ForecastProvider
+    val providers: List<ForecastProvider>
         get() {
             registration.value
-            return ForecastProviderRegistry.current
+            return ForecastProviderRegistry.providers
         }
+
+    fun provider(context: Context): ForecastProvider =
+        WearProviders.provider(providers, WearStore(context).disabledProviderIds)
 
     suspend fun forecast(
         context: Context,
@@ -108,7 +111,10 @@ object WearForecastSource {
             ?: city?.let { it.latitude to it.longitude }
             ?: throw ForecastUnavailableException("No coordinates for $spotId")
         val name = city?.name ?: WearStore(context).spots.firstOrNull { it.id == spotId }?.name?.takeIf { it.isNotBlank() }
-        provider.forecast(ForecastLocation(latitude, longitude, name, country = city?.localizedRegion, spotId = spotId), provider.defaultModelIds).withMix()
+        val store = WearStore(context)
+        val provider = WearProviders.provider(providers, store.disabledProviderIds)
+        val modelIds = WearProviders.selectedModels(store.modelIds, provider)
+        provider.forecast(ForecastLocation(latitude, longitude, name, country = city?.localizedRegion, spotId = spotId), modelIds).withMix()
     }
 
     fun clear(context: Context) {
@@ -116,7 +122,7 @@ object WearForecastSource {
         WearSurfaces.requestUpdate(context)
     }
 
-    suspend fun searchPlaces(query: String) = provider.searchPlaces(query, java.util.Locale.getDefault().language)
+    suspend fun searchPlaces(context: Context, query: String) = provider(context).searchPlaces(query, java.util.Locale.getDefault().language)
 
     fun snapshot(context: Context): WearSnapshot? =
         context.getSharedPreferences(WearStore.PREFS, Context.MODE_PRIVATE).getString(KEY_SNAPSHOT, null)

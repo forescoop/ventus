@@ -28,4 +28,27 @@
     <string name="wear_tip_spots">Tippe auf die Stecknadel, um Spots zu suchen oder einen gesicherten zu wählen.</string>
     <string name="wear_tip_hours">Tippe auf die Uhr für die nächsten 24 Stunden.</string>
     <string name="wear_tip_tile">Füge die Ventus-Kachel zu deinen Kacheln hinzu und Wind- oder Temperaturkomplikationen beim Bearbeiten eines Zifferblatts.</string>
+    <string name="wear_pressure_unit">Druckeinheit</string>
+    <string name="wear_precipitation_unit">Regeneinheit</string>
+    <string name="wear_wave_unit">Welleneinheit</string>
+    <string name="wear_theme">Design</string>
+    <string name="wear_theme_system">System</string>
+    <string name="wear_theme_liquid_glass">Liquid Glass</string>
+    <string name="wear_theme_ocean">Ozean</string>
+    <string name="wear_theme_forest">Wald</string>
+    <string name="wear_theme_sunset">Sonnenuntergang</string>
+    <string name="wear_theme_arctic">Arktis</string>
+    <string name="wear_theme_lavender">Lavendel</string>
+    <string name="wear_theme_desert">Wüste</string>
+    <string name="wear_forecast_models">Vorhersagemodelle</string>
+    <plurals name="wear_models_selected">
+        <item quantity="one">%1$d von %2$d ausgewählt</item>
+        <item quantity="other">%1$d von %2$d ausgewählt</item>
+    </plurals>
+    <string name="wear_forecast_providers">Vorhersagequellen</string>
+    <string name="wear_at_least_one_provider">Mindestens eine bleibt aktiv.</string>
+    <string name="wear_at_least_one_model">Wähle mindestens ein Modell.</string>
+    <string name="wear_precipitation">Niederschlag</string>
+    <string name="wear_pressure">Luftdruck</string>
+    <string name="wear_wave_height">Wellenhöhe</string>
 </resources>

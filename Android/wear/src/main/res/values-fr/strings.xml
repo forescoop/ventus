@@ -28,4 +28,28 @@
     <string name="wear_tip_spots">Touchez l’épingle pour rechercher des spots ou en choisir un enregistré.</string>
     <string name="wear_tip_hours">Touchez l’horloge pour les 24 prochaines heures.</string>
     <string name="wear_tip_tile">Ajoutez la carte Ventus à vos cartes, et des complications de vent ou de température en modifiant un cadran.</string>
+    <string name="wear_pressure_unit">Unité de pression</string>
+    <string name="wear_precipitation_unit">Unité de pluie</string>
+    <string name="wear_wave_unit">Unité des vagues</string>
+    <string name="wear_theme">Thème</string>
+    <string name="wear_theme_system">Système</string>
+    <string name="wear_theme_liquid_glass">Liquid Glass</string>
+    <string name="wear_theme_ocean">Océan</string>
+    <string name="wear_theme_forest">Forêt</string>
+    <string name="wear_theme_sunset">Coucher de soleil</string>
+    <string name="wear_theme_arctic">Arctique</string>
+    <string name="wear_theme_lavender">Lavande</string>
+    <string name="wear_theme_desert">Désert</string>
+    <string name="wear_forecast_models">Modèles de prévision</string>
+    <plurals name="wear_models_selected">
+        <item quantity="one">%1$d sur %2$d sélectionné</item>
+        <item quantity="other">%1$d sur %2$d sélectionnés</item>
+        <item quantity="many">%1$d sur %2$d sélectionnés</item>
+    </plurals>
+    <string name="wear_forecast_providers">Fournisseurs de prévisions</string>
+    <string name="wear_at_least_one_provider">Au moins un reste actif.</string>
+    <string name="wear_at_least_one_model">Sélectionnez au moins un modèle.</string>
+    <string name="wear_precipitation">Précipitations</string>
+    <string name="wear_pressure">Pression</string>
+    <string name="wear_wave_height">Hauteur des vagues</string>
 </resources>
