@@ -107,7 +107,6 @@ import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberPermissionState
 import kotlinx.coroutines.launch
 import org.forescoop.ventus.R
 import org.forescoop.ventus.VentusApplication
@@ -146,7 +145,8 @@ fun SpotSearchScreen(
     var wantsCurrentLocation by remember { mutableStateOf(false) }
     val currentLocationTitle = stringResource(R.string.picker_current_location)
     val noMapPosition = stringResource(R.string.picker_no_map_position)
-    val locationPermission = rememberPermissionState(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+    val locationPermission = com.google.accompanist.permissions.rememberMultiplePermissionsState(listOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+    val hasLocationPermission = locationPermission.permissions.any { it.status.isGranted }
 
     LaunchedEffect(currentForecast?.idSpot, currentForecast?.latitude, currentForecast?.longitude, state.savedLocations.size) {
         val forecast = currentForecast ?: return@LaunchedEffect
@@ -159,8 +159,8 @@ fun SpotSearchScreen(
             country = forecast.country
         )
     }
-    LaunchedEffect(locationPermission.status.isGranted, wantsCurrentLocation) {
-        if (wantsCurrentLocation && locationPermission.status.isGranted) {
+    LaunchedEffect(hasLocationPermission, wantsCurrentLocation) {
+        if (wantsCurrentLocation && hasLocationPermission) {
             wantsCurrentLocation = false
             viewModel.choose(PendingLocation.CurrentLocation)
         }
@@ -185,11 +185,11 @@ fun SpotSearchScreen(
     }
 
     fun useCurrentLocation() {
-        if (locationPermission.status.isGranted) {
+        if (hasLocationPermission) {
             choose(PendingLocation.CurrentLocation)
         } else {
             wantsCurrentLocation = true
-            locationPermission.launchPermissionRequest()
+            locationPermission.launchMultiplePermissionRequest()
         }
     }
 
