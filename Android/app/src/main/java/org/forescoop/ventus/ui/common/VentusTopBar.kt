@@ -50,7 +50,8 @@ fun VentusTopBar(
     onRefresh: (() -> Unit)? = null,
     onOpenModels: (() -> Unit)? = null,
     compareLevel: Int? = null,
-    onSetCompareLevel: (Int) -> Unit = {}
+    onSetCompareLevel: (Int) -> Unit = {},
+    center: (@Composable () -> Unit)? = null
 ) {
     var showMenu by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
@@ -198,6 +199,9 @@ fun VentusTopBar(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+        center?.let {
+            Box(modifier = Modifier.weight(1f).padding(start = 12.dp)) { it() }
         }
     }
 }

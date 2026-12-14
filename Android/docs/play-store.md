@@ -52,8 +52,8 @@ uploads them to the selected phone and Wear OS tracks. First merge the reviewed
 release-preparation PR into `dev`. Then tag the approved RC snapshot on `dev` as
 `v1.2.0-rc.N` (shared with Apple) and dispatch the production submission from that
 tag; the workflow refuses any other ref. After Google approves the release, merge
-that same snapshot to `master` and tag it `v1.2.0`. Tag ventus-core and ventus-openmeteo at the commits
-pinned in `Android/dependencies.properties` too. See
+that same snapshot to `master` and tag it `v1.2.0`. Every package repo gets the same tag, and
+`Android/dependencies.properties` points at it. See
 [#260](https://github.com/forescoop/ventus/issues/260) and
 [#365](https://github.com/forescoop/ventus/issues/365).
 

@@ -66,6 +66,22 @@ jobs:
       - name: Run script tests
         run: python3 -m unittest discover -s .github/scripts/tests -v
 
+  pins:
+    name: Package pins merged
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/scripts
+            Package.resolved
+            App/Ventus.xcodeproj
+      - name: Pinned packages are in their dev branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/pinned-packages.py
+
   android:
     name: Android
     needs: changes
@@ -121,7 +137,7 @@ jobs:
 
   result:
     name: Result
-    needs: [changes, test, scripts, build, android]
+    needs: [changes, test, scripts, pins, build, android]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     outputs:

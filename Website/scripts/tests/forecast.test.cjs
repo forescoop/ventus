@@ -11,7 +11,7 @@ const translations = fs.readFileSync(path.join(publicDirectory, "i18n-strings.js
 
 function openForecast(target, translations = {}) {
   const element = () => ({ textContent: "", removed: false, remove() { this.removed = true; } });
-  const elements = Object.fromEntries(["spot-title", "spot-region", "windguru-link", "lede", "app-clip"].map((id) => [id, element()]));
+  const elements = Object.fromEntries(["spot-title", "spot-region", "lede", "app-clip"].map((id) => [id, element()]));
   const document = {
     title: "Spot forecast — Ventus",
     getElementById(id) { return elements[id] || null; },
@@ -25,7 +25,7 @@ function openForecast(target, translations = {}) {
   return { elements, document };
 }
 
-test("every city slug opens its own location and external Windguru link", () => {
+test("every city slug opens its own location", () => {
   const catalog = vm.runInNewContext(cities + "; VENTUS_CITIES.map(city => ({ ...city, path: ventusCityPath(city) }))");
   for (const city of catalog) {
     assert.equal(city.path, "/forecast/" + city.id + "/");
@@ -33,7 +33,6 @@ test("every city slug opens its own location and external Windguru link", () => 
     assert.equal(elements["spot-title"].textContent, city.name);
     assert.equal(elements["spot-region"].textContent, city.region);
     assert.equal(document.title, city.name + " forecast — Ventus");
-    assert.equal(elements["windguru-link"].href, "https://www.windguru.cz/" + city.windguru);
   }
 });
 
@@ -42,11 +41,10 @@ test("the base route defaults to Bariloche and a city query selects its location
   assert.equal(openForecast("/forecast/?city=tarifa").elements["spot-title"].textContent, "Tarifa");
 });
 
-test("coordinate links show the requested point without an external spot link", () => {
+test("coordinate links show the requested point", () => {
   const { elements, document } = openForecast("/forecast/?lat=-38.0055&lon=-57.5426");
   assert.equal(elements["spot-title"].textContent, "-38.0055, -57.5426");
   assert.equal(document.title, "-38.0055, -57.5426 forecast — Ventus");
-  assert.equal(elements["windguru-link"].removed, true);
   assert.equal(elements["app-clip"].removed, false);
   assert.equal(openForecast("/forecast/?lat=0&lon=0").elements["spot-title"].textContent, "0.0000, 0.0000");
   assert.equal(openForecast("/forecast/?lat=90&lon=-180").elements["spot-title"].textContent, "90.0000, -180.0000");
@@ -57,7 +55,6 @@ test("unsupported links show an error without substituting another location", ()
     const { elements, document } = openForecast(target);
     assert.equal(elements["spot-title"].textContent, "Page not found", target);
     assert.equal(document.title, "Page not found — Ventus", target);
-    assert.equal(elements["windguru-link"].removed, true, target);
     assert.equal(elements["app-clip"].removed, true, target);
   }
 });
@@ -66,7 +63,6 @@ test("invalid or incomplete coordinates cannot open a different location", () =>
   for (const query of ["lat=12abc&lon=20", "lat=&lon=20", "lat=10", "lon=20", "lat=91&lon=20", "lat=10&lon=181", "lat=NaN&lon=20", "lat=Infinity&lon=20", "lat=0x10&lon=20"]) {
     const { elements } = openForecast("/forecast/?" + query);
     assert.equal(elements["spot-title"].textContent, "Page not found", query);
-    assert.equal(elements["windguru-link"].removed, true, query);
   }
 });
 

@@ -122,7 +122,7 @@ fun ForecastGridScreen(
     fun rowCompare(id: String): Boolean? = if (comparing) id in comparedRows else null
     LaunchedEffect(spotForecast.idSpot, hours.size) {
         val index = hours.indexOfFirst { it is GridHour.Forecast && it.hour == activeHour }
-        if (index > 0) listState.scrollToItem(index)
+        if (index > 0) listState.scrollToItem(index - 1)
     }
     LaunchedEffect(activeHour) {
         val index = hours.indexOfFirst { it is GridHour.Forecast && it.hour == activeHour }
@@ -160,15 +160,28 @@ fun ForecastGridScreen(
         modifier = Modifier
             .fillMaxSize()
             .forecastAccessibilityContainer(
-                label = ForecastAccessibility.summary(LocalContext.current, spotForecast, null),
+                label = ForecastAccessibility.summary(LocalContext.current, spotForecast, null, tempUnit, windUnit, precipUnit),
                 hint = "",
                 identifier = "forecast_grid_root"
             ),
         color = MaterialTheme.colorScheme.background
     ) {
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            val headerInline = org.forescoop.ventus.ui.dashboard.isPhoneLandscapeLayout()
             VentusTopBar(
                 currentRoute = "grid",
+                center = if (headerInline) {
+                    {
+                        org.forescoop.ventus.ui.dashboard.ForecastContextHeader(
+                            spotForecast = spotForecast,
+                            lastUpdatedAt = lastUpdatedAt,
+                            onSelectLocation = onNavigateToSearch,
+                            isUpdating = isUpdating,
+                            onStopUpdating = onStopUpdating,
+                            inline = true
+                        )
+                    }
+                } else null,
                 onRefresh = onRefresh,
                 onOpenModels = onOpenModels,
                 compareLevel = if (comparisonSources.size > 1) compareLevel else null,
@@ -187,18 +200,31 @@ fun ForecastGridScreen(
                 },
             )
             
-            org.forescoop.ventus.ui.dashboard.ForecastContextHeader(
+            if (!headerInline) org.forescoop.ventus.ui.dashboard.ForecastContextHeader(
                 spotForecast = spotForecast,
                 lastUpdatedAt = lastUpdatedAt,
                 onSelectLocation = onNavigateToSearch,
                 isUpdating = isUpdating,
                 onStopUpdating = onStopUpdating
             )
-            GridModelBar(
-                models = availableModels,
-                selectedIds = selectedModelIds,
-                onSelectionChange = onModelSelectionChange
-            )
+            val configuration = LocalConfiguration.current
+            val isPhoneLandscape = configuration.smallestScreenWidthDp < 600 &&
+                configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            var modelBarWasVisible by rememberSaveable { mutableStateOf(!isPhoneLandscape) }
+            val modelBarState = remember { androidx.compose.animation.core.MutableTransitionState(modelBarWasVisible) }
+            modelBarState.targetState = !isPhoneLandscape
+            LaunchedEffect(isPhoneLandscape) { modelBarWasVisible = !isPhoneLandscape }
+            androidx.compose.animation.AnimatedVisibility(
+                visibleState = modelBarState,
+                enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
+            ) {
+                GridModelBar(
+                    models = availableModels,
+                    selectedIds = selectedModelIds,
+                    onSelectionChange = onModelSelectionChange
+                )
+            }
 
             val isTablet = LocalConfiguration.current.smallestScreenWidthDp >= 600
             val labelColumnWidth by animateDpAsState(

@@ -39,9 +39,15 @@ fun ForecastGraphScreen(
     spotForecast: SpotForecast,
     onOpenModels: (() -> Unit)? = null,
     tempUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
+    windUnit: WindSpeedUnit = WindSpeedUnit.KNOTS,
+    pressureUnit: PressureUnit = PressureUnit.HECTOPASCALS,
+    precipitationUnit: PrecipitationUnit = PrecipitationUnit.MILLIMETERS,
+    waveUnit: WaveHeightUnit = WaveHeightUnit.METERS,
     windColors: List<CustomColor> = emptyList(),
     temperatureColors: List<CustomColor> = emptyList(),
     hourStep: Int = 1,
+    selectedHour: String? = null,
+    onSelectHour: (String) -> Unit = {},
     onNavigateToDashboard: () -> Unit,
     onNavigateToGrid: () -> Unit,
     onNavigateToGraph: () -> Unit,
@@ -77,15 +83,28 @@ fun ForecastGraphScreen(
         modifier = Modifier
             .fillMaxSize()
             .forecastAccessibilityContainer(
-                label = ForecastAccessibility.summary(LocalContext.current, spotForecast, null),
+                label = ForecastAccessibility.summary(LocalContext.current, spotForecast, null, tempUnit, windUnit, precipitationUnit),
                 hint = "",
                 identifier = "forecast_graph_root"
             ),
         color = MaterialTheme.colorScheme.background
     ) {
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            val headerInline = org.forescoop.ventus.ui.dashboard.isPhoneLandscapeLayout()
             VentusTopBar(
                 currentRoute = "graph",
+                center = if (headerInline) {
+                    {
+                        org.forescoop.ventus.ui.dashboard.ForecastContextHeader(
+                            spotForecast = spotForecast,
+                            lastUpdatedAt = lastUpdatedAt,
+                            onSelectLocation = onNavigateToSearch,
+                            isUpdating = isUpdating,
+                            onStopUpdating = onStopUpdating,
+                            inline = true
+                        )
+                    }
+                } else null,
                 onRefresh = onRefresh,
                 onOpenModels = onOpenModels,
                 onNavigateToDashboard = onNavigateToDashboard,
@@ -102,7 +121,7 @@ fun ForecastGraphScreen(
                 },
             )
             
-            org.forescoop.ventus.ui.dashboard.ForecastContextHeader(
+            if (!headerInline) org.forescoop.ventus.ui.dashboard.ForecastContextHeader(
                 spotForecast = spotForecast,
                 lastUpdatedAt = lastUpdatedAt,
                 onSelectLocation = onNavigateToSearch,
@@ -115,7 +134,16 @@ fun ForecastGraphScreen(
                     Text(stringResource(R.string.graph_unavailable))
                 }
             } else {
-                ForecastGraphContent(shownPoints, tempUnit, windStops, temperatureStops, timeZone = spotForecast.tz)
+                ForecastGraphContent(
+                    shownPoints, tempUnit, windStops, temperatureStops,
+                    timeZone = spotForecast.tz,
+                    windUnit = windUnit,
+                    pressureUnit = pressureUnit,
+                    precipitationUnit = precipitationUnit,
+                    waveUnit = waveUnit,
+                    selectedHour = selectedHour,
+                    onSelectHour = onSelectHour
+                )
             }
         }
     }

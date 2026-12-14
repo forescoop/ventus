@@ -35,7 +35,7 @@ The modules follow the Apple apps' layout ([#396](https://github.com/forescoop/v
 
 ### Core and providers from other repositories
 
-`settings.gradle.kts` includes the core and each provider as a Gradle composite build, from source. The version of each is pinned in `dependencies.properties` (a tag, branch or commit), the way `Package.resolved` pins the Swift packages. At sync time Gradle fetches each pinned ref into `.deps/<repo>` (ignored by git) and refetches when the pin changes, so a fresh clone, Android Studio and CI need no extra step.
+`settings.gradle.kts` includes the core and each provider as a Gradle composite build, from source. `dependencies.properties` names the branch, tag or commit of each: `dev` during development, like `Package.swift`, and the release tag (`v1.2.0`) on a release. At sync time Gradle resolves each ref, fetches it into `.deps/<repo>` (ignored by git) and refetches when it moves, so a fresh clone, Android Studio and CI need no extra step. Offline, the last fetched checkout is used.
 
 To work on the app and a provider together, point Gradle at your own checkout in `local.properties`:
 
@@ -113,7 +113,7 @@ APK before installation.
 Android follows `dev` for development. First merge the reviewed release-preparation
 PR into `dev`; then tag the release candidate there as `v1.2.0-rc.N`, shared with
 Apple, and submit that snapshot to Google Play. After approval, merge the same
-snapshot to `master` and tag it `v1.2.0`. Also tag ventus-core and ventus-openmeteo
-at the commits pinned in `dependencies.properties`.
+snapshot to `master` and tag it `v1.2.0`. Every package repo (ventus-core, ventus-openmeteo,
+ventus-metno, ventus-windguru) gets the same tag, and `dependencies.properties` points at it.
 `versionName` is `1.2.0 (yyyyMMddHHmmss)`, the build time in Argentina. The Open-Meteo migration and store readiness are tracked in [#332](https://github.com/forescoop/ventus/issues/332),
 [#364](https://github.com/forescoop/ventus/issues/364) and [#365](https://github.com/forescoop/ventus/issues/365).

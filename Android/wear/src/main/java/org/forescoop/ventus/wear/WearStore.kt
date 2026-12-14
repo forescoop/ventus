@@ -5,7 +5,10 @@ import androidx.core.content.edit
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.forescoop.ventus.data.location.ForecastLocations
+import org.forescoop.ventus.ui.common.PrecipitationUnit
+import org.forescoop.ventus.ui.common.PressureUnit
 import org.forescoop.ventus.ui.common.TemperatureUnit
+import org.forescoop.ventus.ui.common.WaveHeightUnit
 import org.forescoop.ventus.ui.common.WindSpeedUnit
 
 data class WearSpot(val id: String, val name: String)
@@ -49,12 +52,42 @@ class WearStore(context: Context) {
         get() = prefs.getString(KEY_TEMPERATURE, null)?.let { name -> TemperatureUnit.entries.firstOrNull { it.name == name } } ?: TemperatureUnit.CELSIUS
         set(value) = prefs.edit { putString(KEY_TEMPERATURE, value.name) }
 
+    var pressureUnit: PressureUnit
+        get() = prefs.getString(KEY_PRESSURE, null)?.let { name -> PressureUnit.entries.firstOrNull { it.name == name } } ?: PressureUnit.HECTOPASCALS
+        set(value) = prefs.edit { putString(KEY_PRESSURE, value.name) }
+
+    var precipitationUnit: PrecipitationUnit
+        get() = prefs.getString(KEY_PRECIPITATION, null)?.let { name -> PrecipitationUnit.entries.firstOrNull { it.name == name } } ?: PrecipitationUnit.MILLIMETERS
+        set(value) = prefs.edit { putString(KEY_PRECIPITATION, value.name) }
+
+    var waveUnit: WaveHeightUnit
+        get() = prefs.getString(KEY_WAVE, null)?.let { name -> WaveHeightUnit.entries.firstOrNull { it.name == name } } ?: WaveHeightUnit.METERS
+        set(value) = prefs.edit { putString(KEY_WAVE, value.name) }
+
+    var palette: WearPalette
+        get() = WearPalette.from(prefs.getString(KEY_THEME, null))
+        set(value) = prefs.edit { putString(KEY_THEME, value.key) }
+
+    var disabledProviderIds: Set<String>
+        get() = WearProviders.decode(prefs.getString(KEY_DISABLED_PROVIDERS, null))
+        set(value) = prefs.edit { putString(KEY_DISABLED_PROVIDERS, WearProviders.encode(value)) }
+
+    var modelIds: Set<String>
+        get() = WearProviders.decode(prefs.getString(KEY_MODELS, null))
+        set(value) = prefs.edit { putString(KEY_MODELS, WearProviders.encode(value)) }
+
     companion object {
         const val PREFS = "wear_forecast"
         private const val KEY_SPOTS = "spots"
         private const val KEY_SELECTED = "selected_spot"
         private const val KEY_WIND = "wind_unit"
         private const val KEY_TEMPERATURE = "temperature_unit"
+        private const val KEY_PRESSURE = "pressure_unit"
+        private const val KEY_PRECIPITATION = "precipitation_unit"
+        private const val KEY_WAVE = "wave_unit"
+        private const val KEY_THEME = "theme"
+        private const val KEY_DISABLED_PROVIDERS = "disabled_forecast_providers"
+        private const val KEY_MODELS = "forecast_models"
         val DEFAULT_SPOT = WearSpot("bariloche", "Bariloche")
     }
 }

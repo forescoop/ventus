@@ -50,6 +50,9 @@ import org.forescoop.ventus.data.model.ForecastGraphPoint
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.outlined.ChevronLeft
+import androidx.compose.material.icons.outlined.ChevronRight
 
 import org.forescoop.ventus.ui.common.*
 
@@ -62,7 +65,13 @@ fun ForecastGraphContent(
     tempUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
     windStops: List<ForecastGraphColorStop> = ForecastGraphScale.windKnots,
     temperatureStops: List<ForecastGraphColorStop> = ForecastGraphScale.temperatureCelsius,
-    timeZone: String? = null
+    timeZone: String? = null,
+    windUnit: WindSpeedUnit = WindSpeedUnit.KNOTS,
+    pressureUnit: PressureUnit = PressureUnit.HECTOPASCALS,
+    precipitationUnit: PrecipitationUnit = PrecipitationUnit.MILLIMETERS,
+    waveUnit: WaveHeightUnit = WaveHeightUnit.METERS,
+    selectedHour: String? = null,
+    onSelectHour: (String) -> Unit = {}
 ) {
     val textMeasurer = rememberTextMeasurer()
     val scrollState = rememberScrollState()
@@ -81,21 +90,29 @@ fun ForecastGraphContent(
         isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f,
         windStops = windStops.takeIf { it.size > 1 } ?: ForecastGraphScale.windKnots,
         temperatureStops = temperatureStops.takeIf { it.size > 1 } ?: ForecastGraphScale.temperatureCelsius,
-        tempUnit = tempUnit
+        tempUnit = tempUnit,
+        windUnit = windUnit,
+        pressureUnit = pressureUnit,
+        precipitationUnit = precipitationUnit,
+        waveUnit = waveUnit
     )
 
-    LaunchedEffect(samples) {
+    val sharedIndex = remember(samples, selectedHour) { selectedHour?.let { hour -> samples.indexOfFirst { it.id == hour }.takeIf { it >= 0 } } }
+    var viewportWidth by remember { mutableStateOf(0) }
+    LaunchedEffect(samples, viewportWidth > 0) {
         val first = samples.firstOrNull() ?: return@LaunchedEffect
-        val hoursAhead = ((Date().time - first.date.time) / 3_600_000.0).coerceAtLeast(0.0)
-        val target = with(density) { (GraphHourWidth * hoursAhead.toFloat()).toPx() } - 40f
+        val focus = sharedIndex?.let { samples[it].date } ?: Date()
+        val hoursAhead = ((focus.time - first.date.time) / 3_600_000.0).coerceAtLeast(0.0)
+        val lead = if (sharedIndex != null) viewportWidth / 3f else 40f
+        val target = with(density) { (GraphHorizontalInset + GraphHourWidth * hoursAhead.toFloat()).toPx() } - lead
         scrollState.scrollTo(target.toInt().coerceIn(0, scrollState.maxValue.coerceAtLeast(0)))
     }
 
     val allLayers = remember(samples) { GraphLayerSelection.available(samples) }
     var visibleLayers by rememberSaveable(stateSaver = GraphLayerSaver) { mutableStateOf(GraphLayer.entries.toSet()) }
-    var selectedIndex by rememberSaveable(samples.size) { mutableStateOf<Int?>(null) }
+    var selectedIndex by rememberSaveable(samples.size) { mutableStateOf(sharedIndex) }
     val context = LocalContext.current
-    val seriesSummary = remember(samples, visibleLayers, tempUnit) { graphSeriesSummary(context, samples, visibleLayers, tempUnit) }
+    val seriesSummary = remember(samples, visibleLayers, colors) { graphSeriesSummary(context, samples, visibleLayers, colors) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         ForecastGraphLegend(
@@ -105,9 +122,11 @@ fun ForecastGraphContent(
             onToggle = { visibleLayers = GraphLayerSelection.toggle(visibleLayers, it) },
             onShowOnly = { visibleLayers = GraphLayerSelection.showOnly(visibleLayers, it, allLayers) }
         )
-        var viewportWidth by remember { mutableStateOf(0) }
+        var chipWidth by remember { mutableStateOf(0) }
+        val scope = rememberCoroutineScope()
         val selectedSample = selectedIndex?.let { samples.getOrNull(it) }
-        val selectedLabel = selectedSample?.let { ForecastDateFormatter.formatHour(context, it.date, timeZone) }
+        val use24Hour = use24HourClock()
+        val selectedLabel = selectedSample?.let { ForecastDateFormatter.formatHour(it.date, timeZone, use24Hour) }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -129,10 +148,11 @@ fun ForecastGraphContent(
                             val date = Date(first.date.time + (hours * 3_600_000f).toLong())
                             val index = GraphLayerSelection.nearestIndex(samples, date)
                             selectedIndex = if (selectedIndex != null) null else index
+                            if (selectedIndex != null) index?.let { samples.getOrNull(it) }?.let { onSelectHour(it.id) }
                         }
                     }
             ) {
-                drawForecastGraph(samples, events, textMeasurer, colors, visibleLayers, selectedIndex, selectedLabel)
+                drawForecastGraph(samples, events, textMeasurer, colors, visibleLayers, selectedIndex, selectedLabel, use24Hour)
             }
             selectedSample?.let { sample ->
                 val first = samples.first()
@@ -143,11 +163,25 @@ fun ForecastGraphContent(
                 val visibleRight = visibleLeft + with(density) { viewportWidth.toDp() }
                 val proposed = if (markerX + gap + cardWidth <= visibleRight) markerX + gap else markerX - gap - cardWidth
                 val cardX = proposed.coerceIn(visibleLeft + 4.dp, maxOf(visibleRight - cardWidth - 4.dp, visibleLeft + 4.dp))
-                GraphValuesCard(
-                    sample, tempUnit, timeZone, visibleLayers, colors,
-                    modifier = Modifier.offset(x = cardX, y = 44.dp).width(cardWidth),
-                    onClose = { selectedIndex = null }
-                )
+                if (viewportWidth > 0 && (markerX < visibleLeft || markerX > visibleRight)) {
+                    val isLeading = markerX < visibleLeft
+                    val chipX = if (isLeading) visibleLeft + 4.dp else visibleRight - 4.dp - with(density) { chipWidth.toDp() }
+                    GraphOffscreenChip(
+                        label = "${ForecastDateFormatter.formatDayTitle(sample.date, timeZone, compact = true)} ${ForecastDateFormatter.formatHour(sample.date, timeZone, use24Hour)} · ${formatWindSpeed(sample.wind, windUnit)}",
+                        isLeading = isLeading,
+                        modifier = Modifier.offset(x = chipX, y = 44.dp).onSizeChanged { chipWidth = it.width },
+                        onClick = {
+                            val target = with(density) { markerX.toPx() } - viewportWidth / 3f
+                            scope.launch { scrollState.animateScrollTo(target.toInt().coerceIn(0, scrollState.maxValue.coerceAtLeast(0))) }
+                        }
+                    )
+                } else {
+                    GraphValuesCard(
+                        sample, timeZone, visibleLayers, colors,
+                        modifier = Modifier.offset(x = cardX, y = 44.dp).width(cardWidth),
+                        onClose = { selectedIndex = null }
+                    )
+                }
             }
         }
     }
@@ -160,10 +194,26 @@ data class ForecastGraphColors(
     val isDark: Boolean,
     val windStops: List<ForecastGraphColorStop> = ForecastGraphScale.windKnots,
     val temperatureStops: List<ForecastGraphColorStop> = ForecastGraphScale.temperatureCelsius,
-    val tempUnit: TemperatureUnit = TemperatureUnit.CELSIUS
+    val tempUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
+    val windUnit: WindSpeedUnit = WindSpeedUnit.KNOTS,
+    val pressureUnit: PressureUnit = PressureUnit.HECTOPASCALS,
+    val precipitationUnit: PrecipitationUnit = PrecipitationUnit.MILLIMETERS,
+    val waveUnit: WaveHeightUnit = WaveHeightUnit.METERS
 ) {
     fun celsius(value: Double): Double =
         if (tempUnit == TemperatureUnit.FAHRENHEIT) (value - 32) * 5 / 9 else value
+
+    fun windNumber(knots: Double): String = Knots(knots).value(windUnit).roundToInt().toString()
+
+    fun pressureNumber(hectopascals: Double): String {
+        val value = AtmosphericPressure(hectopascals).value(pressureUnit)
+        return if (pressureUnit == PressureUnit.INCHES_OF_MERCURY) String.format(Locale.getDefault(), "%.2f", value) else value.roundToInt().toString()
+    }
+
+    fun precipitationNumber(millimeters: Double): String =
+        String.format(Locale.getDefault(), if (precipitationUnit == PrecipitationUnit.INCHES) "%.2f" else "%.1f", Precipitation(millimeters).value(precipitationUnit))
+
+    fun waveNumber(meters: Double): String = String.format(Locale.getDefault(), "%.1f", WaveHeight(meters).value(waveUnit))
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -176,6 +226,7 @@ fun ForecastGraphLegend(
     onShowOnly: (GraphLayer) -> Unit = {}
 ) {
     val tempLabel = (colors?.tempUnit ?: TemperatureUnit.CELSIUS).label
+    val windLabel = (colors?.windUnit ?: WindSpeedUnit.KNOTS).label
     val layers = GraphLayer.entries.filter { hasWave || it != GraphLayer.WAVE }
     Row(
         modifier = Modifier
@@ -187,7 +238,7 @@ fun ForecastGraphLegend(
             val brush = graphLayerBrush(layer, colors)
             val name = stringResource(layer.labelRes)
             val label = when (layer) {
-                GraphLayer.WIND -> "$name (kt)"
+                GraphLayer.WIND -> "$name ($windLabel)"
                 GraphLayer.TEMPERATURE -> "$name ($tempLabel)"
                 else -> name
             }
@@ -244,7 +295,6 @@ private val GraphLayerSaver = androidx.compose.runtime.saveable.Saver<Set<GraphL
 @Composable
 private fun GraphValuesCard(
     sample: ForecastGraphPoint,
-    tempUnit: TemperatureUnit,
     timeZone: String?,
     visibleLayers: Set<GraphLayer>,
     colors: ForecastGraphColors,
@@ -252,7 +302,7 @@ private fun GraphValuesCard(
     onClose: () -> Unit
 ) {
     val context = LocalContext.current
-    val values = graphSampleValues(context, sample, tempUnit).filter { it.first in visibleLayers }
+    val values = graphSampleValues(context, sample, colors).filter { it.first in visibleLayers }
     androidx.compose.material3.Surface(
         modifier = modifier
             .clickable(onClick = onClose)
@@ -263,7 +313,7 @@ private fun GraphValuesCard(
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(
-                ForecastDateFormatter.formatDay(sample.date, timeZone) + " · " + ForecastDateFormatter.formatHour(context, sample.date, timeZone),
+                ForecastDateFormatter.formatDay(sample.date, timeZone) + " · " + ForecastDateFormatter.formatHour(sample.date, timeZone, use24HourClock()),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -295,23 +345,23 @@ private fun graphLayerBrush(layer: GraphLayer, colors: ForecastGraphColors?): Br
     }
 }
 
-internal fun graphSampleValues(context: android.content.Context, sample: ForecastGraphPoint, tempUnit: TemperatureUnit): List<Pair<GraphLayer, String>> =
+internal fun graphSampleValues(context: android.content.Context, sample: ForecastGraphPoint, units: ForecastGraphColors): List<Pair<GraphLayer, String>> =
     listOfNotNull(
-        GraphLayer.WIND to "${sample.wind.roundToInt()} kt",
-        GraphLayer.GUSTS to "${sample.gust.roundToInt()} kt",
-        GraphLayer.TEMPERATURE to "${sample.temperature.roundToInt()}${tempUnit.label}",
+        GraphLayer.WIND to "${units.windNumber(sample.wind)} ${units.windUnit.label}",
+        GraphLayer.GUSTS to "${units.windNumber(sample.gust)} ${units.windUnit.label}",
+        GraphLayer.TEMPERATURE to "${sample.temperature.roundToInt()}${units.tempUnit.label}",
         GraphLayer.CLOUDS to "${sample.cloudCover.roundToInt()}%",
         GraphLayer.HUMIDITY to "${sample.humidity.roundToInt()}%",
-        sample.pressure.takeIf { it > 0 }?.let { GraphLayer.PRESSURE to "${it.roundToInt()} hPa" },
-        GraphLayer.RAIN to String.format(Locale.getDefault(), "%.1f mm", sample.precipitation),
-        sample.wave?.let { GraphLayer.WAVE to String.format(Locale.getDefault(), "%.1f m", it) }
+        sample.pressure.takeIf { it > 0 }?.let { GraphLayer.PRESSURE to "${units.pressureNumber(it)} ${units.pressureUnit.label}" },
+        GraphLayer.RAIN to "${units.precipitationNumber(sample.precipitation)} ${units.precipitationUnit.label}",
+        sample.wave?.let { GraphLayer.WAVE to "${units.waveNumber(it)} ${units.waveUnit.label}" }
     )
 
 internal fun graphSeriesSummary(
     context: android.content.Context,
     samples: List<ForecastGraphPoint>,
     visible: Set<GraphLayer>,
-    tempUnit: TemperatureUnit
+    units: ForecastGraphColors
 ): String {
     if (samples.isEmpty()) return ""
     fun line(layer: GraphLayer, values: List<Double>, format: (Double) -> String): String? {
@@ -319,14 +369,14 @@ internal fun graphSeriesSummary(
         return context.getString(R.string.graph_series_summary, context.getString(layer.labelRes), format(values.min()), format(values.max()))
     }
     return listOfNotNull(
-        line(GraphLayer.WIND, samples.map { it.wind }) { "${it.roundToInt()} kt" },
-        line(GraphLayer.GUSTS, samples.map { it.gust }) { "${it.roundToInt()} kt" },
-        line(GraphLayer.TEMPERATURE, samples.map { it.temperature }) { "${it.roundToInt()}${tempUnit.label}" },
+        line(GraphLayer.WIND, samples.map { it.wind }) { "${units.windNumber(it)} ${units.windUnit.label}" },
+        line(GraphLayer.GUSTS, samples.map { it.gust }) { "${units.windNumber(it)} ${units.windUnit.label}" },
+        line(GraphLayer.TEMPERATURE, samples.map { it.temperature }) { "${it.roundToInt()}${units.tempUnit.label}" },
         line(GraphLayer.CLOUDS, samples.map { it.cloudCover }) { "${it.roundToInt()}%" },
         line(GraphLayer.HUMIDITY, samples.map { it.humidity }) { "${it.roundToInt()}%" },
-        line(GraphLayer.PRESSURE, samples.map { it.pressure }.filter { it > 0 }) { "${it.roundToInt()} hPa" },
-        line(GraphLayer.RAIN, samples.map { it.precipitation }) { String.format(Locale.getDefault(), "%.1f mm", it) },
-        line(GraphLayer.WAVE, samples.mapNotNull { it.wave }) { String.format(Locale.getDefault(), "%.1f m", it) }
+        line(GraphLayer.PRESSURE, samples.map { it.pressure }.filter { it > 0 }) { "${units.pressureNumber(it)} ${units.pressureUnit.label}" },
+        line(GraphLayer.RAIN, samples.map { it.precipitation }) { "${units.precipitationNumber(it)} ${units.precipitationUnit.label}" },
+        line(GraphLayer.WAVE, samples.mapNotNull { it.wave }) { "${units.waveNumber(it)} ${units.waveUnit.label}" }
     ).joinToString(". ")
 }
 
@@ -337,7 +387,8 @@ private fun DrawScope.drawForecastGraph(
     colors: ForecastGraphColors,
     visible: Set<GraphLayer> = GraphLayer.entries.toSet(),
     selectedIndex: Int? = null,
-    selectedLabel: String? = null
+    selectedLabel: String? = null,
+    use24Hour: Boolean = true
 ) {
     if (samples.isEmpty()) return
     val inset = GraphHorizontalInset.toPx()
@@ -455,7 +506,7 @@ private fun DrawScope.drawForecastGraph(
     while (hourCalendar.timeInMillis <= end) {
         val hour = hourCalendar.get(Calendar.HOUR_OF_DAY)
         if (hourCalendar.timeInMillis >= start && hour % 3 == 0) {
-            drawCentered("${hour}h", Offset(xAt(hourCalendar.timeInMillis), 27.dp.toPx()), TextStyle(fontSize = 10.sp, color = colors.secondaryText))
+            drawCentered(ClockFormat.formatHour(hourCalendar.time, hourCalendar.timeZone, use24Hour), Offset(xAt(hourCalendar.timeInMillis), 27.dp.toPx()), TextStyle(fontSize = 10.sp, color = colors.secondaryText))
         }
         hourCalendar.add(Calendar.HOUR_OF_DAY, 1)
     }
@@ -498,11 +549,11 @@ private fun DrawScope.drawForecastGraph(
         val gustY = windY(sample.gust)
         val windPointY = windY(sample.wind)
         if (GraphLayer.GUSTS in visible && (GraphLayer.WIND !in visible || windPointY - gustY >= 14.dp.toPx())) {
-            drawCentered(sample.gust.roundToInt().toString(), Offset(xs[index], gustY - 8.dp.toPx()), TextStyle(fontSize = 10.sp, color = colors.secondaryText))
+            drawCentered(colors.windNumber(sample.gust), Offset(xs[index], gustY - 8.dp.toPx()), TextStyle(fontSize = 10.sp, color = colors.secondaryText))
         }
         if (GraphLayer.WIND !in visible) return@forEach
         drawCentered(
-            sample.wind.roundToInt().toString(),
+            colors.windNumber(sample.wind),
             Offset(xs[index], windPointY - 9.dp.toPx()),
             TextStyle(fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = colors.text, shadow = halo)
         )
@@ -550,7 +601,7 @@ private fun DrawScope.drawForecastGraph(
         val barHeight = (sample.precipitation.toFloat() * 14.dp.toPx()).coerceAtMost(weatherHeight * 0.4f)
         drawRect(rainColor.copy(alpha = 0.55f), topLeft = Offset(xs[index] - barWidth / 2, weatherBottom - barHeight), size = Size(barWidth, barHeight))
         if (sample.precipitation >= 1 && index in labelSet) {
-            drawCentered(String.format(Locale.getDefault(), "%.1f", sample.precipitation), Offset(xs[index], weatherBottom - barHeight - 7.dp.toPx()), TextStyle(fontSize = 9.sp, color = rainColor))
+            drawCentered(colors.precipitationNumber(sample.precipitation), Offset(xs[index], weatherBottom - barHeight - 7.dp.toPx()), TextStyle(fontSize = 9.sp, color = rainColor))
         }
     }
 
@@ -572,7 +623,7 @@ private fun DrawScope.drawForecastGraph(
         val pressureColor = Color(0xFF2F6FE0)
         drawPath(smoothPath(samples.map { if (it.pressure > 0) it.pressure else center }, pressureY), pressureColor, style = Stroke(width = 1.5.dp.toPx()))
         labelIndices(offset = 1, every = 2).filter { samples[it].pressure > 0 }.forEach { index ->
-            drawCentered(samples[index].pressure.roundToInt().toString(), Offset(xs[index], pressureY(samples[index].pressure) - 8.dp.toPx()), TextStyle(fontSize = 9.sp, color = pressureColor))
+            drawCentered(colors.pressureNumber(samples[index].pressure), Offset(xs[index], pressureY(samples[index].pressure) - 8.dp.toPx()), TextStyle(fontSize = 9.sp, color = pressureColor))
         }
     }
 
@@ -604,7 +655,7 @@ private fun DrawScope.drawForecastGraph(
         drawPath(area, waveColor.copy(alpha = 0.25f))
         drawPath(smoothPath(waveValues, waveY), waveColor, style = Stroke(width = 1.5.dp.toPx()))
         labelIndices().filter { samples[it].wave != null }.forEach { index ->
-            drawCentered(String.format(Locale.getDefault(), "%.1f", samples[index].wave), Offset(xs[index], waveY(samples[index].wave ?: 0.0) - 9.dp.toPx()), TextStyle(fontSize = 9.sp, color = colors.text))
+            drawCentered(colors.waveNumber(samples[index].wave ?: 0.0), Offset(xs[index], waveY(samples[index].wave ?: 0.0) - 9.dp.toPx()), TextStyle(fontSize = 9.sp, color = colors.text))
         }
     }
 
@@ -631,3 +682,21 @@ private fun DrawScope.drawForecastGraph(
     }
 }
 
+@Composable
+private fun GraphOffscreenChip(label: String, isLeading: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.primary,
+        tonalElevation = 3.dp,
+        shadowElevation = 2.dp,
+        modifier = modifier
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+            if (isLeading) Icon(Icons.Outlined.ChevronLeft, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            if (!isLeading) Icon(Icons.Outlined.ChevronRight, contentDescription = null, modifier = Modifier.size(16.dp))
+        }
+    }
+}

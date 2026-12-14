@@ -143,7 +143,8 @@ fun DashboardScreen(
                             viewModel.setModelSelection(it)
                             showModelPicker = false
                         },
-                        onDismiss = { showModelPicker = false }
+                        onDismiss = { showModelPicker = false },
+                        modelIdsWithoutData = if (state.isRefreshing) emptySet() else modelIdsWithoutData(selectedModelIds, state.spotForecast)
                     )
                 }
                 if (showModelInfo) {
@@ -156,7 +157,7 @@ fun DashboardScreen(
                 Box(modifier = Modifier
                     .fillMaxSize()
                     .forecastAccessibilityContainer(
-                        label = ForecastAccessibility.summary(LocalContext.current, state.spotForecast, state.selectedHour),
+                        label = ForecastAccessibility.summary(LocalContext.current, state.spotForecast, state.selectedHour, state.tempUnit, state.windUnit, state.precipitationUnit),
                         hint = "",
                         identifier = "dashboard_root"
                     )
@@ -169,8 +170,21 @@ fun DashboardScreen(
                     }
 
                     val topSection: @Composable () -> Unit = {
+                    val headerInline = org.forescoop.ventus.ui.dashboard.isPhoneLandscapeLayout()
                     VentusTopBar(
                         currentRoute = "dashboard",
+                        center = if (headerInline) {
+                            {
+                                ForecastContextHeader(
+                                    spotForecast = state.spotForecast,
+                                    lastUpdatedAt = lastUpdatedAt,
+                                    onSelectLocation = onNavigateToSearch,
+                                    isUpdating = state.isRefreshing,
+                                    onStopUpdating = { viewModel.cancelForecastLoad() },
+                                    inline = true
+                                )
+                            }
+                        } else null,
                         onRefresh = { viewModel.retry() },
                         onOpenModels = { showModelPicker = true },
                         onNavigateToDashboard = onNavigateToDashboard,
@@ -187,7 +201,7 @@ fun DashboardScreen(
                         },
                     )
 
-                    ForecastContextHeader(
+                    if (!headerInline) ForecastContextHeader(
                         spotForecast = state.spotForecast,
                         lastUpdatedAt = lastUpdatedAt,
                         onSelectLocation = onNavigateToSearch,
@@ -888,7 +902,7 @@ fun WeatherDetailsSection(
             selected = pressureUnit,
             showDivider = false
         )
-        ForecastModelSourceRows(comparisonSources, comparisonSources.isNotEmpty()) { it.info?.seaLevelPressure(it.alignedHour(hour, baseStamp))?.let { v -> "${AtmosphericPressure(v).value(pressureUnit).toInt()} ${pressureUnit.label}" } ?: "—" }
+        ForecastModelSourceRows(comparisonSources, comparisonSources.isNotEmpty()) { it.info?.seaLevelPressure(it.alignedHour(hour, baseStamp))?.let { v -> formatPressure(v, pressureUnit) } ?: "—" }
     }
 }
 

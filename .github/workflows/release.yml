@@ -1,0 +1,86 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version for the app and every package repo, like 1.2.0
+        required: true
+      dry_run:
+        description: Only show what would be tagged and changed
+        type: boolean
+        default: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Tag packages and open the release PR
+    if: github.ref == 'refs/heads/dev'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: App token
+        id: app-token
+        if: vars.AUTO_PR_APP_ID != ''
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.AUTO_PR_APP_ID }}
+          private-key: ${{ secrets.AUTO_PR_APP_PRIVATE_KEY }}
+          owner: forescoop
+
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token || secrets.AUTO_PR_TOKEN }}
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Tag packages and pin the app to the tag
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.AUTO_PR_TOKEN }}
+          VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          flags=()
+          [[ "$DRY_RUN" == "true" ]] || flags+=(--tag)
+          python3 .github/scripts/release.py "$VERSION" "${flags[@]}"
+          git diff --stat
+
+      - name: Resolve packages at the tag
+        if: ${{ !inputs.dry_run }}
+        run: |
+          swift package resolve
+          App/Scripts/generate-projects.sh
+          xcodebuild -resolvePackageDependencies -project App/Ventus.xcodeproj -scheme VentusIOS
+
+      - name: Open the release PR to master
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.AUTO_PR_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          branch="release/v$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git stash
+          git checkout -B "$branch"
+          git merge --no-edit -X ours origin/master
+          git stash pop
+          git add Package.swift Package.resolved App/xcodegen/common.yml App/VentusDev/project.yml Android/dependencies.properties \
+            App/Ventus.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved \
+            App/VentusDev/VentusDev.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          git commit -m "Release v$VERSION: pin every package to v$VERSION"
+          git push --force-with-lease origin "$branch"
+          if [[ -z "$(gh pr list --head "$branch" --base master --json number --jq '.[0].number // empty')" ]]; then
+            gh pr create --base master --head "$branch" --title "Release v$VERSION" \
+              --body "Pins ventus-core, ventus-openmeteo, ventus-metno and ventus-windguru to v$VERSION for the store builds. dev keeps following the dev branches."
+          fi

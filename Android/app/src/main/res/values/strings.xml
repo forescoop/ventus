@@ -5,8 +5,6 @@
     <string name="forecast_hours">Forecast hours</string>
     <string name="every_x_hours">Every %1$d hours</string>
     <string name="forecast_hours_footer">How many hours apart forecast columns and hour pickers are, across the app and other devices.</string>
-    <string name="animations">Animations</string>
-    <string name="weather_background">Weather background</string>
     <string name="appearance">Appearance</string>
     <string name="appearance_footer">System follows this device\'s Light or Dark appearance setting.</string>
     <string name="theme_footer">Themes change colors and font design without changing text sizes. System Default follows the current device appearance.</string>
@@ -82,9 +80,6 @@
     <string name="dark">Dark</string>
 
     <string name="none">None</string>
-    <string name="native_anim">Native</string>
-    <string name="metal">Metal</string>
-    <string name="spritekit">SpriteKit</string>
 
     <string name="liquid_glass">Liquid Glass</string>
     <string name="ocean">Ocean</string>
@@ -127,6 +122,8 @@
     <string name="about_launch_video_author">Video by Marek Piwnicki on Pexels</string>
     <string name="about_launch_video_thanks">Thank you to Marek Piwnicki for sharing this free video of Patagonia.</string>
     <string name="header_updated">Updated %1$s</string>
+    <string name="header_updated_short">Updated %1$s ago</string>
+    <string name="header_updated_short_zone">Updated %1$s ago (%2$s)</string>
     <string name="header_just_now">just now</string>
     <string name="header_local_time">Local time · %1$s</string>
     <string name="header_show_on_map">Show %1$s on the map</string>
@@ -149,6 +146,7 @@
     <string name="models_select_all">Select all</string>
     <string name="models_deselect_all">Deselect all</string>
     <string name="models_resolution">%1$s resolution</string>
+    <string name="models_no_data_here">This model has no forecast for this place right now.</string>
     <string name="models_reset_defaults">Reset to defaults</string>
     <string name="models_select_one">Select at least one model.</string>
     <string name="models_tap_done">Tap Done to update the forecast.</string>
@@ -245,7 +243,6 @@
     <string name="settings_layout">Layout</string>
     <string name="settings_layout_footer">Choose the default presentation for forecasts on this device.</string>
     <string name="settings_hourly">Hourly</string>
-    <string name="settings_animations_footer">The selected animation is used as the forecast background on this device.</string>
     <string name="settings_display">Display</string>
     <string name="settings_astronomy">Astronomy</string>
     <string name="settings_astronomy_footer">Show moon phases, illumination, moonrise, and moonset across forecasts.</string>
@@ -293,7 +290,7 @@
     <string name="picker_done">Done</string>
     <string name="picker_cancel">Cancel</string>
     <string name="picker_save_map_location">Also save to Map locations</string>
-    <string name="picker_save_map_location_footnote">View this forecast without saving the location, or keep it in your map locations.</string>
+    <string name="picker_save_map_location_footnote">On by default. Turn it off to view this forecast without saving the place.</string>
     <string name="picker_manage_locations">Manage locations</string>
     <string name="picker_rename_location">Rename location</string>
     <string name="picker_location_name">Location name</string>
@@ -323,6 +320,8 @@
     <string name="settings_rain_mix_median">Median of models</string>
     <string name="settings_rain_mix_average">Average of models</string>
     <string name="settings_rain_footer">Rain model agreement is the share of the selected models that forecast at least 0.1 mm in that hour. It isn\'t an official chance of rain. The median ignores rain that only one or two models forecast; the average counts every model the same. ≤ marks rain that only some models forecast.</string>
+    <string name="settings_forecast_providers">Forecast providers</string>
+    <string name="settings_forecast_providers_footer">Turn off a provider to leave its models out of the forecast models and the forecast. At least one stays on.</string>
     <string name="precipitation_agreement_short">%1$d%% of models</string>
     <string name="about_data_sources">Data sources</string>
     <string name="about_powered_by">Weather data by Open-Meteo.com</string>
@@ -424,7 +423,7 @@
     <string name="guide_settings_1_title">Units</string>
     <string name="guide_settings_1_detail">Change units for temperature, wind, pressure, precipitation, waves and freezing level from their labels in Dashboard and Grid.</string>
     <string name="guide_settings_2_title">Look and feel</string>
-    <string name="guide_settings_2_detail">Choose System, Light or Dark, a color theme and the forecast background animation.</string>
+    <string name="guide_settings_2_detail">Choose System, Light or Dark and a color theme.</string>
     <string name="guide_settings_3_title">Language</string>
     <string name="guide_settings_3_detail">System follows your device. Choose a language to use another one in Ventus only.</string>
     <string name="guide_settings_5_title">Layout and hours</string>
@@ -451,4 +450,8 @@
     <string name="about_metno">Data from MET Norway</string>
     <string name="about_data_license">Data license: CC BY 4.0</string>
     <string name="about_metno_independent">Ventus is not affiliated with or endorsed by MET Norway.</string>
+    <string name="header_change">Change</string>
+    <string name="header_change_hint">Tap Change to pick another place</string>
+    <string name="header_change_hint_phone">Tap the magnifier to pick another place</string>
+    <string name="picker_saved">Saved</string>
 </resources>
