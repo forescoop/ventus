@@ -152,8 +152,7 @@ fun ForecastGraphScreen(
 private fun blendGraphPoints(from: List<ForecastGraphPoint>, to: List<ForecastGraphPoint>, t: Float): List<ForecastGraphPoint> {
     if (t >= 1f || from.isEmpty()) return to
     val old = from.associateBy { it.id }
-    fun mix(a: Double, b: Double) = a + (b - a) * t
-    fun mix(a: Double?, b: Double?) = if (a != null && b != null) mix(a, b) else b
+    fun mix(a: Double?, b: Double?) = if (a != null && b != null) a + (b - a) * t else b
     return to.map { point ->
         val start = old[point.id] ?: return@map point
         point.copy(
@@ -177,7 +176,7 @@ private fun createPoints(source: SpotForecast, tempUnit: TemperatureUnit = Tempe
     val basePoints = source.graphHours(hourStep).mapNotNull { hour ->
         val date = source.forecastDate(hour) ?: return@mapNotNull null
         
-        val windKts = weather.windSpeed(hour) ?: 0.0
+        val windKts = weather.windSpeed(hour)
         val gustKts = weather.windGustsKnots(hour) ?: windKts
         
         ForecastGraphPoint(
@@ -186,11 +185,11 @@ private fun createPoints(source: SpotForecast, tempUnit: TemperatureUnit = Tempe
             wind = windKts,
             gust = gustKts,
             direction = weather.windDirection(hour),
-            cloudCover = weather.cloudCoverTotal(hour)?.toDouble() ?: 0.0,
-            humidity = weather.relativeHumidity(hour)?.toDouble() ?: 0.0,
-            pressure = weather.seaLevelPressure(hour) ?: 0.0,
-            temperature = Temperature(weather.temperatureReal(hour) ?: weather.temperature(hour) ?: 0.0).value(tempUnit),
-            precipitation = (weather.precipitation1(hour) ?: weather.precipitation(hour)) ?: 0.0,
+            cloudCover = weather.cloudCoverTotal(hour)?.toDouble(),
+            humidity = weather.relativeHumidity(hour)?.toDouble(),
+            pressure = weather.seaLevelPressure(hour),
+            temperature = (weather.temperatureReal(hour) ?: weather.temperature(hour))?.let { Temperature(it).value(tempUnit) },
+            precipitation = weather.precipitation1(hour) ?: weather.precipitation(hour),
             wave = weather.waveHeight(hour),
             cloudCoverLow = weather.cloudCoverLow(hour)?.toDouble(),
             cloudCoverMid = weather.cloudCoverMid(hour)?.toDouble(),
@@ -208,14 +207,14 @@ private fun createPoints(source: SpotForecast, tempUnit: TemperatureUnit = Tempe
             ForecastGraphPoint(
                 id = "sun:$symbolName:${prev.id}:${next.id}",
                 date = eventDate,
-                wind = (prev.wind + next.wind) / 2,
-                gust = (prev.gust + next.gust) / 2,
+                wind = midpoint(prev.wind, next.wind),
+                gust = midpoint(prev.gust, next.gust),
                 direction = prev.direction?.let { p -> next.direction?.let { n -> circularMean(p, n) } } ?: prev.direction ?: next.direction,
-                cloudCover = (prev.cloudCover + next.cloudCover) / 2,
-                humidity = (prev.humidity + next.humidity) / 2,
-                pressure = (prev.pressure + next.pressure) / 2,
-                temperature = (prev.temperature + next.temperature) / 2,
-                precipitation = (prev.precipitation + next.precipitation) / 2
+                cloudCover = midpoint(prev.cloudCover, next.cloudCover),
+                humidity = midpoint(prev.humidity, next.humidity),
+                pressure = midpoint(prev.pressure, next.pressure),
+                temperature = midpoint(prev.temperature, next.temperature),
+                precipitation = midpoint(prev.precipitation, next.precipitation)
             )
         }
     )
@@ -244,6 +243,9 @@ private fun createPoints(source: SpotForecast, tempUnit: TemperatureUnit = Tempe
     
     return (daylightPoints + moonPoints).sortedBy { it.date }
 }
+
+internal fun midpoint(first: Double?, second: Double?): Double? =
+    if (first != null && second != null) (first + second) / 2 else first ?: second
 
 internal fun circularMean(first: Double, second: Double): Double {
     val a = Math.toRadians(first)
