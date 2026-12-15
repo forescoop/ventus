@@ -126,4 +126,13 @@ class ClockFormatTest {
             assertEquals(locale.toString(), "H", ClockFormat.pattern(locale, use24Hour = true, minutes = false))
         }
     }
+
+    @Test
+    fun zoneLabelIsShortOffset() {
+        val winter = Date(1_765_000_000_000)
+        assertEquals("GMT-3", ForecastDateFormatter.zoneLabel("America/Argentina/Ushuaia", winter))
+        assertEquals("GMT+5:30", ForecastDateFormatter.zoneLabel("Asia/Kolkata", winter))
+        assertEquals("GMT", ForecastDateFormatter.zoneLabel("UTC", winter))
+        assertEquals(null, ForecastDateFormatter.zoneLabel(null, winter))
+    }
 }

@@ -44,6 +44,7 @@ fun ForecastHourSelector(
     val is24Hour = use24HourClock()
     val hoursSuffix = stringResource(R.string.hours_suffix)
     val today = stringResource(R.string.today)
+    val zoneLabel = remember(forecast.tz) { ForecastDateFormatter.zoneLabel(forecast.tz) }
 
     fun label(hour: String): String {
         val date = forecast.forecastDate(hour) ?: return ClockFormat.formatClockText("${(hour.toIntOrNull() ?: 0) % 24}:00", is24Hour)
@@ -94,6 +95,10 @@ fun ForecastHourSelector(
                 )
                 Spacer(Modifier.width(VentusSpacing.xs))
                 Icon(Icons.Outlined.UnfoldMore, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
+                zoneLabel?.let {
+                    Spacer(Modifier.width(VentusSpacing.s))
+                    Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                }
             }
             val menuScroll = rememberScrollState()
             val itemHeight = with(LocalDensity.current) { 48.dp.roundToPx() }

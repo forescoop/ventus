@@ -28,6 +28,16 @@ object ForecastDateFormatter {
         return ClockFormat.format(date, zone(timeZone), use24Hour, minutes = true)
     }
 
+    fun zoneLabel(timeZone: String?, at: Date = Date()): String? {
+        val id = timeZone?.takeIf { it.isNotBlank() } ?: return null
+        val minutes = TimeZone.getTimeZone(id).getOffset(at.time) / 60_000
+        if (minutes == 0) return "GMT"
+        val sign = if (minutes < 0) "-" else "+"
+        val hours = kotlin.math.abs(minutes) / 60
+        val rest = kotlin.math.abs(minutes) % 60
+        return "GMT$sign$hours" + if (rest > 0) String.format(Locale.US, ":%02d", rest) else ""
+    }
+
     private fun zone(timeZone: String?): TimeZone =
         if (timeZone != null) TimeZone.getTimeZone(timeZone) else TimeZone.getDefault()
 

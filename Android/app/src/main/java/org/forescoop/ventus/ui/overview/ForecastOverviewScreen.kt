@@ -251,7 +251,7 @@ private fun HourlySection(spotForecast: SpotForecast, units: OverviewUnits) {
     val locale = Locale.getDefault()
     SectionTitle(Icons.Outlined.Schedule, stringResource(R.string.overview_hourly), pluralStringResource(R.plurals.overview_hours_count, hours.size, hours.size))
     val labels = listOf(
-        "",
+        ForecastDateFormatter.zoneLabel(spotForecast.tz).orEmpty(),
         "",
         stringResource(R.string.overview_row_temp, units.temperature.label),
         stringResource(R.string.overview_row_wind, units.wind.label),
