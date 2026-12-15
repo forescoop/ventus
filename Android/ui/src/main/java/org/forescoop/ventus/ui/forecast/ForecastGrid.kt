@@ -341,9 +341,7 @@ fun ForecastColumn(
         val dirDegrees = when(gridHour) {
             is GridHour.Forecast -> forecast.windDirection(gridHour.hour)
             is GridHour.SunEvent -> {
-                val a = forecast.windDirection(gridHour.previousHour)
-                val b = forecast.windDirection(gridHour.nextHour)
-                if (a != null && b != null) (a + b) / 2.0 else a ?: b
+                circularMidpoint(forecast.windDirection(gridHour.previousHour), forecast.windDirection(gridHour.nextHour))
             }
         }
         DataCell(
@@ -507,9 +505,7 @@ fun ForecastColumn(
             val rawWaveD = when(gridHour) {
                 is GridHour.Forecast -> forecast.waveDirection(gridHour.hour)
                 is GridHour.SunEvent -> {
-                    val a = forecast.waveDirection(gridHour.previousHour)
-                    val b = forecast.waveDirection(gridHour.nextHour)
-                    if (a != null && b != null) (a + b) / 2.0 else a ?: b
+                    circularMidpoint(forecast.waveDirection(gridHour.previousHour), forecast.waveDirection(gridHour.nextHour))
                 }
             }
             DataCell(text = rawWaveD?.let { 
@@ -721,3 +717,10 @@ fun GridSourceLabels(sources: List<org.forescoop.ventus.data.model.ForecastModel
 
 private val GridSourceRowHeight = 20.dp
 
+internal fun circularMidpoint(first: Double?, second: Double?): Double? {
+    if (first == null || second == null) return first ?: second
+    val a = Math.toRadians(first)
+    val b = Math.toRadians(second)
+    val degrees = Math.toDegrees(Math.atan2(Math.sin(a) + Math.sin(b), Math.cos(a) + Math.cos(b)))
+    return (degrees + 360.0) % 360.0
+}
