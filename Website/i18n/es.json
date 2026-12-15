@@ -117,9 +117,6 @@
     "Version 1.2.0 (139)": "Versión 1.2.0 (139)",
     "Try the next version on TestFlight": "Prueba la próxima versión en TestFlight",
     "Or test it on Google Play:": "O pruébala en Google Play:",
-    "join the testers group": "únete al grupo de testers",
-    ", then": ", y luego",
-    "install it from Google Play": "instálala desde Google Play",
     "Android 8.0 or later. Wear OS 3 or later.": "Android 8.0 o posterior. Wear OS 3 o posterior.",
     "Android XR · soon": "Android XR · pronto",
     "Android and Wear OS.": "Android y Wear OS.",
@@ -210,7 +207,9 @@
     "Oceania": "Oceanía",
     "Portugal": "Portugal",
     "Spain": "España",
-    "United States": "Estados Unidos"
+    "United States": "Estados Unidos",
+    "1. Join the testers group": "1. Únete al grupo de testers",
+    "2. Install it from Google Play": "2. Instálala desde Google Play"
   },
   "regions": {
     "Africa": "África",
