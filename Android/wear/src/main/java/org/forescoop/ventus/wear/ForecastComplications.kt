@@ -34,7 +34,7 @@ object ComplicationContent {
         val hour = snapshot.current ?: return null
         val wind = windText(hour.windKnots, unit)
         val gust = windText(hour.gustKnots, unit)
-        val direction = hour.directionName ?: "--"
+        val direction = hour.directionName ?: ""
         val description = plain(
             snapshot.spotName + ". " + context.getString(R.string.wear_wind_description, wind, unit.label, gust, direction)
         )

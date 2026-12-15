@@ -171,7 +171,7 @@ fun ForecastGraphContent(
                     val isLeading = markerX < visibleLeft
                     val chipX = if (isLeading) visibleLeft + 4.dp else visibleRight - 4.dp - with(density) { chipWidth.toDp() }
                     GraphOffscreenChip(
-                        label = "${ForecastDateFormatter.formatDayTitle(sample.date, timeZone, compact = true)} ${ForecastDateFormatter.formatHour(sample.date, timeZone, use24Hour)} · ${formatWindSpeed(sample.wind, windUnit)}",
+                        label = "${ForecastDateFormatter.formatDayTitle(sample.date, timeZone, compact = true)} ${ForecastDateFormatter.formatHour(sample.date, timeZone, use24Hour)} ${sample.wind?.let { " · " + formatWindSpeed(it, windUnit) } ?: ""}",
                         isLeading = isLeading,
                         modifier = Modifier.offset(x = chipX, y = 44.dp).onSizeChanged { chipWidth = it.width },
                         onClick = {
@@ -181,7 +181,7 @@ fun ForecastGraphContent(
                     )
                 } else {
                     GraphValuesCard(
-                        sample, timeZone, visibleLayers, colors,
+                        sample, timeZone, visibleLayers, colors, hasWave,
                         modifier = Modifier.offset(x = cardX, y = 44.dp).width(cardWidth),
                         onClose = { selectedIndex = null }
                     )
@@ -317,11 +317,11 @@ private fun GraphValuesCard(
     timeZone: String?,
     visibleLayers: Set<GraphLayer>,
     colors: ForecastGraphColors,
+    hasWave: Boolean,
     modifier: Modifier = Modifier,
     onClose: () -> Unit
 ) {
-    val context = LocalContext.current
-    val values = graphSampleValues(context, sample, colors).filter { it.first in visibleLayers }
+    val values = graphSampleValues(sample, colors, hasWave).filter { it.first in visibleLayers }
     androidx.compose.material3.Surface(
         modifier = modifier
             .clickable(onClick = onClose)
@@ -364,16 +364,20 @@ private fun graphLayerBrush(layer: GraphLayer, colors: ForecastGraphColors?): Br
     }
 }
 
-internal fun graphSampleValues(context: android.content.Context, sample: ForecastGraphPoint, units: ForecastGraphColors): List<Pair<GraphLayer, String>> =
+internal fun graphSampleValues(
+    sample: ForecastGraphPoint,
+    units: ForecastGraphColors,
+    hasWave: Boolean = sample.wave != null
+): List<Pair<GraphLayer, String>> =
     listOfNotNull(
-        GraphLayer.WIND to "${units.windNumber(sample.wind)} ${units.windUnit.label}",
-        GraphLayer.GUSTS to "${units.windNumber(sample.gust)} ${units.windUnit.label}",
-        GraphLayer.TEMPERATURE to "${sample.temperature.roundToInt()}${units.tempUnit.label}",
-        GraphLayer.CLOUDS to "${sample.cloudCover.roundToInt()}%",
-        GraphLayer.HUMIDITY to "${sample.humidity.roundToInt()}%",
-        sample.pressure.takeIf { it > 0 }?.let { GraphLayer.PRESSURE to "${units.pressureNumber(it)} ${units.pressureUnit.label}" },
-        GraphLayer.RAIN to "${units.precipitationNumber(sample.precipitation)} ${units.precipitationUnit.label}",
-        sample.wave?.let { GraphLayer.WAVE to "${units.waveNumber(it)} ${units.waveUnit.label}" }
+        GraphLayer.WIND to (sample.wind?.let { "${units.windNumber(it)} ${units.windUnit.label}" } ?: ""),
+        GraphLayer.GUSTS to (sample.gust?.let { "${units.windNumber(it)} ${units.windUnit.label}" } ?: ""),
+        GraphLayer.TEMPERATURE to (sample.temperature?.let { "${it.roundToInt()}${units.tempUnit.label}" } ?: ""),
+        GraphLayer.CLOUDS to (sample.cloudCover?.let { "${it.roundToInt()}%" } ?: ""),
+        GraphLayer.HUMIDITY to (sample.humidity?.let { "${it.roundToInt()}%" } ?: ""),
+        GraphLayer.PRESSURE to (sample.pressure?.takeIf { it > 0 }?.let { "${units.pressureNumber(it)} ${units.pressureUnit.label}" } ?: ""),
+        GraphLayer.RAIN to (sample.precipitation?.let { "${units.precipitationNumber(it)} ${units.precipitationUnit.label}" } ?: ""),
+        if (hasWave) GraphLayer.WAVE to (sample.wave?.let { "${units.waveNumber(it)} ${units.waveUnit.label}" } ?: "") else null
     )
 
 internal fun graphSeriesSummary(
@@ -388,13 +392,13 @@ internal fun graphSeriesSummary(
         return context.getString(R.string.graph_series_summary, context.getString(layer.labelRes), format(values.min()), format(values.max()))
     }
     return listOfNotNull(
-        line(GraphLayer.WIND, samples.map { it.wind }) { "${units.windNumber(it)} ${units.windUnit.label}" },
-        line(GraphLayer.GUSTS, samples.map { it.gust }) { "${units.windNumber(it)} ${units.windUnit.label}" },
-        line(GraphLayer.TEMPERATURE, samples.map { it.temperature }) { "${it.roundToInt()}${units.tempUnit.label}" },
-        line(GraphLayer.CLOUDS, samples.map { it.cloudCover }) { "${it.roundToInt()}%" },
-        line(GraphLayer.HUMIDITY, samples.map { it.humidity }) { "${it.roundToInt()}%" },
-        line(GraphLayer.PRESSURE, samples.map { it.pressure }.filter { it > 0 }) { "${units.pressureNumber(it)} ${units.pressureUnit.label}" },
-        line(GraphLayer.RAIN, samples.map { it.precipitation }) { "${units.precipitationNumber(it)} ${units.precipitationUnit.label}" },
+        line(GraphLayer.WIND, samples.mapNotNull { it.wind }) { "${units.windNumber(it)} ${units.windUnit.label}" },
+        line(GraphLayer.GUSTS, samples.mapNotNull { it.gust }) { "${units.windNumber(it)} ${units.windUnit.label}" },
+        line(GraphLayer.TEMPERATURE, samples.mapNotNull { it.temperature }) { "${it.roundToInt()}${units.tempUnit.label}" },
+        line(GraphLayer.CLOUDS, samples.mapNotNull { it.cloudCover }) { "${it.roundToInt()}%" },
+        line(GraphLayer.HUMIDITY, samples.mapNotNull { it.humidity }) { "${it.roundToInt()}%" },
+        line(GraphLayer.PRESSURE, samples.mapNotNull { it.pressure }.filter { it > 0 }) { "${units.pressureNumber(it)} ${units.pressureUnit.label}" },
+        line(GraphLayer.RAIN, samples.mapNotNull { it.precipitation }) { "${units.precipitationNumber(it)} ${units.precipitationUnit.label}" },
         line(GraphLayer.WAVE, samples.mapNotNull { it.wave }) { "${units.waveNumber(it)} ${units.waveUnit.label}" }
     ).joinToString(". ")
 }
@@ -470,6 +474,9 @@ private fun DrawScope.drawForecastGraph(
         }
         return path
     }
+
+    fun segments(values: List<Double?>, y: (Double) -> Float): List<Path> =
+        graphRuns(values).map { run -> smoothPath(run.map { values[it]!! }, y, xsIn = run.map { xs[it] }) }
 
     val nightShade = colors.secondaryText.copy(alpha = 0.09f)
     var nightStart: Long? = null
@@ -552,35 +559,40 @@ private fun DrawScope.drawForecastGraph(
         drawCentered(symbol, Offset(eventX, windTop + 6.dp.toPx()), TextStyle(fontSize = 10.sp, color = if (isMoon) Color(0xFF5C6BC0) else Color(0xFFFF9800)))
     }
 
-    val maxGust = ((samples.maxOfOrNull { it.gust } ?: 1.0) * 1.18).coerceAtLeast(10.0)
+    val maxGust = ((samples.mapNotNull { it.gust }.maxOrNull() ?: 1.0) * 1.18).coerceAtLeast(10.0)
     val plotTop = windTop + 18.dp.toPx()
     val windY: (Double) -> Float = { windBottom - (it.coerceAtLeast(0.0) / maxGust).toFloat() * (windBottom - plotTop) }
-    val gustArea = smoothPath(samples.map { it.gust }, windY)
-    gustArea.lineTo(xs.last(), windBottom)
-    gustArea.lineTo(xs.first(), windBottom)
-    gustArea.close()
-    if (GraphLayer.GUSTS in visible) drawPath(
-        gustArea,
-        brush = Brush.verticalGradient(
-            *ForecastGraphScale.gradientStops(colors.windStops, 0.0, maxGust, if (colors.isDark) 0.72f else 0.85f, dimsBrightColors = colors.isDark),
-            startY = windBottom,
-            endY = plotTop
+    val gusts = samples.map { it.gust }
+    if (GraphLayer.GUSTS in visible) graphRuns(gusts).forEach { run ->
+        val gustArea = smoothPath(run.map { gusts[it]!! }, windY, xsIn = run.map { xs[it] })
+        gustArea.lineTo(xs[run.last], windBottom)
+        gustArea.lineTo(xs[run.first], windBottom)
+        gustArea.close()
+        drawPath(
+            gustArea,
+            brush = Brush.verticalGradient(
+                *ForecastGraphScale.gradientStops(colors.windStops, 0.0, maxGust, if (colors.isDark) 0.72f else 0.85f, dimsBrightColors = colors.isDark),
+                startY = windBottom,
+                endY = plotTop
+            )
         )
-    )
+    }
     drawLine(colors.secondaryText.copy(alpha = 0.35f), Offset(xs.first(), windBottom), Offset(xs.last(), windBottom), 1.dp.toPx())
-    if (GraphLayer.WIND in visible) drawPath(smoothPath(samples.map { it.wind }, windY), colors.text, style = Stroke(width = 2.dp.toPx()))
+    if (GraphLayer.WIND in visible) segments(samples.map { it.wind }, windY).forEach { drawPath(it, colors.text, style = Stroke(width = 2.dp.toPx())) }
 
     val halo = Shadow(color = if (colors.isDark) Color.Black.copy(alpha = 0.9f) else Color.White, blurRadius = 4f)
     labelIndices().forEach { index ->
         val sample = samples[index]
-        val gustY = windY(sample.gust)
-        val windPointY = windY(sample.wind)
-        if (GraphLayer.GUSTS in visible && (GraphLayer.WIND !in visible || windPointY - gustY >= 14.dp.toPx())) {
-            drawCentered(colors.windNumber(sample.gust), Offset(xs[index], gustY - 8.dp.toPx()), TextStyle(fontSize = 10.sp, color = colors.secondaryText))
+        val gust = sample.gust
+        val wind = sample.wind
+        val gustY = gust?.let(windY)
+        val windPointY = wind?.let(windY)
+        if (GraphLayer.GUSTS in visible && gust != null && gustY != null && (GraphLayer.WIND !in visible || windPointY == null || windPointY - gustY >= 14.dp.toPx())) {
+            drawCentered(colors.windNumber(gust), Offset(xs[index], gustY - 8.dp.toPx()), TextStyle(fontSize = 10.sp, color = colors.secondaryText))
         }
-        if (GraphLayer.WIND !in visible) return@forEach
+        if (GraphLayer.WIND !in visible || wind == null || windPointY == null) return@forEach
         drawCentered(
-            colors.windNumber(sample.wind),
+            colors.windNumber(wind),
             Offset(xs[index], windPointY - 9.dp.toPx()),
             TextStyle(fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = colors.text, shadow = halo)
         )
@@ -596,39 +608,45 @@ private fun DrawScope.drawForecastGraph(
     val layerHeight = weatherHeight * 0.32f
     fun fraction(value: Double?) = ((value ?: 0.0).coerceIn(0.0, 100.0) / 100.0)
     val hasLayers = samples.any { it.cloudCoverLow != null || it.cloudCoverMid != null || it.cloudCoverHigh != null }
-    if (GraphLayer.CLOUDS !in visible) Unit else if (hasLayers) {
-        val high = Path().apply { moveTo(xs.first(), weatherTop) }
-        smoothPath(samples.map { fraction(it.cloudCoverHigh) }, { weatherTop + it.toFloat() * layerHeight }, high, continuing = true)
-        high.lineTo(xs.last(), weatherTop); high.close()
-        drawPath(high, Color.Gray.copy(alpha = 0.22f))
+    val cloudPresence = samples.map { if (it.cloudCover != null || it.cloudCoverLow != null || it.cloudCoverMid != null || it.cloudCoverHigh != null) 0.0 else null }
+    if (GraphLayer.CLOUDS in visible) graphRuns(cloudPresence).forEach { run ->
+        val runSamples = run.map { samples[it] }
+        val runXs = run.map { xs[it] }
+        if (hasLayers) {
+            val high = Path().apply { moveTo(runXs.first(), weatherTop) }
+            smoothPath(runSamples.map { fraction(it.cloudCoverHigh) }, { weatherTop + it.toFloat() * layerHeight }, high, continuing = true, xsIn = runXs)
+            high.lineTo(runXs.last(), weatherTop); high.close()
+            drawPath(high, Color.Gray.copy(alpha = 0.22f))
 
-        val midY = weatherTop + weatherHeight / 2
-        val midValues = samples.map { fraction(it.cloudCoverMid) }
-        val mid = smoothPath(midValues, { midY - it.toFloat() * layerHeight / 2 })
-        smoothPath(midValues.reversed(), { midY + it.toFloat() * layerHeight / 2 }, mid, continuing = true, xsIn = xs.reversed())
-        mid.close()
-        drawPath(mid, Color.Gray.copy(alpha = 0.32f))
+            val midY = weatherTop + weatherHeight / 2
+            val midValues = runSamples.map { fraction(it.cloudCoverMid) }
+            val mid = smoothPath(midValues, { midY - it.toFloat() * layerHeight / 2 }, xsIn = runXs)
+            smoothPath(midValues.reversed(), { midY + it.toFloat() * layerHeight / 2 }, mid, continuing = true, xsIn = runXs.reversed())
+            mid.close()
+            drawPath(mid, Color.Gray.copy(alpha = 0.32f))
 
-        val low = Path().apply { moveTo(xs.first(), weatherBottom) }
-        smoothPath(samples.map { fraction(it.cloudCoverLow) }, { weatherBottom - it.toFloat() * layerHeight }, low, continuing = true)
-        low.lineTo(xs.last(), weatherBottom); low.close()
-        drawPath(low, Color.Gray.copy(alpha = 0.45f))
-    } else {
-        val total = Path().apply { moveTo(xs.first(), weatherTop) }
-        smoothPath(samples.map { fraction(it.cloudCover) }, { weatherTop + it.toFloat() * weatherHeight * 0.5f }, total, continuing = true)
-        total.lineTo(xs.last(), weatherTop); total.close()
-        drawPath(total, Color.Gray.copy(alpha = 0.35f))
+            val low = Path().apply { moveTo(runXs.first(), weatherBottom) }
+            smoothPath(runSamples.map { fraction(it.cloudCoverLow) }, { weatherBottom - it.toFloat() * layerHeight }, low, continuing = true, xsIn = runXs)
+            low.lineTo(runXs.last(), weatherBottom); low.close()
+            drawPath(low, Color.Gray.copy(alpha = 0.45f))
+        } else {
+            val total = Path().apply { moveTo(runXs.first(), weatherTop) }
+            smoothPath(runSamples.map { fraction(it.cloudCover) }, { weatherTop + it.toFloat() * weatherHeight * 0.5f }, total, continuing = true, xsIn = runXs)
+            total.lineTo(runXs.last(), weatherTop); total.close()
+            drawPath(total, Color.Gray.copy(alpha = 0.35f))
+        }
     }
 
     val rainColor = Color(0xFF2F6FE0)
     val barWidth = (hourWidth * typicalStep.toFloat() - 3.dp.toPx()).coerceAtLeast(3.dp.toPx())
     val labelSet = labelIndices().toSet()
     samples.forEachIndexed { index, sample ->
-        if (GraphLayer.RAIN !in visible || sample.precipitation <= 0.05) return@forEachIndexed
-        val barHeight = (sample.precipitation.toFloat() * 14.dp.toPx()).coerceAtMost(weatherHeight * 0.4f)
+        val precipitation = sample.precipitation ?: return@forEachIndexed
+        if (GraphLayer.RAIN !in visible || precipitation <= 0.05) return@forEachIndexed
+        val barHeight = (precipitation.toFloat() * 14.dp.toPx()).coerceAtMost(weatherHeight * 0.4f)
         drawRect(rainColor.copy(alpha = 0.55f), topLeft = Offset(xs[index] - barWidth / 2, weatherBottom - barHeight), size = Size(barWidth, barHeight))
-        if (sample.precipitation >= 1 && index in labelSet) {
-            drawCentered(colors.precipitationNumber(sample.precipitation), Offset(xs[index], weatherBottom - barHeight - 7.dp.toPx()), TextStyle(fontSize = 9.sp, color = rainColor))
+        if (precipitation >= 1 && index in labelSet) {
+            drawCentered(colors.precipitationNumber(precipitation), Offset(xs[index], weatherBottom - barHeight - 7.dp.toPx()), TextStyle(fontSize = 9.sp, color = rainColor))
         }
     }
 
@@ -637,33 +655,37 @@ private fun DrawScope.drawForecastGraph(
     val innerHeight = innerBottom - innerTop
     val humidityColor = Color(0xFF4CAF50)
     val humidityY: (Double) -> Float = { innerBottom - (it.coerceIn(0.0, 100.0) / 100.0).toFloat() * innerHeight }
-    if (GraphLayer.HUMIDITY in visible) drawPath(smoothPath(samples.map { it.humidity }, humidityY), humidityColor, style = Stroke(width = 1.5.dp.toPx()))
+    if (GraphLayer.HUMIDITY in visible) segments(samples.map { it.humidity }, humidityY).forEach { drawPath(it, humidityColor, style = Stroke(width = 1.5.dp.toPx())) }
     if (GraphLayer.HUMIDITY in visible) labelIndices(every = 2).forEach { index ->
-        drawCentered(samples[index].humidity.roundToInt().toString(), Offset(xs[index], humidityY(samples[index].humidity) + 9.dp.toPx()), TextStyle(fontSize = 9.sp, color = humidityColor))
+        val humidity = samples[index].humidity ?: return@forEach
+        drawCentered(humidity.roundToInt().toString(), Offset(xs[index], humidityY(humidity) + 9.dp.toPx()), TextStyle(fontSize = 9.sp, color = humidityColor))
     }
 
-    val pressures = samples.map { it.pressure }.filter { it > 0 }
+    val pressureValues = samples.map { sample -> sample.pressure?.takeIf { it > 0 } }
+    val pressures = pressureValues.filterNotNull()
     if (pressures.isNotEmpty() && GraphLayer.PRESSURE in visible) {
         val center = (pressures.min() + pressures.max()) / 2
         val halfSpan = ((pressures.max() - pressures.min()) / 2 + 2).coerceAtLeast(6.0)
         val pressureY: (Double) -> Float = { innerBottom - ((it - (center - halfSpan)) / (halfSpan * 2)).toFloat() * innerHeight }
         val pressureColor = Color(0xFF2F6FE0)
-        drawPath(smoothPath(samples.map { if (it.pressure > 0) it.pressure else center }, pressureY), pressureColor, style = Stroke(width = 1.5.dp.toPx()))
-        labelIndices(offset = 1, every = 2).filter { samples[it].pressure > 0 }.forEach { index ->
-            drawCentered(colors.pressureNumber(samples[index].pressure), Offset(xs[index], pressureY(samples[index].pressure) - 8.dp.toPx()), TextStyle(fontSize = 9.sp, color = pressureColor))
+        segments(pressureValues, pressureY).forEach { drawPath(it, pressureColor, style = Stroke(width = 1.5.dp.toPx())) }
+        labelIndices(offset = 1, every = 2).forEach { index ->
+            val pressure = pressureValues[index] ?: return@forEach
+            drawCentered(colors.pressureNumber(pressure), Offset(xs[index], pressureY(pressure) - 8.dp.toPx()), TextStyle(fontSize = 9.sp, color = pressureColor))
         }
     }
 
-    val temperatures = samples.map { it.temperature }
+    val temperatureValues = samples.map { it.temperature }
+    val temperatures = temperatureValues.filterNotNull()
     if (temperatures.isNotEmpty() && GraphLayer.TEMPERATURE in visible) {
         val center = (temperatures.min() + temperatures.max()) / 2
         val halfSpan = ((temperatures.max() - temperatures.min()) / 2 + 1.5).coerceAtLeast(4.0)
         val bandTop = innerTop + 10.dp.toPx()
         val bandBottom = innerBottom - 10.dp.toPx()
         val temperatureY: (Double) -> Float = { bandBottom - ((it - (center - halfSpan)) / (halfSpan * 2)).toFloat() * (bandBottom - bandTop) }
-        drawPath(smoothPath(temperatures, temperatureY), colors.text.copy(alpha = 0.7f), style = Stroke(width = 1.dp.toPx()))
+        segments(temperatureValues, temperatureY).forEach { drawPath(it, colors.text.copy(alpha = 0.7f), style = Stroke(width = 1.dp.toPx())) }
         labelIndices().forEach { index ->
-            val value = temperatures[index]
+            val value = temperatureValues[index] ?: return@forEach
             val point = Offset(xs[index], temperatureY(value))
             drawCircle(ForecastGraphScale.color(colors.celsius(value), colors.temperatureStops), radius = 10.dp.toPx(), center = point)
             drawCircle(Color.Black.copy(alpha = 0.55f), radius = 10.dp.toPx(), center = point, style = Stroke(width = 0.75.dp.toPx()))
@@ -676,11 +698,13 @@ private fun DrawScope.drawForecastGraph(
         val maxWave = (samples.mapNotNull { it.wave }.maxOrNull() ?: 1.0).coerceAtLeast(1.0)
         val waveBottom = waveTop + waveHeight
         val waveY: (Double) -> Float = { waveBottom - (it / maxWave).toFloat() * (waveHeight - 14.dp.toPx()) }
-        val waveValues = samples.map { it.wave ?: 0.0 }
-        val area = smoothPath(waveValues, waveY)
-        area.lineTo(xs.last(), waveBottom); area.lineTo(xs.first(), waveBottom); area.close()
-        drawPath(area, waveColor.copy(alpha = 0.25f))
-        drawPath(smoothPath(waveValues, waveY), waveColor, style = Stroke(width = 1.5.dp.toPx()))
+        val waveValues = samples.map { it.wave }
+        graphRuns(waveValues).forEach { run ->
+            val area = smoothPath(run.map { waveValues[it]!! }, waveY, xsIn = run.map { xs[it] })
+            area.lineTo(xs[run.last], waveBottom); area.lineTo(xs[run.first], waveBottom); area.close()
+            drawPath(area, waveColor.copy(alpha = 0.25f))
+        }
+        segments(waveValues, waveY).forEach { drawPath(it, waveColor, style = Stroke(width = 1.5.dp.toPx())) }
         labelIndices().filter { samples[it].wave != null }.forEach { index ->
             drawCentered(colors.waveNumber(samples[index].wave ?: 0.0), Offset(xs[index], waveY(samples[index].wave ?: 0.0) - 9.dp.toPx()), TextStyle(fontSize = 9.sp, color = colors.text))
         }
@@ -707,6 +731,21 @@ private fun DrawScope.drawForecastGraph(
             drawText(layout, topLeft = Offset(markerX - layout.size.width / 2, centerY - layout.size.height / 2))
         }
     }
+}
+
+internal fun graphRuns(values: List<Double?>): List<IntRange> {
+    val runs = mutableListOf<IntRange>()
+    var start = -1
+    values.forEachIndexed { index, value ->
+        if (value != null) {
+            if (start < 0) start = index
+        } else if (start >= 0) {
+            runs.add(start until index)
+            start = -1
+        }
+    }
+    if (start >= 0) runs.add(start until values.size)
+    return runs
 }
 
 @Composable

@@ -317,7 +317,7 @@ fun ForecastColumn(
             }
         }
         DataCell(
-            text = rawWind?.let { Knots(it).value(windUnit).toInt().toString() } ?: "--",
+            text = rawWind?.let { Knots(it).value(windUnit).toInt().toString() } ?: "",
             backgroundColor = rawWind?.let { WeatherColorScale.windColor(it) } ?: Color.Transparent
         )
         SourceCells(rowSources("wind"), gridHour, spotForecast) { model, h -> model.windSpeed(h)?.let { Knots(it).value(windUnit).toInt().toString() } }
@@ -332,7 +332,7 @@ fun ForecastColumn(
             }
         }
         DataCell(
-            text = rawGust?.let { Knots(it).value(windUnit).toInt().toString() } ?: "--",
+            text = rawGust?.let { Knots(it).value(windUnit).toInt().toString() } ?: "",
             backgroundColor = rawGust?.let { WeatherColorScale.gustColor(it) } ?: Color.Transparent
         )
         SourceCells(rowSources("gusts"), gridHour, spotForecast) { model, h -> model.windGustsKnots(h)?.let { Knots(it).value(windUnit).toInt().toString() } }
@@ -341,9 +341,7 @@ fun ForecastColumn(
         val dirDegrees = when(gridHour) {
             is GridHour.Forecast -> forecast.windDirection(gridHour.hour)
             is GridHour.SunEvent -> {
-                val a = forecast.windDirection(gridHour.previousHour)
-                val b = forecast.windDirection(gridHour.nextHour)
-                if (a != null && b != null) (a + b) / 2.0 else a ?: b
+                circularMidpoint(forecast.windDirection(gridHour.previousHour), forecast.windDirection(gridHour.nextHour))
             }
         }
         DataCell(
@@ -352,7 +350,7 @@ fun ForecastColumn(
                 val travel = (it + 180.0) % 360.0
                 val arrows = listOf("↑", "↗", "→", "↘", "↓", "↙", "←", "↖")
                 arrows[( ((travel + 22.5) / 45.0).toInt() % 8 )]
-            } ?: "--",
+            } ?: "",
             isDirection = true
         )
         
@@ -366,7 +364,7 @@ fun ForecastColumn(
             }
         }
         DataCell(
-            text = rawTemp?.let { Temperature(it).value(tempUnit).toInt().toString() } ?: "--",
+            text = rawTemp?.let { Temperature(it).value(tempUnit).toInt().toString() } ?: "",
             backgroundColor = rawTemp?.let { WeatherColorScale.temperatureColor(it) } ?: Color.Transparent
         )
         SourceCells(rowSources("temp"), gridHour, spotForecast) { model, h -> model.temperature(h)?.let { Temperature(it).value(tempUnit).toInt().toString() } }
@@ -381,7 +379,7 @@ fun ForecastColumn(
             }
         }
         DataCell(
-            text = rawTempReal?.let { Temperature(it).value(tempUnit).toInt().toString() } ?: "--",
+            text = rawTempReal?.let { Temperature(it).value(tempUnit).toInt().toString() } ?: "",
             backgroundColor = rawTempReal?.let { WeatherColorScale.temperatureColor(it) } ?: Color.Transparent
         )
 
@@ -395,7 +393,7 @@ fun ForecastColumn(
             }
         }
         DataCell(
-            text = rawChill?.let { Temperature(it).value(tempUnit).toInt().toString() } ?: "--",
+            text = rawChill?.let { Temperature(it).value(tempUnit).toInt().toString() } ?: "",
             backgroundColor = rawChill?.let { WeatherColorScale.temperatureColor(it) } ?: Color.Transparent
         )
 
@@ -408,19 +406,19 @@ fun ForecastColumn(
                 if (a != null && b != null) (a + b) / 2.0 else a ?: b
             }
         }
-        DataCell(text = rawFreezing?.let { FreezingLevel(it).value(freezingLevelUnit).toInt().toString() } ?: "--")
+        DataCell(text = rawFreezing?.let { FreezingLevel(it).value(freezingLevelUnit).toInt().toString() } ?: "")
 
         // Cloud cover
         val cloud = when(gridHour) {
             is GridHour.Forecast -> forecast.cloudCoverTotal(gridHour.hour)
             is GridHour.SunEvent -> {
-                val a = forecast.cloudCoverTotal(gridHour.previousHour) ?: 0
-                val b = forecast.cloudCoverTotal(gridHour.nextHour) ?: 0
-                (a + b) / 2
+                val a = forecast.cloudCoverTotal(gridHour.previousHour)
+                val b = forecast.cloudCoverTotal(gridHour.nextHour)
+                if (a != null && b != null) (a + b) / 2 else a ?: b
             }
         }
         DataCell(
-            text = cloud?.toString() ?: "--",
+            text = cloud?.toString() ?: "",
             backgroundColor = cloud?.let { WeatherColorScale.cloudColor(it) } ?: Color.Transparent
         )
         
@@ -467,18 +465,18 @@ fun ForecastColumn(
                 if (a != null && b != null) (a + b) / 2.0 else a ?: b
             }
         }
-        DataCell(text = rawPressure?.let { AtmosphericPressure(it).value(pressureUnit).let { v -> if (pressureUnit == PressureUnit.INCHES_OF_MERCURY) String.format(Locale.getDefault(), "%.2f", v) else v.toInt().toString() } } ?: "--")
+        DataCell(text = rawPressure?.let { AtmosphericPressure(it).value(pressureUnit).let { v -> if (pressureUnit == PressureUnit.INCHES_OF_MERCURY) String.format(Locale.getDefault(), "%.2f", v) else v.toInt().toString() } } ?: "")
 
         // Humidity
         val rawHum = when(gridHour) {
             is GridHour.Forecast -> forecast.relativeHumidity(gridHour.hour)
             is GridHour.SunEvent -> {
-                val a = forecast.relativeHumidity(gridHour.previousHour) ?: 0
-                val b = forecast.relativeHumidity(gridHour.nextHour) ?: 0
-                (a + b) / 2
+                val a = forecast.relativeHumidity(gridHour.previousHour)
+                val b = forecast.relativeHumidity(gridHour.nextHour)
+                if (a != null && b != null) (a + b) / 2 else a ?: b
             }
         }
-        DataCell(text = rawHum?.toString() ?: "--")
+        DataCell(text = rawHum?.toString() ?: "")
 
         if (hasWaveData) {
             // Wave Height
@@ -490,7 +488,7 @@ fun ForecastColumn(
                     if (a != null && b != null) (a + b) / 2.0 else a ?: b
                 }
             }
-            DataCell(text = rawWaveH?.let { WaveHeight(it).value(waveUnit).let { v -> String.format(Locale.getDefault(), "%.1f", v) } } ?: "--")
+            DataCell(text = rawWaveH?.let { WaveHeight(it).value(waveUnit).let { v -> String.format(Locale.getDefault(), "%.1f", v) } } ?: "")
 
             // Wave Period
             val rawWaveP = when(gridHour) {
@@ -501,22 +499,20 @@ fun ForecastColumn(
                     if (a != null && b != null) (a + b) / 2.0 else a ?: b
                 }
             }
-            DataCell(text = rawWaveP?.let { String.format(Locale.getDefault(), "%.0f", it) } ?: "--")
+            DataCell(text = rawWaveP?.let { String.format(Locale.getDefault(), "%.0f", it) } ?: "")
 
             // Wave Direction
             val rawWaveD = when(gridHour) {
                 is GridHour.Forecast -> forecast.waveDirection(gridHour.hour)
                 is GridHour.SunEvent -> {
-                    val a = forecast.waveDirection(gridHour.previousHour)
-                    val b = forecast.waveDirection(gridHour.nextHour)
-                    if (a != null && b != null) (a + b) / 2.0 else a ?: b
+                    circularMidpoint(forecast.waveDirection(gridHour.previousHour), forecast.waveDirection(gridHour.nextHour))
                 }
             }
             DataCell(text = rawWaveD?.let { 
                 val travel = (it + 180.0) % 360.0
                 val arrows = listOf("↑", "↗", "→", "↘", "↓", "↙", "←", "↖")
                 arrows[( ((travel + 22.5) / 45.0).toInt() % 8 )]
-            } ?: "--")
+            } ?: "")
         }
     }
     }
@@ -691,7 +687,7 @@ private fun SourceCells(
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
             contentAlignment = Alignment.Center
         ) {
-            Text(text ?: "--", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Text(text ?: "", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
     }
 }
@@ -721,3 +717,10 @@ fun GridSourceLabels(sources: List<org.forescoop.ventus.data.model.ForecastModel
 
 private val GridSourceRowHeight = 20.dp
 
+internal fun circularMidpoint(first: Double?, second: Double?): Double? {
+    if (first == null || second == null) return first ?: second
+    val a = Math.toRadians(first)
+    val b = Math.toRadians(second)
+    val degrees = Math.toDegrees(Math.atan2(Math.sin(a) + Math.sin(b), Math.cos(a) + Math.cos(b)))
+    return (degrees + 360.0) % 360.0
+}

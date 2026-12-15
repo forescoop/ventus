@@ -280,11 +280,11 @@ private fun HourlySection(spotForecast: SpotForecast, units: OverviewUnits) {
                 val precip = weather.precipitation(h) ?: weather.precipitation1(h)
                 val timeLabel = if (isNow) nowLabel else ForecastDateFormatter.formatHour(spotForecast.forecastDate(h), spotForecast.tz, use24HourClock())
                 val cells = listOf(
-                    temp?.let { "${Temperature(it).value(units.temperature).roundToInt()}°" } ?: "—",
-                    wind?.let { "${Knots(it).value(units.wind).roundToInt()}" } ?: "—",
-                    gust?.let { "${Knots(it).value(units.wind).roundToInt()}" } ?: "—",
-                    formatWindDirection(direction, false),
-                    freezing?.let { String.format(locale, "%,d", FreezingLevel(it).value(units.freezingLevel).roundToInt()) } ?: "—",
+                    temp?.let { "${Temperature(it).value(units.temperature).roundToInt()}°" } ?: "",
+                    wind?.let { "${Knots(it).value(units.wind).roundToInt()}" } ?: "",
+                    gust?.let { "${Knots(it).value(units.wind).roundToInt()}" } ?: "",
+                    direction?.let { formatWindDirection(it, false) } ?: "",
+                    freezing?.let { String.format(locale, "%,d", FreezingLevel(it).value(units.freezingLevel).roundToInt()) } ?: "",
                     precip?.takeIf { it > 0 }?.let { String.format(locale, "%.1f", Precipitation(it).value(units.precipitation)) } ?: ""
                 )
                 Column(

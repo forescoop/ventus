@@ -267,7 +267,7 @@ private fun TemperatureWithRange(entry: ForecastWidgetEntry, colors: WidgetColor
 
 private fun splitMeasurement(text: String): Pair<String, String?> {
     val parts = text.trim().split(Regex("\\s+"))
-    val value = parts.firstOrNull()?.takeIf { it.isNotEmpty() } ?: return "—" to null
+    val value = parts.firstOrNull()?.takeIf { it.isNotEmpty() } ?: return "" to null
     return value to parts.drop(1).joinToString(" ").ifEmpty { null }
 }
 
@@ -349,7 +349,7 @@ private fun InsightBox(text: String, colors: WidgetColors, maxLines: Int) {
 }
 
 private fun hourWind(hour: ForecastWidgetHour): String {
-    val wind = hour.wind ?: return "—"
+    val wind = hour.wind ?: return ""
     val arrow = hour.windDirectionDegrees?.let { formatWindDirection(it, false) }
     return listOfNotNull(arrow, splitMeasurement(wind).first).joinToString(" ")
 }
@@ -397,7 +397,7 @@ private fun DailyRows(days: List<ForecastWidgetDay>, colors: WidgetColors, track
             }
             Text(day.high, maxLines = 1, modifier = GlanceModifier.width(30.dp).padding(start = 4.dp), style = TextStyle(fontSize = fontSize.sp, fontWeight = FontWeight.Bold, color = colors.text))
             if (showsRain) {
-                Text(day.rain ?: "—", maxLines = 1, modifier = GlanceModifier.width(44.dp).padding(start = 4.dp), style = TextStyle(fontSize = fontSize.sp, color = if (day.rain != null) colors.accent else colors.secondary))
+                Text(day.rain ?: "", maxLines = 1, modifier = GlanceModifier.width(44.dp).padding(start = 4.dp), style = TextStyle(fontSize = fontSize.sp, color = if (day.rain != null) colors.accent else colors.secondary))
             }
             Spacer(GlanceModifier.defaultWeight())
             DayWind(day, colors, fontSize)
