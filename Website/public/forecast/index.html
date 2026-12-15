@@ -37,13 +37,12 @@
               <div><dt>Gusts</dt><dd id="now-gusts"></dd></div>
               <div><dt>Rain</dt><dd id="now-rain"></dd></div>
             </dl>
-            <h2 class="hours-title">Next hours <span class="zone" id="zone"></span></h2>
-            <div class="hours-scroll">
-              <table class="hours">
-                <thead>
-                  <tr><th scope="col">Time</th><th scope="col">Temp. (°C)</th><th scope="col">Wind (km/h)</th><th scope="col">Gusts (km/h)</th><th scope="col">Rain (mm)</th></tr>
-                </thead>
-                <tbody id="hours"></tbody>
+            <h2 class="hours-title">Grid <span class="zone" id="zone"></span></h2>
+            <div class="grid-scroll" tabindex="0" role="region" aria-labelledby="grid-caption">
+              <table class="forecast-grid">
+                <caption id="grid-caption" class="visually-hidden">Forecast for the next 7 days, every 3 hours</caption>
+                <thead id="grid-head"></thead>
+                <tbody id="grid-body"></tbody>
               </table>
             </div>
             <p class="data-credit">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>, CC BY 4.0.</p>
