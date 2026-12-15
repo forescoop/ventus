@@ -258,7 +258,7 @@ private fun ActionIcon(icon: ImageVector, label: String, onClick: () -> Unit, en
 private fun WindSummary(hour: WearHour, unit: WindSpeedUnit) {
     val wind = windText(hour.windKnots, unit)
     val gust = windText(hour.gustKnots, unit)
-    val direction = hour.directionName ?: "--"
+    val direction = hour.directionName ?: ""
     val description = stringResource(R.string.wear_wind_description, wind, unit.label, gust, direction)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -340,7 +340,7 @@ private fun HourButton(forecast: SpotForecast, hour: WearHour, state: WearUiStat
         secondaryLabel = {
             val lines = hourDetailLines(
                 "${windText(hour.windKnots, state.windUnit)}/${windText(hour.gustKnots, state.windUnit)} ${state.windUnit.label}",
-                hour.directionName ?: "--",
+                hour.directionName ?: "",
                 temperatureText(hour.temperatureCelsius, state.temperatureUnit),
                 precipitationText(hour.precipitationMillimeters, state.precipitationUnit),
                 pressureText(hour.pressureHectopascals, state.pressureUnit),
@@ -610,7 +610,7 @@ private fun ModelsScreen(state: WearUiState, onToggle: (String) -> Unit) {
 }
 
 fun windText(knots: Double?, unit: WindSpeedUnit): String =
-    knots?.let { Knots(it).value(unit).roundToInt().toString() } ?: "--"
+    knots?.let { Knots(it).value(unit).roundToInt().toString() } ?: ""
 
 fun temperatureText(celsius: Double?, unit: TemperatureUnit, locale: Locale = Locale.getDefault()): String =
-    celsius?.let { String.format(locale, "%.0f%s", Temperature(it).value(unit), unit.label) } ?: "--"
+    celsius?.let { String.format(locale, "%.0f%s", Temperature(it).value(unit), unit.label) } ?: ""

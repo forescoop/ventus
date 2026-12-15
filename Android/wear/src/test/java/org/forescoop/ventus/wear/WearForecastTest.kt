@@ -55,9 +55,9 @@ class WearForecastTest {
     fun formatsWindAndTemperatureInTheChosenUnits() {
         assertEquals("19", windText(10.0, WindSpeedUnit.KILOMETERS_PER_HOUR))
         assertEquals("10", windText(10.0, WindSpeedUnit.KNOTS))
-        assertEquals("--", windText(null, WindSpeedUnit.KNOTS))
+        assertEquals("", windText(null, WindSpeedUnit.KNOTS))
         assertEquals("68°F", temperatureText(20.0, TemperatureUnit.FAHRENHEIT, Locale.US))
-        assertEquals("--", temperatureText(null, TemperatureUnit.CELSIUS, Locale.US))
+        assertEquals("", temperatureText(null, TemperatureUnit.CELSIUS, Locale.US))
     }
 
     @Test

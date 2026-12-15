@@ -117,7 +117,7 @@ class ForecastTileService : TileService() {
                 windText(current.windKnots, store.windUnit),
                 store.windUnit.label,
                 windText(current.gustKnots, store.windUnit),
-                current.directionName ?: "--"
+                current.directionName ?: ""
             ) + ". " + temperatureText(current.temperatureCelsius, store.temperatureUnit)
         }
 
