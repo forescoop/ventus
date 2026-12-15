@@ -6,6 +6,7 @@ const vm = require("node:vm");
 
 const publicDirectory = path.resolve(__dirname, "../../public");
 const cities = fs.readFileSync(path.join(publicDirectory, "cities.js"), "utf8");
+const spot = fs.readFileSync(path.join(publicDirectory, "spot.js"), "utf8");
 const forecast = fs.readFileSync(path.join(publicDirectory, "forecast/forecast.js"), "utf8");
 const translations = fs.readFileSync(path.join(publicDirectory, "i18n-strings.js"), "utf8");
 
@@ -21,7 +22,7 @@ function openForecast(target, translations = {}) {
     location: new URL(target, "https://ventus.ar"), document, URLSearchParams,
     ventusTranslate: (text) => translations[text] || text
   });
-  vm.runInContext(cities + "\n" + forecast, context);
+  vm.runInContext(cities + "\n" + spot + "\n" + forecast, context);
   return { elements, document };
 }
 

@@ -157,7 +157,6 @@
     "Overview on iPhone": "Übersicht auf dem iPhone",
     "Phones": "Smartphones",
     "Phones, tablets and watches.": "Smartphones, Tablets und Uhren.",
-    "Pick a city to open its forecast. On iPhone it opens in the Ventus App Clip.": "Wähle eine Stadt, um ihre Vorhersage zu öffnen. Auf dem iPhone öffnet sie sich im Ventus App Clip.",
     "Pick an hour": "Stunde wählen",
     "Plan on a big screen, check on your phone, glance at your wrist. Home Screen widgets, watch complications and Wear OS Tiles.": "Plane auf dem großen Bildschirm, prüfe auf dem Smartphone, wirf einen Blick aufs Handgelenk. Widgets für den Home-Bildschirm, Komplikationen und Wear OS Kacheln.",
     "Play the Dashboard video": "Dashboard-Video abspielen",
@@ -223,7 +222,6 @@
     "Loading forecast…": "Vorhersage wird geladen…",
     "Weather data by": "Wetterdaten von",
     "The forecast isn't available right now. Try again later.": "Die Vorhersage ist gerade nicht verfügbar. Versuche es später noch einmal.",
-    "On ventus.ar, the forecast pages request the forecast for the city or point shown from Open-Meteo.com, directly from your browser. These requests contain that place's coordinates and, like any web request, your IP address. The website sets no cookies.": "Auf ventus.ar rufen die Vorhersageseiten die Vorhersage für die angezeigte Stadt oder den Punkt direkt aus deinem Browser bei Open-Meteo.com ab. Diese Anfragen enthalten die Koordinaten des Ortes und, wie jede Webanfrage, deine IP-Adresse. Die Website setzt keine Cookies.",
     "Last updated: December 15, 2026": "Zuletzt aktualisiert: 15. Dezember 2026",
     "Wind speed (km/h)": "Windgeschwindigkeit (km/h)",
     "Wind gusts (km/h)": "Windböen (km/h)",
@@ -235,7 +233,11 @@
     "Precip. (mm/1h)": "Niederschl. (mm/1h)",
     "Pressure (hPa)": "Luftdruck (hPa)",
     "Humidity (%)": "Luftfeuchtigkeit (%)",
-    "Forecast for the next 7 days, every 3 hours": "Vorhersage für die nächsten 7 Tage, alle 3 Stunden"
+    "Forecast for the next 7 days, every 3 hours": "Vorhersage für die nächsten 7 Tage, alle 3 Stunden",
+    "On ventus.ar, the home page and the forecast pages request the forecast for the city or point shown from Open-Meteo.com, directly from your browser. These requests contain that place's coordinates and, like any web request, your IP address. The website sets no cookies.": "Auf ventus.ar rufen die Startseite und die Vorhersageseiten die Vorhersage für die angezeigte Stadt oder den Punkt direkt aus deinem Browser bei Open-Meteo.com ab. Diese Anfragen enthalten die Koordinaten des Ortes und, wie jede Webanfrage, deine IP-Adresse. Die Website setzt keine Cookies.",
+    "Pick a city to see its forecast here. On iPhone, its forecast page opens in the Ventus App Clip.": "Wähle eine Stadt, um ihre Vorhersage hier zu sehen. Auf dem iPhone öffnet sich ihre Vorhersageseite im Ventus App Clip.",
+    "Open this forecast on its own page": "Diese Vorhersage auf einer eigenen Seite öffnen",
+    "Cities": "Städte"
   },
   "regions": {
     "Africa": "Afrika",
