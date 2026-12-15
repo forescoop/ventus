@@ -39,6 +39,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         window.minSize = NSSize(width: 900, height: 650)
         window.isReleasedWhenClosed = false
         window.center()
+        window.setFrameAutosaveName("VentusMainWindow")
+        window.setFrameUsingName("VentusMainWindow")
         window.makeKeyAndOrderFront(nil)
         self.window = window
         addWidgetMenu()
