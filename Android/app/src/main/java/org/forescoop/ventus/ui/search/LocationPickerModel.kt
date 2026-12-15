@@ -63,7 +63,7 @@ sealed class PendingLocation {
 
 sealed class PickerResult {
     data class Spot(val spotId: String) : PickerResult()
-    data class Coordinate(val latitude: Double, val longitude: Double, val name: String?) : PickerResult()
+    data class Coordinate(val latitude: Double, val longitude: Double, val name: String?, val country: String? = null) : PickerResult()
     data object CurrentLocation : PickerResult()
 }
 

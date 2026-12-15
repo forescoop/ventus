@@ -179,13 +179,13 @@ class SpotSearchViewModel(
         val saves = current.saveNew && current.canSaveNew
         return when (location) {
             is PendingLocation.Saved -> location.location.spotId?.let { PickerResult.Spot(it) }
-                ?: PickerResult.Coordinate(location.location.latitude ?: 0.0, location.location.longitude ?: 0.0, location.location.name)
+                ?: PickerResult.Coordinate(location.location.latitude ?: 0.0, location.location.longitude ?: 0.0, location.location.name, location.location.placeDescription)
             is PendingLocation.Place -> {
                 if (saves) {
                     val saved = SavedLocation(location.name, location.latitude, location.longitude, placeDescription = location.detail.ifBlank { null })
                     updateSaved(LocationPickerRules.adding(current.savedLocations, saved))
                 }
-                PickerResult.Coordinate(location.latitude, location.longitude, location.name)
+                PickerResult.Coordinate(location.latitude, location.longitude, location.name, location.detail.ifBlank { null })
             }
             PendingLocation.CurrentLocation -> {
                 val fix = current.currentFix

@@ -121,9 +121,7 @@
     <string name="about_launch_video_thanks">Merci à Marek Piwnicki d’avoir partagé gratuitement cette vidéo de Patagonie.</string>
     <string name="header_updated">Mis à jour %1$s</string>
     <string name="header_updated_short">Mis à jour il y a %1$s</string>
-    <string name="header_updated_short_zone">Mis à jour il y a %1$s (%2$s)</string>
     <string name="header_just_now">à l’instant</string>
-    <string name="header_local_time">Heure locale · %1$s</string>
     <string name="header_show_on_map">Afficher %1$s sur la carte</string>
     <string name="forecast_single_time">Une seule échéance</string>
     <string name="sunrise">Lever du soleil</string>

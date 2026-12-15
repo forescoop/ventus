@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import org.forescoop.ventus.ui.R
 import org.forescoop.ventus.data.model.ForecastGraphPoint
 import java.text.SimpleDateFormat
+import java.util.TimeZone
 import java.util.*
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -127,10 +128,12 @@ fun ForecastGraphContent(
         val selectedSample = selectedIndex?.let { samples.getOrNull(it) }
         val use24Hour = use24HourClock()
         val selectedLabel = selectedSample?.let { ForecastDateFormatter.formatHour(it.date, timeZone, use24Hour) }
+        val zoneLabel = remember(timeZone) { ForecastDateFormatter.zoneLabel(timeZone) }
+        var zoneLabelWidth by remember { mutableStateOf(0) }
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
+                .fillMaxSize()
                 .onSizeChanged { viewportWidth = it.width }
                 .horizontalScroll(scrollState)
                 .padding(vertical = 8.dp)
@@ -152,7 +155,8 @@ fun ForecastGraphContent(
                         }
                     }
             ) {
-                drawForecastGraph(samples, events, textMeasurer, colors, visibleLayers, selectedIndex, selectedLabel, use24Hour)
+                val hourLabelStart = if (zoneLabel != null) scrollState.value + zoneLabelWidth + 4.dp.toPx() else 0f
+                drawForecastGraph(samples, events, textMeasurer, colors, visibleLayers, selectedIndex, selectedLabel, use24Hour, timeZone, hourLabelStart)
             }
             selectedSample?.let { sample ->
                 val first = samples.first()
@@ -183,6 +187,21 @@ fun ForecastGraphContent(
                     )
                 }
             }
+        }
+        zoneLabel?.let {
+            Text(
+                text = it,
+                style = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = colors.secondaryText),
+                maxLines = 1,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .offset(y = 28.dp)
+                    .background(colors.background.copy(alpha = 0.9f), RoundedCornerShape(4.dp))
+                    .padding(horizontal = 4.dp)
+                    .onSizeChanged { size -> zoneLabelWidth = size.width }
+                    .semantics { contentDescription = it }
+            )
+        }
         }
     }
 }
@@ -388,9 +407,12 @@ private fun DrawScope.drawForecastGraph(
     visible: Set<GraphLayer> = GraphLayer.entries.toSet(),
     selectedIndex: Int? = null,
     selectedLabel: String? = null,
-    use24Hour: Boolean = true
+    use24Hour: Boolean = true,
+    timeZone: String? = null,
+    hourLabelStart: Float = 0f
 ) {
     if (samples.isEmpty()) return
+    val zone = if (timeZone != null) TimeZone.getTimeZone(timeZone) else TimeZone.getDefault()
     val inset = GraphHorizontalInset.toPx()
     val hourWidth = GraphHourWidth.toPx()
     val start = samples.first().date.time
@@ -415,7 +437,7 @@ private fun DrawScope.drawForecastGraph(
     val steps = samples.zipWithNext { a, b -> (b.date.time - a.date.time) / 3_600_000.0 }.sorted()
     val typicalStep = if (steps.isEmpty()) 1.0 else steps[steps.size / 2].coerceAtLeast(0.25)
     val labelStride = (3 / typicalStep).roundToInt().coerceAtLeast(1)
-    val calendar = Calendar.getInstance()
+    val calendar = Calendar.getInstance(zone)
     fun hourOf(date: Date): Int { calendar.time = date; return calendar.get(Calendar.HOUR_OF_DAY) }
     val anchor = samples.indexOfFirst { hourOf(it.date) % 3 == 0 }.coerceAtLeast(0)
     fun labelIndices(offset: Int = 0, every: Int = 1): List<Int> {
@@ -474,8 +496,8 @@ private fun DrawScope.drawForecastGraph(
     }
     flushNight()
 
-    val dayFormat = SimpleDateFormat("EEE d/M", Locale.getDefault())
-    val dayCalendar = Calendar.getInstance().apply {
+    val dayFormat = SimpleDateFormat("EEE d/M", Locale.getDefault()).apply { this.timeZone = zone }
+    val dayCalendar = Calendar.getInstance(zone).apply {
         timeInMillis = start
         set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
     }
@@ -499,14 +521,19 @@ private fun DrawScope.drawForecastGraph(
         }
         dayCalendar.add(Calendar.DAY_OF_MONTH, 1)
     }
-    val hourCalendar = Calendar.getInstance().apply {
+    val hourCalendar = Calendar.getInstance(zone).apply {
         timeInMillis = start
         set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
     }
     while (hourCalendar.timeInMillis <= end) {
         val hour = hourCalendar.get(Calendar.HOUR_OF_DAY)
         if (hourCalendar.timeInMillis >= start && hour % 3 == 0) {
-            drawCentered(ClockFormat.formatHour(hourCalendar.time, hourCalendar.timeZone, use24Hour), Offset(xAt(hourCalendar.timeInMillis), 27.dp.toPx()), TextStyle(fontSize = 10.sp, color = colors.secondaryText))
+            val hourStyle = TextStyle(fontSize = 10.sp, color = colors.secondaryText)
+            val hourText = ClockFormat.formatHour(hourCalendar.time, hourCalendar.timeZone, use24Hour)
+            val hourX = xAt(hourCalendar.timeInMillis)
+            if (hourX - textMeasurer.measure(hourText, hourStyle).size.width / 2f >= hourLabelStart) {
+                drawCentered(hourText, Offset(hourX, 27.dp.toPx()), hourStyle)
+            }
         }
         hourCalendar.add(Calendar.HOUR_OF_DAY, 1)
     }

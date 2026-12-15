@@ -251,7 +251,7 @@ class DashboardViewModel(
             initialSelectionDone = true
             when {
                 requested != null -> openSpot(requested)
-                lastCoordinate != null -> loadForecastForCoordinate(lastCoordinate.latitude, lastCoordinate.longitude, lastCoordinate.name)
+                lastCoordinate != null -> loadForecastForCoordinate(lastCoordinate.latitude, lastCoordinate.longitude, lastCoordinate.name, country = lastCoordinate.country)
                 else -> loadForecast(knownSpotId)
             }
         }
@@ -268,7 +268,7 @@ class DashboardViewModel(
                 val point = ForecastLocations.coordinate(spotId)
                 when {
                     point == null || (last != null && ForecastLocations.coordinateId(last.latitude, last.longitude) == spotId) ->
-                        last?.let { loadForecastForCoordinate(it.latitude, it.longitude, it.name) }
+                        last?.let { loadForecastForCoordinate(it.latitude, it.longitude, it.name, country = it.country) }
                     else -> loadForecastForCoordinate(point.first, point.second, null)
                 }
             }
@@ -329,8 +329,8 @@ class DashboardViewModel(
         }
     }
 
-    fun loadForecastForCoordinate(latitude: Double, longitude: Double, name: String?, forceRefresh: Boolean = false) {
-        val selection = SelectedCoordinate(latitude, longitude, name)
+    fun loadForecastForCoordinate(latitude: Double, longitude: Double, name: String?, country: String? = null, forceRefresh: Boolean = false) {
+        val selection = SelectedCoordinate(latitude, longitude, name, country)
         retryCoordinate = selection
         retryCurrentLocation = false
         loadJob?.cancel()
@@ -350,7 +350,7 @@ class DashboardViewModel(
                     }
                     if (showStoredForecast(recentKey)) return@launch
                 }
-                val forecast = provider.forecast(ForecastLocation(latitude, longitude, name)).named(name).withMix()
+                val forecast = provider.forecast(ForecastLocation(latitude, longitude, name, country = country ?: ForecastSelection.savedPlaceDescription(preferenceStore, latitude, longitude))).named(name).withMix()
                 _spotForecast.value = forecast
                 _lastUpdatedAt.value = System.currentTimeMillis()
                 rememberForecast(recentKey, forecast)
@@ -426,7 +426,7 @@ class DashboardViewModel(
         if (retryCurrentLocation) {
             loadForecastForCurrentLocation(forceRefresh = true)
         } else if (coordinate != null) {
-            loadForecastForCoordinate(coordinate.latitude, coordinate.longitude, coordinate.name, forceRefresh = true)
+            loadForecastForCoordinate(coordinate.latitude, coordinate.longitude, coordinate.name, coordinate.country, forceRefresh = true)
         } else {
             retrySpotId?.let { loadForecast(it, forceRefresh = true) }
         }
@@ -556,7 +556,7 @@ class DashboardViewModel(
     }
 }
 
-data class SelectedCoordinate(val latitude: Double, val longitude: Double, val name: String?)
+data class SelectedCoordinate(val latitude: Double, val longitude: Double, val name: String?, val country: String? = null)
 
 private const val KEY_LAST_COORDINATE = ForecastSelection.KEY_LAST_COORDINATE
 

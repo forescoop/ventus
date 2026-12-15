@@ -1,5 +1,7 @@
 package org.forescoop.ventus.ui.forecast
 
+import org.forescoop.ventus.ui.common.ForecastDateFormatter
+
 import org.forescoop.ventus.data.provider.ForecastModelSelection
 import org.forescoop.ventus.ui.R as UiR
 import androidx.compose.foundation.horizontalScroll
@@ -242,6 +244,7 @@ fun ForecastGridScreen(
                 ) {
                     GridLabel(
                         text = stringResource(R.string.hour), 
+                        unit = remember(spotForecast.tz) { ForecastDateFormatter.zoneLabel(spotForecast.tz) },
                         isHeader = true, 
                         isExpanded = isLabelsExpanded,
                         onToggleExpand = { viewModel.toggleLabelsExpanded() }

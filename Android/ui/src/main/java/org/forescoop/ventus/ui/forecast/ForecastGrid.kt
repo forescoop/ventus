@@ -154,12 +154,24 @@ fun GridLabel(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (isHeader) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.ViewSidebar,
-                    contentDescription = stringResource(R.string.toggle_labels),
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
+                Column(horizontalAlignment = if (isExpanded) Alignment.Start else Alignment.CenterHorizontally) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.ViewSidebar,
+                        contentDescription = stringResource(R.string.toggle_labels),
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    if (unit != null) {
+                        Text(
+                            text = unit,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = 8.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
             } else {
                 if (isComparing != null && onToggleCompare != null) {
                     Icon(

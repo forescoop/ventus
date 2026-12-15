@@ -22,7 +22,7 @@
     <string name="grid_column_a11y">%1$s: wind %2$s, gusts %3$s, temperature %4$s</string>
     <string name="grid_open_in_dashboard">Open in Dashboard</string>
     <string name="grid_select_hour">Select hour</string>
-    <string name="hours_suffix">" hs"</string>
+    <string name="hours_suffix">" h"</string>
     <string name="humidity">Humidity</string>
     <string name="next_hour">Next Hour</string>
     <string name="pressure">Pressure</string>

@@ -171,7 +171,6 @@ fun ForecastContextHeader(
                 }
                 if (!portraitPhone) actions()
             }
-            val zone = localTimeZoneName(spotForecast)
             val updatedContent: @Composable () -> Unit = {
                     Box(contentAlignment = Alignment.CenterStart) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.alpha(if (isUpdating) 0f else 1f)) {
@@ -192,12 +191,10 @@ fun ForecastContextHeader(
                         val relative = lastUpdatedAt?.let { updated ->
                             val elapsed = (now - updated).coerceAtLeast(0)
                             if (elapsed < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.header_just_now)
-                            else DateUtils.getRelativeTimeSpanString(updated, now, DateUtils.MINUTE_IN_MILLIS).toString()
+                            else inlineRelativeTime(DateUtils.getRelativeTimeSpanString(updated, now, DateUtils.MINUTE_IN_MILLIS).toString(), elapsed)
                         }
                         val shortText = lastUpdatedAt?.let { updated ->
-                            val elapsed = shortElapsed((now - updated).coerceAtLeast(0) / 1000)
-                            if (zone != null) stringResource(R.string.header_updated_short_zone, elapsed, zone)
-                            else stringResource(R.string.header_updated_short, elapsed)
+                            stringResource(R.string.header_updated_short, shortElapsed((now - updated).coerceAtLeast(0) / 1000))
                         }
                         Text(
                             text = (if (portraitPhone) shortText else relative?.let { stringResource(R.string.header_updated, it) })
@@ -244,27 +241,13 @@ fun ForecastContextHeader(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Box(modifier = Modifier.weight(1f)) {
                         if (lastUpdatedAt != null || isUpdating) updatedContent()
-                        else zone?.let {
-                            Text(
-                                text = stringResource(R.string.header_local_time, it),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                     }
                     Spacer(Modifier.width(VentusSpacing.s))
                     actions()
                 }
-            } else if (!inline && (lastUpdatedAt != null || zone != null || isUpdating)) {
+            } else if (!inline && (lastUpdatedAt != null || isUpdating)) {
                 FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    if (lastUpdatedAt != null || isUpdating) updatedContent()
-                    zone?.let {
-                        Text(
-                            text = stringResource(R.string.header_local_time, it),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    updatedContent()
                 }
             }
         }
@@ -302,6 +285,9 @@ fun isPhoneLandscapeLayout(): Boolean {
         configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 }
 
+internal fun inlineRelativeTime(text: String, elapsedMillis: Long): String =
+    if (elapsedMillis < DateUtils.WEEK_IN_MILLIS) text.replaceFirstChar { it.lowercase() } else text
+
 internal fun shortElapsed(seconds: Long): String = when {
     seconds < 60 -> "${seconds}s"
     seconds < 3_600 -> "${seconds / 60}m"
@@ -328,11 +314,6 @@ internal fun headerSubtitle(spotForecast: SpotForecast): String {
     return listOf(spotForecast.coordinateText, spotForecast.altitude.takeIf { it != 0 }?.let { "$it m" })
         .filterNotNull()
         .joinToString(" · ")
-}
-
-private fun localTimeZoneName(spotForecast: SpotForecast): String? {
-    val zone = spotForecast.tz?.takeIf { it.isNotBlank() }?.let { TimeZone.getTimeZone(it) } ?: return null
-    return zone.getDisplayName(zone.inDaylightTime(java.util.Date()), TimeZone.SHORT, Locale.getDefault())
 }
 
 @Composable

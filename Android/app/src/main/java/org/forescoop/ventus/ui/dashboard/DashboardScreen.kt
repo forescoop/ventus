@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import org.forescoop.ventus.ui.theme.VentusSpacing
@@ -602,9 +603,9 @@ fun DashboardContent(
             ?.takeIf { showsRainAgreement && it.percentage > 0 }
         val real = forecast?.temperatureReal(hour)
         if (agreement != null || real != null) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.padding(top = 10.dp)
             ) {
                 if (agreement != null) {
@@ -619,7 +620,6 @@ fun DashboardContent(
                         Text(stringResource(R.string.precipitation_agreement_short, agreement.percentage), style = MaterialTheme.typography.titleLarge, color = rainColor)
                     }
                 }
-                if (agreement != null && real != null) HeroSeparator(28.dp)
                 if (real != null) {
                     val realText = "${Temperature(real).value(tempUnit).roundToInt()}${tempUnit.label}"
                     val realLabel = "${stringResource(R.string.real_temperature)} $realText"
@@ -634,8 +634,8 @@ fun DashboardContent(
                             modifier = Modifier.size(22.dp),
                             tint = WeatherColorScale.temperatureColor(real)
                         )
-                        Text(stringResource(R.string.feels_like), style = MaterialTheme.typography.bodyMedium, color = secondary)
-                        Text(realText, style = MaterialTheme.typography.titleLarge, color = accent)
+                        Text(stringResource(R.string.feels_like), style = MaterialTheme.typography.bodyMedium, color = secondary, maxLines = 1, softWrap = false)
+                        Text(realText, style = MaterialTheme.typography.titleLarge, color = accent, maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -821,7 +821,7 @@ fun WeatherDetailsSection(
                     trackColor = SystemCyan.copy(alpha = 0.2f),
                     gapSize = 0.dp,
                     drawStopIndicator = {},
-                    modifier = Modifier.width(if (LocalConfiguration.current.screenWidthDp < 360) 48.dp else 96.dp)
+                    modifier = Modifier.weight(1f, fill = false).widthIn(max = if (LocalConfiguration.current.screenWidthDp < 360) 48.dp else 96.dp)
                 )
             }
         )
@@ -1034,7 +1034,7 @@ fun DetailRow(
     valueStyle: androidx.compose.ui.text.TextStyle? = null,
     valueDescription: String? = null,
     showDivider: Boolean = true,
-    leadingValue: (@Composable () -> Unit)? = null,
+    leadingValue: (@Composable RowScope.() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     val labelColor = if (accentLabel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -1051,14 +1051,14 @@ fun DetailRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1.6f)) {
                 Box(modifier = Modifier.width(24.dp), contentAlignment = Alignment.Center) {
                     Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = labelColor)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyLarge.copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto),
                     color = labelColor,
                     maxLines = 2,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -1067,8 +1067,12 @@ fun DetailRow(
             if (trailing != null) {
                 trailing()
             } else {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    leadingValue?.invoke()
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    modifier = if (leadingValue != null) Modifier.weight(1f) else Modifier
+                ) {
+                    leadingValue?.invoke(this)
                     Text(
                         text = value,
                         style = (valueStyle ?: MaterialTheme.typography.bodyLarge).copy(fontFeatureSettings = "tnum"),

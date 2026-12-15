@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.forescoop.ventus.R
 import org.forescoop.ventus.data.model.ForecastMoonCalendar
+import androidx.compose.ui.text.style.Hyphens
 import org.forescoop.ventus.data.model.SpotForecast
 import org.forescoop.ventus.ui.theme.VentusShapes
 import org.forescoop.ventus.ui.theme.VentusSpacing
@@ -146,7 +147,7 @@ private fun RowScope.DaylightItem(iconId: Int, value: String, caption: String) {
         )
         Text(
             text = caption,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodySmall.copy(hyphens = Hyphens.Auto),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             maxLines = 2
