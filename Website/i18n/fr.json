@@ -75,7 +75,6 @@
     "Coming soon to the Mac App Store": "Bientôt sur le Mac App Store",
     "You can manage location access in your device settings (iOS, macOS or Android) and remove the app to delete its locally stored data. Contact us for privacy questions.": "Vous pouvez gérer l’accès à la position dans les réglages de votre appareil (iOS, macOS ou Android) et supprimer l’app pour effacer ses données stockées localement. Contactez-nous pour toute question sur la confidentialité.",
     "Android phones and tablets": "Téléphones et tablettes Android",
-    "Android 8.0 or later.": "Android 8.0 ou version ultérieure.",
     "Wear OS 3 or later. Install it from Google Play on the watch, or from the phone listing.": "Wear OS 3 ou version ultérieure. Installez-la depuis Google Play sur la montre ou depuis la fiche du téléphone.",
     ", or visit": ", ou consultez",
     ", which serves models from national weather services and other providers. Its data is licensed under CC BY 4.0.": ", qui fournit des modèles de services météorologiques nationaux et d’autres fournisseurs. Ses données sont sous licence CC BY 4.0.",
@@ -112,7 +111,15 @@
     "New app icons": "Nouvelles icônes d’app",
     "See": "Découvrez",
     "what’s new and what’s coming": "les nouveautés et ce qui arrive",
-    "Coming soon in 1.2": "Bientôt dans 1.2"
+    "Coming soon in 1.2": "Bientôt dans 1.2",
+    "Android 8.0 or later. Open the downloaded file, and allow your browser to install unknown apps if Android asks.": "Android 8.0 ou version ultérieure. Ouvrez le fichier téléchargé et, si Android le demande, autorisez votre navigateur à installer des applis inconnues.",
+    "Download APK": "Télécharger l’APK",
+    "Version 1.2.0 (139)": "Version 1.2.0 (139)",
+    "Try the next version on TestFlight": "Essayez la prochaine version sur TestFlight",
+    "Or test it on Google Play:": "Ou testez-la sur Google Play :",
+    "join the testers group": "rejoignez le groupe de testeurs",
+    ", then": ", puis",
+    "install it from Google Play": "installez-la depuis Google Play"
   },
   "regions": {
     "Africa": "Afrique",
