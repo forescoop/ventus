@@ -75,7 +75,6 @@
     "Coming soon to the Mac App Store": "Pronto en la Mac App Store",
     "You can manage location access in your device settings (iOS, macOS or Android) and remove the app to delete its locally stored data. Contact us for privacy questions.": "Puedes administrar el acceso a la ubicación en la configuración de tu dispositivo (iOS, macOS o Android) y eliminar la app para borrar los datos guardados localmente. Escríbenos si tienes preguntas sobre privacidad.",
     "Android phones and tablets": "Teléfonos y tablets Android",
-    "Android 8.0 or later.": "Android 8.0 o posterior.",
     "Wear OS 3 or later. Install it from Google Play on the watch, or from the phone listing.": "Wear OS 3 o posterior. Instálalo desde Google Play en el reloj o desde la ficha del teléfono.",
     ", or visit": ", o visitá",
     ", which serves models from national weather services and other providers. Its data is licensed under CC BY 4.0.": ", que ofrece modelos de servicios meteorológicos nacionales y otros proveedores. Sus datos están bajo la licencia CC BY 4.0.",
@@ -112,7 +111,15 @@
     "New app icons": "Nuevos íconos de la app",
     "See": "Mira",
     "what’s new and what’s coming": "qué hay de nuevo y qué viene",
-    "Coming soon in 1.2": "Próximamente en 1.2"
+    "Coming soon in 1.2": "Próximamente en 1.2",
+    "Android 8.0 or later. Open the downloaded file, and allow your browser to install unknown apps if Android asks.": "Android 8.0 o posterior. Abre el archivo descargado y, si Android lo pide, permite que tu navegador instale apps desconocidas.",
+    "Download APK": "Descargar APK",
+    "Version 1.2.0 (139)": "Versión 1.2.0 (139)",
+    "Try the next version on TestFlight": "Prueba la próxima versión en TestFlight",
+    "Or test it on Google Play:": "O pruébala en Google Play:",
+    "join the testers group": "únete al grupo de testers",
+    ", then": ", y luego",
+    "install it from Google Play": "instálala desde Google Play"
   },
   "regions": {
     "Africa": "África",

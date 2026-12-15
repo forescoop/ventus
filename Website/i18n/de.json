@@ -75,7 +75,6 @@
     "Coming soon to the Mac App Store": "Bald im Mac App Store",
     "You can manage location access in your device settings (iOS, macOS or Android) and remove the app to delete its locally stored data. Contact us for privacy questions.": "Du kannst den Standortzugriff in den Einstellungen deines Geräts (iOS, macOS oder Android) verwalten und die App entfernen, um ihre lokal gespeicherten Daten zu löschen. Bei Fragen zum Datenschutz kontaktiere uns.",
     "Android phones and tablets": "Android-Smartphones und -Tablets",
-    "Android 8.0 or later.": "Android 8.0 oder neuer.",
     "Wear OS 3 or later. Install it from Google Play on the watch, or from the phone listing.": "Wear OS 3 oder neuer. Installiere sie über Google Play auf der Uhr oder über den Eintrag auf dem Smartphone.",
     ", or visit": ", oder besuche",
     ", which serves models from national weather services and other providers. Its data is licensed under CC BY 4.0.": ", das Modelle nationaler Wetterdienste und anderer Anbieter bereitstellt. Seine Daten stehen unter der Lizenz CC BY 4.0.",
@@ -112,7 +111,15 @@
     "New app icons": "Neue App-Symbole",
     "See": "Sieh dir an,",
     "what’s new and what’s coming": "was neu ist und was kommt",
-    "Coming soon in 1.2": "Demnächst in 1.2"
+    "Coming soon in 1.2": "Demnächst in 1.2",
+    "Android 8.0 or later. Open the downloaded file, and allow your browser to install unknown apps if Android asks.": "Android 8.0 oder neuer. Öffne die heruntergeladene Datei und erlaube deinem Browser, unbekannte Apps zu installieren, wenn Android danach fragt.",
+    "Download APK": "APK herunterladen",
+    "Version 1.2.0 (139)": "Version 1.2.0 (139)",
+    "Try the next version on TestFlight": "Teste die nächste Version mit TestFlight",
+    "Or test it on Google Play:": "Oder teste sie über Google Play:",
+    "join the testers group": "tritt der Testgruppe bei",
+    ", then": ", und dann",
+    "install it from Google Play": "installiere sie über Google Play"
   },
   "regions": {
     "Africa": "Afrika",

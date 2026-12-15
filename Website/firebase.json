@@ -69,6 +69,13 @@
           "source": "/forecast/**",
           "destination": "/forecast/index.html"
         }
+      ],
+      "redirects": [
+        {
+          "source": "/download/android",
+          "destination": "https://github.com/forescoop/ventus/releases/download/android-apk/ventus.apk",
+          "type": 302
+        }
       ]
     },
     {
@@ -130,6 +137,13 @@
         {
           "source": "/forecast/**",
           "destination": "/forecast/index.html"
+        }
+      ],
+      "redirects": [
+        {
+          "source": "/download/android",
+          "destination": "https://github.com/forescoop/ventus/releases/download/android-apk/ventus.apk",
+          "type": 302
         }
       ]
     }
