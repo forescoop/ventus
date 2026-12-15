@@ -171,3 +171,41 @@ footer a, .legal-page a { color: var(--aqua); text-underline-offset: .25em; }
   nav { align-items: flex-start; gap: 1rem; }
   .watch-bubble { width: 6.5rem; }
 }
+
+.spot-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; margin: 1rem 0 5rem; }
+.spot-panel h1 { max-width: none; font-size: clamp(2.6rem, 6vw, 4rem); }
+.spot-panel .lede { margin-top: 1.6rem; font-size: 1rem; }
+.forecast-status { color: var(--muted); }
+.spot-now { display: flex; align-items: center; gap: 1.2rem; padding: .4rem 0 1.2rem; }
+.spot-now strong { font-size: clamp(3.4rem, 8vw, 4.6rem); letter-spacing: -.06em; line-height: 1; }
+.spot-now p { margin: 0; color: var(--muted); line-height: 1.5; }
+.spot-now b { color: var(--ink); font-weight: 600; }
+.spot-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: 0; padding: 1rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.spot-metrics dt { margin-bottom: .25rem; color: var(--muted); font-size: .78rem; }
+.spot-metrics dd { margin: 0; font-weight: 750; white-space: nowrap; }
+.wind-arrow { display: inline-block; color: var(--aqua); }
+.hours-title { margin: 1.4rem 0 .6rem; font-size: 1.2rem; }
+.zone { color: var(--muted); font-size: .9rem; font-weight: 600; }
+.hours-scroll { overflow-x: auto; }
+.hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .92rem; }
+.hours th, .hours td { padding: .45rem .5rem; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.hours th:first-child { text-align: left; }
+.hours thead th { color: var(--muted); font-size: .75rem; font-weight: 700; }
+.hours tbody th { font-weight: 700; }
+.data-credit { margin: .8rem 0 0; color: var(--muted); font-size: .8rem; }
+.data-credit a { color: var(--aqua); }
+.spot-cities h2 { font-size: 1.4rem; }
+.spot-cities .city-groups { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); margin-top: 1.2rem; }
+.city-groups a[aria-current="page"] { border-color: var(--aqua); color: #05212b; background: var(--aqua); }
+
+@media (max-width: 52rem) {
+  .spot-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 35rem) {
+  .spot-layout .panel { padding: 1.4rem 1rem; }
+  .hours { font-size: .8rem; }
+  .hours th, .hours td { padding: .45rem .25rem; }
+  .hours thead th { font-size: .66rem; white-space: normal; }
+  .spot-metrics dd { font-size: .9rem; }
+}
