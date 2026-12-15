@@ -127,6 +127,7 @@ class MainActivity : AppCompatActivity() {
         val preferenceStore = org.forescoop.ventus.data.local.PreferenceStore(app)
         setContent {
             val themeKey by preferenceStore.getString(org.forescoop.ventus.data.local.PreferenceStore.KEY_THEME_TYPE).collectAsState(initial = null)
+            org.forescoop.ventus.ui.common.ProvideClockFormat {
             VentusTheme(palette = org.forescoop.ventus.ui.theme.VentusPalette.from(themeKey)) {
                 val navController = rememberNavController()
                 val dashboardViewModel: DashboardViewModel = viewModel(
@@ -209,6 +210,7 @@ class MainActivity : AppCompatActivity() {
                 if (showModelPicker) {
                     val pickerSelected by dashboardViewModel.selectedModelIds.collectAsState()
                     val pickerModels by dashboardViewModel.availableModels.collectAsState()
+                    val pickerState by dashboardViewModel.uiState.collectAsState()
                     org.forescoop.ventus.ui.dashboard.ForecastModelPickerSheet(
                         groups = remember(pickerModels) { dashboardViewModel.modelGroups() },
                         selectedIds = pickerSelected,
@@ -216,7 +218,11 @@ class MainActivity : AppCompatActivity() {
                             dashboardViewModel.setModelSelection(it)
                             showModelPicker = false
                         },
-                        onDismiss = { showModelPicker = false }
+                        onDismiss = { showModelPicker = false },
+                        modelIdsWithoutData = (pickerState as? org.forescoop.ventus.ui.dashboard.DashboardUiState.Success)
+                            ?.takeUnless { it.isRefreshing }
+                            ?.let { org.forescoop.ventus.ui.dashboard.modelIdsWithoutData(pickerSelected, it.spotForecast) }
+                            .orEmpty()
                     )
                 }
                 NavHost(
@@ -266,6 +272,8 @@ class MainActivity : AppCompatActivity() {
                                 spotForecast = success.spotForecast,
                                 lastUpdatedAt = gridLastUpdated,
                                 onRefresh = { dashboardViewModel.retry() },
+                                isUpdating = (state as? org.forescoop.ventus.ui.dashboard.DashboardUiState.Success)?.isRefreshing == true,
+                                onStopUpdating = { dashboardViewModel.cancelForecastLoad() },
                                 selectedHour = success.selectedHour,
                                 onSelectHour = { dashboardViewModel.selectHour(it) },
                                 onOpenHourInDashboard = { hour ->
@@ -317,7 +325,7 @@ class MainActivity : AppCompatActivity() {
                             onResult = { result ->
                                 when (result) {
                                     is PickerResult.Spot -> dashboardViewModel.loadForecast(result.spotId)
-                                    is PickerResult.Coordinate -> dashboardViewModel.loadForecastForCoordinate(result.latitude, result.longitude, result.name)
+                                    is PickerResult.Coordinate -> dashboardViewModel.loadForecastForCoordinate(result.latitude, result.longitude, result.name, country = result.country)
                                     PickerResult.CurrentLocation -> dashboardViewModel.loadForecastForCurrentLocation()
                                 }
                                 navController.popBackStack()
@@ -345,6 +353,8 @@ class MainActivity : AppCompatActivity() {
                                 ),
                                 lastUpdatedAt = lastUpdated,
                                 onRefresh = { dashboardViewModel.retry() },
+                                isUpdating = (state as? org.forescoop.ventus.ui.dashboard.DashboardUiState.Success)?.isRefreshing == true,
+                                onStopUpdating = { dashboardViewModel.cancelForecastLoad() },
                                 onNavigateToDashboard = {
                                     navController.navigate("dashboard") {
                                         popUpTo("dashboard") { inclusive = true }
@@ -380,9 +390,17 @@ class MainActivity : AppCompatActivity() {
                                 onOpenModels = { showModelPicker = true },
                                 lastUpdatedAt = graphLastUpdated,
                                 onRefresh = { dashboardViewModel.retry() },
+                                isUpdating = (state as? org.forescoop.ventus.ui.dashboard.DashboardUiState.Success)?.isRefreshing == true,
+                                onStopUpdating = { dashboardViewModel.cancelForecastLoad() },
                                 spotForecast = success.spotForecast,
                                 tempUnit = success.tempUnit,
+                                windUnit = success.windUnit,
+                                pressureUnit = success.pressureUnit,
+                                precipitationUnit = success.precipitationUnit,
+                                waveUnit = success.waveHeightUnit,
                                 hourStep = graphHourStep,
+                                selectedHour = success.selectedHour,
+                                onSelectHour = { dashboardViewModel.selectHour(it) },
                                 onNavigateToDashboard = {
                                     navController.navigate("dashboard") {
                                         popUpTo("dashboard") { inclusive = true }
@@ -415,6 +433,7 @@ class MainActivity : AppCompatActivity() {
                 org.forescoop.ventus.ui.common.LaunchIntroOverlay()
                 org.forescoop.ventus.ui.common.RemoteNotices()
                 }
+            }
             }
         }
     }

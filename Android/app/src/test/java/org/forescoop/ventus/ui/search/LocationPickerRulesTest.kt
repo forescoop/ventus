@@ -56,4 +56,21 @@ class LocationPickerRulesTest {
         assertTrue(LocationPickerRules.canLocate(SavedLocation("Home", latitude = -38.0, longitude = -57.5, spotId = "533502")))
         assertFalse(LocationPickerRules.canLocate(SavedLocation("Old", spotId = "64141")))
     }
+
+    @Test
+    fun barilocheIsAlwaysFirstAndKeptOnce() {
+        val rome = SavedLocation("Rome", 41.9, 12.5)
+        val list = LocationPickerRules.normalized(listOf(rome, SavedLocation("Old name", spotId = "bariloche"), rome))
+        assertEquals(listOf("Old name", "Rome"), list.map { it.name })
+        assertEquals(listOf("Bariloche"), LocationPickerRules.normalized(emptyList()).map { it.name })
+    }
+
+    @Test
+    fun savedPlaceWithinFiveKilometresCountsAsSaved() {
+        val home = SavedLocation("Dina Huapi", -41.0700, -71.1600)
+        val nearby = SavedLocation("Here", -41.0900, -71.1700)
+        val far = SavedLocation("Here", -41.1281, -71.3480)
+        assertTrue(LocationPickerRules.hasSavedNear(nearby, listOf(home)))
+        assertFalse(LocationPickerRules.hasSavedNear(far, listOf(home)))
+    }
 }

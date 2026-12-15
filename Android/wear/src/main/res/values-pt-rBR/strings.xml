@@ -15,6 +15,7 @@
     <string name="wear_wind_unit">Unidade de vento</string>
     <string name="wear_temperature_unit">Unidade de temperatura</string>
     <string name="wear_attribution">Dados meteorológicos do Open-Meteo.com</string>
+    <string name="wear_attribution_metno">Dados do MET Norway</string>
     <string name="wear_tile_label">Ventus vento</string>
     <string name="wear_tile_empty">Abra o Ventus para carregar a previsão</string>
     <string name="wear_tile_gusts">Rajadas %1$s</string>
@@ -22,10 +23,33 @@
     <string name="wear_complication_temperature">Temperatura</string>
     <string name="wear_complication_forecast">Previsão</string>
     <string name="wear_complication_wind_long">%1$s %2$s %3$s, rajadas %4$s</string>
-    <string name="wear_also_apple">Também no iPhone, iPad, Mac e Apple Watch.</string>
     <string name="wear_independent">O Ventus é um aplicativo desenvolvido de forma independente e não é afiliado nem endossado pelo Open-Meteo ou por seus fornecedores de modelos de previsão.</string>
     <string name="wear_tips">Como usar o Ventus</string>
     <string name="wear_tip_spots">Toque no alfinete para pesquisar spots ou escolher um salvo.</string>
     <string name="wear_tip_hours">Toque no relógio para ver as próximas 24 horas.</string>
     <string name="wear_tip_tile">Adicione o bloco do Ventus aos seus blocos e complicações de vento ou temperatura ao editar um mostrador.</string>
+    <string name="wear_pressure_unit">Unidade de pressão</string>
+    <string name="wear_precipitation_unit">Unidade de chuva</string>
+    <string name="wear_wave_unit">Unidade de ondas</string>
+    <string name="wear_theme">Tema</string>
+    <string name="wear_theme_system">Sistema</string>
+    <string name="wear_theme_liquid_glass">Liquid Glass</string>
+    <string name="wear_theme_ocean">Oceano</string>
+    <string name="wear_theme_forest">Floresta</string>
+    <string name="wear_theme_sunset">Pôr do sol</string>
+    <string name="wear_theme_arctic">Ártico</string>
+    <string name="wear_theme_lavender">Lavanda</string>
+    <string name="wear_theme_desert">Deserto</string>
+    <string name="wear_forecast_models">Modelos de previsão</string>
+    <plurals name="wear_models_selected">
+        <item quantity="one">%1$d de %2$d selecionado</item>
+        <item quantity="other">%1$d de %2$d selecionados</item>
+        <item quantity="many">%1$d de %2$d selecionados</item>
+    </plurals>
+    <string name="wear_forecast_providers">Provedores de previsão</string>
+    <string name="wear_at_least_one_provider">Pelo menos um fica ativo.</string>
+    <string name="wear_at_least_one_model">Selecione pelo menos um modelo.</string>
+    <string name="wear_precipitation">Precipitação</string>
+    <string name="wear_pressure">Pressão</string>
+    <string name="wear_wave_height">Altura da onda</string>
 </resources>

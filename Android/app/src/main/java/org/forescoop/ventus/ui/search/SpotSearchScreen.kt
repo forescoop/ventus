@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,6 +56,7 @@ import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
@@ -105,7 +107,6 @@ import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberPermissionState
 import kotlinx.coroutines.launch
 import org.forescoop.ventus.R
 import org.forescoop.ventus.VentusApplication
@@ -127,7 +128,7 @@ private fun rememberSpotSearchViewModel(): SpotSearchViewModel {
     })
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun SpotSearchScreen(
     viewModel: SpotSearchViewModel = rememberSpotSearchViewModel(),
@@ -144,7 +145,8 @@ fun SpotSearchScreen(
     var wantsCurrentLocation by remember { mutableStateOf(false) }
     val currentLocationTitle = stringResource(R.string.picker_current_location)
     val noMapPosition = stringResource(R.string.picker_no_map_position)
-    val locationPermission = rememberPermissionState(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+    val locationPermission = com.google.accompanist.permissions.rememberMultiplePermissionsState(listOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+    val hasLocationPermission = locationPermission.permissions.any { it.status.isGranted }
 
     LaunchedEffect(currentForecast?.idSpot, currentForecast?.latitude, currentForecast?.longitude, state.savedLocations.size) {
         val forecast = currentForecast ?: return@LaunchedEffect
@@ -157,8 +159,8 @@ fun SpotSearchScreen(
             country = forecast.country
         )
     }
-    LaunchedEffect(locationPermission.status.isGranted, wantsCurrentLocation) {
-        if (wantsCurrentLocation && locationPermission.status.isGranted) {
+    LaunchedEffect(hasLocationPermission, wantsCurrentLocation) {
+        if (wantsCurrentLocation && hasLocationPermission) {
             wantsCurrentLocation = false
             viewModel.choose(PendingLocation.CurrentLocation)
         }
@@ -183,11 +185,11 @@ fun SpotSearchScreen(
     }
 
     fun useCurrentLocation() {
-        if (locationPermission.status.isGranted) {
+        if (hasLocationPermission) {
             choose(PendingLocation.CurrentLocation)
         } else {
             wantsCurrentLocation = true
-            locationPermission.launchPermissionRequest()
+            locationPermission.launchMultiplePermissionRequest()
         }
     }
 
@@ -203,9 +205,11 @@ fun SpotSearchScreen(
         currentLocationTitle = currentLocationTitle
     )
 
+    val isTypingOnShortScreen = androidx.compose.foundation.layout.WindowInsets.isImeVisible &&
+        androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
+            if (!isTypingOnShortScreen) CenterAlignedTopAppBar(
                 title = { Text(stringResource(R.string.picker_choose_location)) },
                 navigationIcon = {
                     TextButton(onClick = onNavigateBack) { Text(stringResource(R.string.picker_cancel)) }
@@ -216,7 +220,7 @@ fun SpotSearchScreen(
             )
         },
         bottomBar = {
-            AnimatedVisibility(visible = state.shownInBar != null) {
+            AnimatedVisibility(visible = state.shownInBar != null && !isTypingOnShortScreen) {
                 state.shownInBar?.let { shown ->
                     ConfirmationBar(state, shown, currentLocationTitle, viewModel::setSaveNew, ::commit)
                 }
@@ -226,7 +230,7 @@ fun SpotSearchScreen(
         Column(modifier = Modifier.padding(innerPadding).fillMaxSize().imePadding()) {
             TextField(
                 value = state.query,
-                onValueChange = viewModel::onQueryChange,
+                onValueChange = { viewModel.onQueryChange(it.withoutEmoji()) },
                 placeholder = { Text(stringResource(R.string.picker_search_prompt)) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 singleLine = true,
@@ -534,7 +538,7 @@ private fun LocationRow(
 
 @Composable
 private fun savedLocationMenu(location: SavedLocation, viewModel: SpotSearchViewModel, onRename: (SavedLocation) -> Unit): List<ContextMenuAction> =
-    listOfNotNull(
+    if (location.isPrimary) emptyList() else listOfNotNull(
         ContextMenuAction(stringResource(R.string.picker_rename), Icons.Outlined.Edit) { onRename(location) },
         ContextMenuAction(stringResource(R.string.picker_delete), Icons.Outlined.Delete, destructive = true) { viewModel.delete(location) }
     )
@@ -549,14 +553,18 @@ private fun ConfirmationBar(
 ) {
     val status = state.status(location)
     val caption = when {
+        location is PendingLocation.CurrentLocation -> R.string.picker_current_location
         status != SavedStatus.NEW -> R.string.picker_selected_location
         location is PendingLocation.Place -> R.string.picker_geographic_place
-        location is PendingLocation.CurrentLocation -> R.string.picker_current_location
         else -> R.string.picker_selected_location
     }
     val saveOption = if (state.canSaveNew && location.key == state.pending?.key) {
         Triple(R.string.picker_save_map_location, Icons.Outlined.BookmarkBorder, R.string.picker_save_map_location_footnote)
     } else null
+    if (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480) {
+        CompactConfirmationBar(state, location, currentLocationTitle, status, saveOption != null, onSaveNew, onDone)
+        return
+    }
     Surface(
         shape = RoundedCornerShape(18.dp),
         tonalElevation = 3.dp,
@@ -607,6 +615,53 @@ private fun ConfirmationBar(
                 )
             }
             state.error?.let { ErrorLabel(it) }
+        }
+    }
+}
+
+@Composable
+private fun CompactConfirmationBar(
+    state: SpotSearchState,
+    location: PendingLocation,
+    currentLocationTitle: String,
+    status: SavedStatus,
+    canSave: Boolean,
+    onSaveNew: (Boolean) -> Unit,
+    onDone: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        tonalElevation = 3.dp,
+        shadowElevation = 6.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
+        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 4.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+        ) {
+            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text(location.title(currentLocationTitle), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                location.subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            if (canSave) {
+                FilterChip(
+                    selected = state.saveNew,
+                    onClick = { onSaveNew(!state.saveNew) },
+                    label = { Text(stringResource(R.string.picker_save)) },
+                    leadingIcon = { Icon(if (state.saveNew) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+            } else if (status == SavedStatus.MAP_LOCATION) {
+                StatusText(Icons.Outlined.Bookmark, stringResource(R.string.picker_saved))
+            }
+            Button(onClick = onDone, shape = CircleShape) { Text(stringResource(R.string.picker_done), fontWeight = FontWeight.SemiBold) }
         }
     }
 }
@@ -688,10 +743,11 @@ private fun ManageSheet(state: SpotSearchState, viewModel: SpotSearchViewModel, 
                 items(saved, key = { "m:" + it.key }) { location ->
                     val index = saved.indexOf(location)
                     ManageRow(location.name, PendingLocation.Saved(location).subtitle) {
+                        if (!location.isPrimary) {
                         IconButton(onClick = { onRename(location) }) {
                             Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.picker_rename))
                         }
-                        IconButton(onClick = { viewModel.move(location, -1) }, enabled = index > 0) {
+                        IconButton(onClick = { viewModel.move(location, -1) }, enabled = index > 1) {
                             Icon(Icons.Outlined.ArrowUpward, contentDescription = null)
                         }
                         IconButton(onClick = { viewModel.move(location, 1) }, enabled = index < saved.lastIndex) {
@@ -699,6 +755,7 @@ private fun ManageSheet(state: SpotSearchState, viewModel: SpotSearchViewModel, 
                         }
                         IconButton(onClick = { viewModel.delete(location) }) {
                             Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.picker_delete), tint = MaterialTheme.colorScheme.error)
+                        }
                         }
                     }
                 }
@@ -753,4 +810,21 @@ private fun RenameDialog(location: SavedLocation, onSave: (String) -> Unit, onDi
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.picker_cancel)) }
         }
     )
+}
+
+internal fun String.withoutEmoji(): String {
+    val out = StringBuilder()
+    var index = 0
+    while (index < length) {
+        val codePoint = codePointAt(index)
+        val type = Character.getType(codePoint)
+        val isEmoji = type == Character.OTHER_SYMBOL.toInt() ||
+            type == Character.SURROGATE.toInt() ||
+            type == Character.PRIVATE_USE.toInt() ||
+            codePoint == 0x200D || codePoint == 0x20E3 ||
+            codePoint in 0xFE00..0xFE0F || codePoint in 0x1F3FB..0x1F3FF || codePoint in 0xE0020..0xE007F
+        if (!isEmoji) out.appendCodePoint(codePoint)
+        index += Character.charCount(codePoint)
+    }
+    return out.toString()
 }

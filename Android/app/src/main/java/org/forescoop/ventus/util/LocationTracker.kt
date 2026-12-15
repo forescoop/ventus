@@ -23,16 +23,28 @@ class LocationTracker(private val context: Context) {
 
     @SuppressLint("MissingPermission")
     suspend fun getCurrentLocation(): Location? {
-        return try {
-            // Using BALANCED_POWER_ACCURACY as it's sufficient for weather forecasts
-            fusedLocationClient.getCurrentLocation(
-                Priority.PRIORITY_BALANCED_POWER_ACCURACY,
-                null
-            ).await()
-        } catch (e: Exception) {
-            null
+        if (!hasPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) && !hasPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)) return null
+        request(Priority.PRIORITY_BALANCED_POWER_ACCURACY)?.let { return it }
+        if (hasPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)) {
+            request(Priority.PRIORITY_HIGH_ACCURACY)?.let { return it }
         }
+        return runCatching { withTimeoutOrNull(5_000) { fusedLocationClient.lastLocation.await() } }.getOrNull()
     }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun request(priority: Int): Location? = runCatching {
+        withTimeoutOrNull(15_000) {
+            val source = com.google.android.gms.tasks.CancellationTokenSource()
+            try {
+                fusedLocationClient.getCurrentLocation(priority, source.token).await()
+            } finally {
+                source.cancel()
+            }
+        }
+    }.getOrNull()
+
+    private fun hasPermission(permission: String): Boolean =
+        androidx.core.content.ContextCompat.checkSelfPermission(context, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
     suspend fun placeName(latitude: Double, longitude: Double): String? {
         if (!Geocoder.isPresent()) return null

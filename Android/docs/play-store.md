@@ -8,8 +8,8 @@ API 36 and compile against API 37.
 ## Forecast data and privacy
 
 The Android app requests weather forecasts, marine forecasts and place search
-directly from Open-Meteo. It currently uses the public endpoints in
-`OpenMeteoTranslator.kt` without an API key. The app credits Open-Meteo and the
+directly from Open-Meteo, and forecasts from MET Norway (api.met.no). It currently uses the public endpoints in
+`OpenMeteoTranslator.kt` without an API key. The app credits Open-Meteo, MET Norway and the
 forecast model providers; API data are offered under [CC BY 4.0](https://open-meteo.com/en/license).
 
 Data licensing does not itself authorize use of an API endpoint. As checked for
@@ -23,7 +23,7 @@ Do not ship a reusable provider key in the Android app.
 
 The [Ventus privacy policy](https://ventus.ar/privacy/) describes the Android
 data flows. Forecast coordinates (including a current location only when the
-user chooses it) and place-search text are sent to Open-Meteo. Saved locations,
+user chooses it) are sent to Open-Meteo and MET Norway, and place-search text to Open-Meteo. Saved locations,
 preferences and recent forecasts are stored on-device. Android has no account,
 analytics or advertising service; Firebase Remote Config may process a Firebase
 installation identifier when `google-services.json` is configured. Verify the
@@ -52,8 +52,8 @@ uploads them to the selected phone and Wear OS tracks. First merge the reviewed
 release-preparation PR into `dev`. Then tag the approved RC snapshot on `dev` as
 `v1.2.0-rc.N` (shared with Apple) and dispatch the production submission from that
 tag; the workflow refuses any other ref. After Google approves the release, merge
-that same snapshot to `master` and tag it `v1.2.0`. Tag ventus-core and ventus-openmeteo at the commits
-pinned in `Android/dependencies.properties` too. See
+that same snapshot to `master` and tag it `v1.2.0`. Every package repo gets the same tag, and
+`Android/dependencies.properties` points at it. See
 [#260](https://github.com/forescoop/ventus/issues/260) and
 [#365](https://github.com/forescoop/ventus/issues/365).
 

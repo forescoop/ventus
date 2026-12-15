@@ -5,8 +5,6 @@
     <string name="forecast_hours">Forecast hours</string>
     <string name="every_x_hours">Every %1$d hours</string>
     <string name="forecast_hours_footer">How many hours apart forecast columns and hour pickers are, across the app and other devices.</string>
-    <string name="animations">Animations</string>
-    <string name="weather_background">Weather background</string>
     <string name="appearance">Appearance</string>
     <string name="appearance_footer">System follows this device\'s Light or Dark appearance setting.</string>
     <string name="theme_footer">Themes change colors and font design without changing text sizes. System Default follows the current device appearance.</string>
@@ -82,9 +80,6 @@
     <string name="dark">Dark</string>
 
     <string name="none">None</string>
-    <string name="native_anim">Native</string>
-    <string name="metal">Metal</string>
-    <string name="spritekit">SpriteKit</string>
 
     <string name="liquid_glass">Liquid Glass</string>
     <string name="ocean">Ocean</string>
@@ -127,8 +122,8 @@
     <string name="about_launch_video_author">Video by Marek Piwnicki on Pexels</string>
     <string name="about_launch_video_thanks">Thank you to Marek Piwnicki for sharing this free video of Patagonia.</string>
     <string name="header_updated">Updated %1$s</string>
+    <string name="header_updated_short">Updated %1$s ago</string>
     <string name="header_just_now">just now</string>
-    <string name="header_local_time">Local time · %1$s</string>
     <string name="header_show_on_map">Show %1$s on the map</string>
     <string name="forecast_single_time">One forecast time</string>
     <string name="sunrise">Sunrise</string>
@@ -149,6 +144,7 @@
     <string name="models_select_all">Select all</string>
     <string name="models_deselect_all">Deselect all</string>
     <string name="models_resolution">%1$s resolution</string>
+    <string name="models_no_data_here">This model has no forecast for this place right now.</string>
     <string name="models_reset_defaults">Reset to defaults</string>
     <string name="models_select_one">Select at least one model.</string>
     <string name="models_tap_done">Tap Done to update the forecast.</string>
@@ -245,7 +241,6 @@
     <string name="settings_layout">Layout</string>
     <string name="settings_layout_footer">Choose the default presentation for forecasts on this device.</string>
     <string name="settings_hourly">Hourly</string>
-    <string name="settings_animations_footer">The selected animation is used as the forecast background on this device.</string>
     <string name="settings_display">Display</string>
     <string name="settings_astronomy">Astronomy</string>
     <string name="settings_astronomy_footer">Show moon phases, illumination, moonrise, and moonset across forecasts.</string>
@@ -293,7 +288,7 @@
     <string name="picker_done">Done</string>
     <string name="picker_cancel">Cancel</string>
     <string name="picker_save_map_location">Also save to Map locations</string>
-    <string name="picker_save_map_location_footnote">View this forecast without saving the location, or keep it in your map locations.</string>
+    <string name="picker_save_map_location_footnote">On by default. Turn it off to view this forecast without saving the place.</string>
     <string name="picker_manage_locations">Manage locations</string>
     <string name="picker_rename_location">Rename location</string>
     <string name="picker_location_name">Location name</string>
@@ -308,7 +303,7 @@
     </plurals>
     <string name="help_compare_title">Compare before relying on a forecast</string>
     <string name="help_compare_detail">In Grid, use Compare models to reveal source values row by row.</string>
-    <string name="help_models_choose_grid">In the grid, the model list below the hours lets you toggle or reset models and compare them.</string>
+    <string name="help_models_choose_grid">In the grid, the model row above the hours lets you toggle or reset models. Compare them with the layers button in the top bar.</string>
     <string name="help_overview_detail">Shows the same large layout as the Home Screen widget, with a written analysis of current conditions and the days ahead — flagging strong wind and chill, refreeze or ice risk, extended rain or snow, temperature extremes, and swell when relevant.</string>
     <string name="help_forecast_models_detail">Ventus combines the selected models into one forecast. Tap Forecast models to change the selected sources.</string>
     <string name="help_maps_title">Maps and saved locations</string>
@@ -323,11 +318,9 @@
     <string name="settings_rain_mix_median">Median of models</string>
     <string name="settings_rain_mix_average">Average of models</string>
     <string name="settings_rain_footer">Rain model agreement is the share of the selected models that forecast at least 0.1 mm in that hour. It isn\'t an official chance of rain. The median ignores rain that only one or two models forecast; the average counts every model the same. ≤ marks rain that only some models forecast.</string>
+    <string name="settings_forecast_providers">Forecast providers</string>
+    <string name="settings_forecast_providers_footer">Turn off a provider to leave its models out of the forecast models and the forecast. At least one stays on.</string>
     <string name="precipitation_agreement_short">%1$d%% of models</string>
-    <string name="help_also_apple_title">Also on Apple devices</string>
-    <string name="help_also_apple_detail">Ventus is also available for iPhone, iPad, Mac and Apple Watch, with the same forecast views.</string>
-    <string name="about_also_apple">iPhone, iPad, Mac and Apple Watch.</string>
-    <string name="store_app_store">Download on the App Store</string>
     <string name="about_data_sources">Data sources</string>
     <string name="about_powered_by">Weather data by Open-Meteo.com</string>
     <string name="about_data_detail">Forecasts come from numerical weather models run by national weather services and other providers, such as NOAA, ECMWF, DWD, Environment and Climate Change Canada, Météo-France, the UK Met Office and JMA, served by Open-Meteo.com under the CC BY 4.0 license. Waves come from Open-Meteo’s marine models. Grid and Compare models name the model behind each forecast. Ventus Mix is calculated by Ventus as an equal average of those models.</string>
@@ -335,8 +328,8 @@
     <string name="about_license">The MIT License covers the Ventus software only, not third-party weather data or trademarks.</string>
     <string name="about_website">Ventus website</string>
     <string name="help_open_website">Open the Ventus website</string>
-    <string name="guide_title">Ventus Guide</string>
-    <string name="guide_open">Open the Ventus Guide</string>
+    <string name="guide_title">Guide</string>
+    <string name="guide_open">Open the Guide</string>
     <string name="guide_open_hint">Illustrated chapters for every screen</string>
     <string name="guide_chapter_of">Chapter %1$d of %2$d</string>
     <string name="guide_previous">Previous chapter</string>
@@ -396,7 +389,7 @@
     <string name="guide_grid_3_title">Colors and units</string>
     <string name="guide_grid_3_detail">Stronger colors mean stronger wind, more rain or warmer temperatures. Tap a row label to change its unit.</string>
     <string name="guide_grid_4_title">Compare models</string>
-    <string name="guide_grid_4_detail">Use Compare models to show each model\'s values under Ventus Mix, row by row.</string>
+    <string name="guide_grid_4_detail">Tap the layers button in the top bar once to show an expand button on every row, then tap a row\'s button to see each model\'s values under Ventus Mix. Tap again to expand every row, and once more to stop comparing. Touch and hold it to pick a mode.</string>
     <string name="guide_graph_1_title">One timeline</string>
     <string name="guide_graph_1_detail">Wind and gusts, clouds, temperature, rain and waves on one timeline, colored by wind strength.</string>
     <string name="guide_graph_2_title">The legend</string>
@@ -428,7 +421,7 @@
     <string name="guide_settings_1_title">Units</string>
     <string name="guide_settings_1_detail">Change units for temperature, wind, pressure, precipitation, waves and freezing level from their labels in Dashboard and Grid.</string>
     <string name="guide_settings_2_title">Look and feel</string>
-    <string name="guide_settings_2_detail">Choose System, Light or Dark, a color theme and the forecast background animation.</string>
+    <string name="guide_settings_2_detail">Choose System, Light or Dark and a color theme.</string>
     <string name="guide_settings_3_title">Language</string>
     <string name="guide_settings_3_detail">System follows your device. Choose a language to use another one in Ventus only.</string>
     <string name="guide_settings_5_title">Layout and hours</string>
@@ -449,4 +442,14 @@
     <string name="guide_sources_2_detail">Ventus is an independently developed application and is not affiliated with or endorsed by Open-Meteo or its forecast model providers.</string>
     <string name="guide_sources_3_title">Check before you go</string>
     <string name="guide_sources_3_detail">Forecasts can be wrong. Check official warnings and the conditions on site before you head out.</string>
+    <string name="compare_all">Compare all</string>
+    <string name="stop_comparing">Stop comparing</string>
+    <string name="grid_compare_hint">Tap a row\'s expand button to compare its models</string>
+    <string name="about_metno">Data from MET Norway</string>
+    <string name="about_data_license">Data license: CC BY 4.0</string>
+    <string name="about_metno_independent">Ventus is not affiliated with or endorsed by MET Norway.</string>
+    <string name="header_change">Change</string>
+    <string name="header_change_hint">Tap Change to pick another place</string>
+    <string name="header_change_hint_phone">Tap the magnifier to pick another place</string>
+    <string name="picker_saved">Saved</string>
 </resources>

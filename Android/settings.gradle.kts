@@ -41,10 +41,14 @@ fun checkout(repo: String): File {
         git(dir, "remote", "add", "origin", "https://github.com/forescoop/$repo.git")
     }
     val stamp = dir.resolve(".git/ventus-ref")
-    if (!stamp.exists() || stamp.readText() != ref) {
+    val remote = runCatching { git(dir, "ls-remote", "origin", "refs/heads/$ref", "refs/tags/$ref", "refs/tags/$ref^{}") }
+    val rows = remote.getOrNull().orEmpty().lines().filter { it.contains("\t") }
+    val target = (rows.firstOrNull { it.endsWith("^{}") } ?: rows.firstOrNull())?.substringBefore("\t") ?: ref
+    val offline = remote.isFailure && stamp.exists()
+    if (!offline && (!stamp.exists() || stamp.readText() != target)) {
         git(dir, "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=60", "fetch", "--quiet", "--depth", "1", "origin", ref)
         git(dir, "checkout", "--quiet", "--force", "FETCH_HEAD")
-        stamp.writeText(ref)
+        stamp.writeText(target)
     }
     properties(file("local.properties")).getProperty("sdk.dir")?.let { sdk ->
         dir.resolve("android/local.properties").writeText("sdk.dir=$sdk\n")
@@ -55,6 +59,6 @@ fun checkout(repo: String): File {
 val local = properties(file("local.properties"))
 val windguru = local.getProperty("ventus-windguru.dir") != null || local.getProperty("ventus.windguru") == "true"
 
-(listOf("ventus-core", "ventus-openmeteo") + listOfNotNull("ventus-windguru".takeIf { windguru })).forEach { repo ->
+(listOf("ventus-core", "ventus-openmeteo", "ventus-metno") + listOfNotNull("ventus-windguru".takeIf { windguru })).forEach { repo ->
     includeBuild(checkout(repo).resolve("android")) { name = repo }
 }

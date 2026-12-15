@@ -129,7 +129,7 @@ Ventus Dev defines the `VENTUS_DEV` compilation condition in its Debug and Relea
 
 ### Packages during development
 
-The apps use `ventus-core`, `ventus-openmeteo` and (Ventus Dev) `ventus-windguru` from their `dev` branches. The committed `Package.resolved` files (`Package.resolved`, and one inside each generated project's `project.xcworkspace`) pin the exact commits that are built, also on Xcode Cloud. After a package change merges, update them with **File → Packages → Update to Latest Package Versions** (or `swift package update`) and commit them. Android pins the same commits in `Android/dependencies.properties`.
+The apps use `ventus-core`, `ventus-openmeteo` and (Ventus Dev) `ventus-windguru` from their `dev` branches. The committed `Package.resolved` files (`Package.resolved`, and one inside each generated project's `project.xcworkspace`) pin the exact commits that are built, also on Xcode Cloud. After a package change merges, update them with **File → Packages → Update to Latest Package Versions** (or `swift package update`) and commit them. Android follows the same `dev` branches in `Android/dependencies.properties`. A release tags every repo with the app's version (`v1.2.0`), and both platforms point at that tag: run the **Release** workflow from `dev` with the version (dry run first). It tags each package at the commit the app pins and opens a `release/v1.2.0` PR to `master` that pins Swift, XcodeGen and Android to the tag; `dev` keeps following the `dev` branches.
 
 To build against your local checkouts of those repos, next to this one, without pushing anything:
 

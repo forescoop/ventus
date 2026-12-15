@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_rain_label">pluie %1$.1f millimètres</string>
-    <string name="accessibility_temp_label">température %1$d degrés Celsius</string>
-    <string name="accessibility_wind_label">vent %1$d nœuds</string>
+    <string name="accessibility_rain_label">pluie %1$s</string>
+    <string name="accessibility_temp_label">température %1$s</string>
+    <string name="accessibility_wind_label">vent %1$s</string>
     <string name="cant_reach_forecast_service">Impossible de joindre le service de prévisions</string>
     <string name="check_connection_try_again">Vérifiez votre Wi-Fi ou vos données mobiles, puis réessayez.</string>
     <string name="forecast_date_hour">Date et heure de prévision</string>
@@ -32,4 +32,5 @@
     <string name="temperature">Température</string>
     <string name="today">aujourd\'hui</string>
     <string name="toggle_labels">Afficher ou masquer les libellés</string>
+    <string name="grid_compare_row">Comparer %1$s</string>
 </resources>

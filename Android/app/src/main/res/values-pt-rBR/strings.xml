@@ -4,8 +4,6 @@
     <string name="forecast_hours">Horas da previsão</string>
     <string name="every_x_hours">A cada %1$d horas</string>
     <string name="forecast_hours_footer">Quantas horas separam as colunas da previsão e os seletores de hora, em todo o app e em outros dispositivos.</string>
-    <string name="animations">Animações</string>
-    <string name="weather_background">Plano de fundo do clima</string>
     <string name="appearance">Aparência</string>
     <string name="appearance_footer">Sistema segue a configuração de aparência clara ou escura deste dispositivo.</string>
     <string name="theme_footer">Os temas mudam as cores e o design da fonte sem alterar o tamanho do texto. \"Padrão do sistema\" segue a aparência atual do dispositivo.</string>
@@ -81,7 +79,6 @@
     <string name="dark">Escuro</string>
 
     <string name="none">Nenhuma</string>
-    <string name="native_anim">Nativo</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="ocean">Oceano</string>
     <string name="forest">Floresta</string>
@@ -123,8 +120,8 @@
     <string name="about_launch_video_author">Vídeo de Marek Piwnicki no Pexels</string>
     <string name="about_launch_video_thanks">Obrigado a Marek Piwnicki por compartilhar este vídeo gratuito da Patagônia.</string>
     <string name="header_updated">Atualizado %1$s</string>
+    <string name="header_updated_short">Atualizado há %1$s</string>
     <string name="header_just_now">agora mesmo</string>
-    <string name="header_local_time">Hora local · %1$s</string>
     <string name="header_show_on_map">Mostrar %1$s no mapa</string>
     <string name="forecast_single_time">Um único horário de previsão</string>
     <string name="sunrise">Nascer do sol</string>
@@ -145,6 +142,7 @@
     <string name="models_select_all">Selecionar tudo</string>
     <string name="models_deselect_all">Desmarcar tudo</string>
     <string name="models_resolution">Resolução %1$s</string>
+    <string name="models_no_data_here">Este modelo não tem previsão para este local no momento.</string>
     <string name="models_reset_defaults">Restaurar padrões</string>
     <string name="models_select_one">Selecione pelo menos um modelo.</string>
     <string name="models_tap_done">Toque em Concluído para atualizar a previsão.</string>
@@ -190,8 +188,6 @@
     <string name="help_graph_detail">Acompanhe vento, rajadas, nuvens, temperatura, chuva e ondas ao longo do tempo. Toque em um item da legenda para ocultá-lo ou mostrá-lo, mantenha pressionado para ver só essa camada e toque no gráfico para ver os valores dessa hora.</string>
     <string name="help_appearance_detail">Escolha Sistema, Claro ou Escuro nos Ajustes, além de um tema de cores que muda a paleta e a fonte.</string>
     <string name="app_name">Ventus</string>
-    <string name="metal">Metal</string>
-    <string name="spritekit">SpriteKit</string>
     <string name="current_location">Localização atual</string>
     <string name="graph_unavailable">Gráfico indisponível</string>
     <string name="clear_search">Limpar busca</string>
@@ -248,7 +244,6 @@
     <string name="settings_layout">Layout</string>
     <string name="settings_layout_footer">Escolha a apresentação padrão das previsões neste dispositivo.</string>
     <string name="settings_hourly">A cada hora</string>
-    <string name="settings_animations_footer">A animação selecionada é usada como plano de fundo da previsão neste dispositivo.</string>
     <string name="settings_display">Tela</string>
     <string name="settings_astronomy">Astronomia</string>
     <string name="settings_astronomy_footer">Mostrar fases da lua, iluminação, nascer e pôr da lua nas previsões.</string>
@@ -296,7 +291,7 @@
     <string name="picker_done">Concluído</string>
     <string name="picker_cancel">Cancelar</string>
     <string name="picker_save_map_location">Salvar também nos locais do mapa</string>
-    <string name="picker_save_map_location_footnote">Veja esta previsão sem salvar o local, ou mantenha-o nos seus locais do mapa.</string>
+    <string name="picker_save_map_location_footnote">Ativado por padrão. Desative para ver esta previsão sem salvar o local.</string>
     <string name="picker_manage_locations">Gerenciar localizações</string>
     <string name="picker_rename_location">Renomear localização</string>
     <string name="picker_location_name">Nome da localização</string>
@@ -312,7 +307,7 @@
     </plurals>
     <string name="help_compare_title">Compare antes de confiar em uma previsão</string>
     <string name="help_compare_detail">Na Grade, use Comparar modelos para exibir os valores das fontes linha por linha.</string>
-    <string name="help_models_choose_grid">Na grade, a lista de modelos abaixo das horas permite ativar, restaurar e comparar modelos.</string>
+    <string name="help_models_choose_grid">Na grade, a fileira de modelos acima das horas permite ativar ou restaurar modelos. Compare-os com o botão de camadas da barra superior.</string>
     <string name="help_overview_detail">Mostra o mesmo layout grande do widget da tela inicial, com uma análise escrita das condições atuais e dos próximos dias — sinalizando vento forte e sensação térmica, risco de gelo, chuva ou neve prolongadas, temperaturas extremas e ondulação quando relevante.</string>
     <string name="help_forecast_models_detail">O Ventus combina os modelos selecionados em uma única previsão. Toque em Modelos de previsão para mudar as fontes.</string>
     <string name="help_maps_title">Mapas e locais salvos</string>
@@ -327,11 +322,9 @@
     <string name="settings_rain_mix_median">Mediana dos modelos</string>
     <string name="settings_rain_mix_average">Média dos modelos</string>
     <string name="settings_rain_footer">A concordância dos modelos sobre chuva é a parcela dos modelos selecionados que preveem pelo menos 0,1 mm naquela hora. Não é uma probabilidade oficial de chuva. A mediana ignora a chuva prevista por apenas um ou dois modelos; a média conta todos os modelos igualmente. ≤ indica chuva prevista por apenas alguns modelos.</string>
+    <string name="settings_forecast_providers">Provedores de previsão</string>
+    <string name="settings_forecast_providers_footer">Desative um provedor para tirar os modelos dele dos modelos de previsão e da previsão. Pelo menos um fica ativo.</string>
     <string name="precipitation_agreement_short">%1$d%% dos modelos</string>
-    <string name="help_also_apple_title">Também em dispositivos Apple</string>
-    <string name="help_also_apple_detail">O Ventus também está disponível para iPhone, iPad, Mac e Apple Watch, com as mesmas visualizações de previsão.</string>
-    <string name="about_also_apple">iPhone, iPad, Mac e Apple Watch.</string>
-    <string name="store_app_store">Baixar na App Store</string>
     <string name="about_data_sources">Fontes de dados</string>
     <string name="about_powered_by">Dados meteorológicos do Open-Meteo.com</string>
     <string name="about_data_detail">As previsões vêm de modelos meteorológicos numéricos de serviços meteorológicos nacionais e outros fornecedores, como NOAA, ECMWF, DWD, Environment and Climate Change Canada, Météo-France, UK Met Office e JMA, oferecidos pelo Open-Meteo.com sob a licença CC BY 4.0. As ondas vêm dos modelos marinhos do Open-Meteo. Grade e Comparar modelos indicam o modelo de cada previsão. O Ventus Mix é calculado pelo Ventus como a média desses modelos, em que todos contam igual.</string>
@@ -339,8 +332,8 @@
     <string name="about_license">A licença MIT cobre apenas o software Ventus, não os dados meteorológicos nem as marcas de terceiros.</string>
     <string name="about_website">Site do Ventus</string>
     <string name="help_open_website">Abrir o site do Ventus</string>
-    <string name="guide_title">Guia do Ventus</string>
-    <string name="guide_open">Abrir o Guia do Ventus</string>
+    <string name="guide_title">Guia</string>
+    <string name="guide_open">Abrir o guia</string>
     <string name="guide_open_hint">Capítulos ilustrados para cada tela</string>
     <string name="guide_chapter_of">Capítulo %1$d de %2$d</string>
     <string name="guide_previous">Capítulo anterior</string>
@@ -400,7 +393,7 @@
     <string name="guide_grid_3_title">Cores e unidades</string>
     <string name="guide_grid_3_detail">Cores mais fortes indicam mais vento, mais chuva ou temperaturas mais altas. Toque no rótulo de uma linha para mudar sua unidade.</string>
     <string name="guide_grid_4_title">Comparar modelos</string>
-    <string name="guide_grid_4_detail">Use Comparar modelos para mostrar os valores de cada modelo abaixo do Ventus Mix, linha por linha.</string>
+    <string name="guide_grid_4_detail">Toque uma vez no botão de camadas da barra superior para mostrar um botão de expandir em cada linha e toque no de uma linha para ver os valores de cada modelo abaixo do Ventus Mix. Toque de novo para expandir todas as linhas e mais uma vez para parar de comparar. Toque e segure para escolher um modo.</string>
     <string name="guide_graph_1_title">Uma linha do tempo</string>
     <string name="guide_graph_1_detail">Vento e rajadas, nuvens, temperatura, chuva e ondas em uma linha do tempo, colorida pela força do vento.</string>
     <string name="guide_graph_2_title">A legenda</string>
@@ -432,7 +425,7 @@
     <string name="guide_settings_1_title">Unidades</string>
     <string name="guide_settings_1_detail">Mude as unidades de temperatura, vento, pressão, precipitação, ondas e isoterma zero pelos rótulos no Painel e na Grade.</string>
     <string name="guide_settings_2_title">Aparência</string>
-    <string name="guide_settings_2_detail">Escolha Sistema, Claro ou Escuro, um tema de cores e a animação de fundo da previsão.</string>
+    <string name="guide_settings_2_detail">Escolha Sistema, Claro ou Escuro e um tema de cores.</string>
     <string name="guide_settings_3_title">Idioma</string>
     <string name="guide_settings_3_detail">Sistema segue o seu dispositivo. Escolha um idioma para usar outro só no Ventus.</string>
     <string name="guide_settings_5_title">Layout e horas</string>
@@ -453,4 +446,14 @@
     <string name="guide_sources_2_detail">O Ventus é um aplicativo desenvolvido de forma independente e não é afiliado nem endossado pelo Open-Meteo ou por seus fornecedores de modelos de previsão.</string>
     <string name="guide_sources_3_title">Confira antes de sair</string>
     <string name="guide_sources_3_detail">As previsões podem errar. Confira os alertas oficiais e as condições no local antes de sair.</string>
+    <string name="compare_all">Comparar tudo</string>
+    <string name="stop_comparing">Parar de comparar</string>
+    <string name="grid_compare_hint">Toque no botão de expandir de uma linha para comparar seus modelos</string>
+    <string name="about_metno">Dados do MET Norway</string>
+    <string name="about_data_license">Licença dos dados: CC BY 4.0</string>
+    <string name="about_metno_independent">O Ventus não é afiliado nem endossado pelo MET Norway.</string>
+    <string name="header_change">Alterar</string>
+    <string name="header_change_hint">Toque em Alterar para escolher outro lugar</string>
+    <string name="header_change_hint_phone">Toque na lupa para escolher outro lugar</string>
+    <string name="picker_saved">Salvo</string>
 </resources>

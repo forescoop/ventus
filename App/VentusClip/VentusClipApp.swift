@@ -76,6 +76,7 @@ private struct VentusClipForecastView: View {
     let forecast: SpotForecast
     let units: ForecastUnitPreferences
     let onGetApp: () -> Void
+    @Environment(\.locale) private var locale
 
     private var hour: String? { forecast.currentForecastHour }
     private var data: Forecast? { forecast.forecast }
@@ -150,6 +151,8 @@ private struct VentusClipForecastView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Weather data by Open-Meteo.com".localized)
                         .font(.footnote.weight(.semibold))
+                    Text("Data from MET Norway".localized)
+                        .font(.footnote.weight(.semibold))
                     Text("Ventus is an independently developed application and is not affiliated with or endorsed by Open-Meteo or its forecast model providers.".localized)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -194,7 +197,7 @@ private struct VentusClipForecastView: View {
     }
 
     private func hourLabel(_ hour: String) -> String {
-        forecast.forecastDate(hour: hour)?.formatted(.dateTime.hour()) ?? hour
+        forecast.forecastDate(hour: hour)?.forecastTime(.compactHour, locale: locale) ?? hour
     }
 }
 

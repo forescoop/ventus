@@ -37,6 +37,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/forescoop/ventus-core.git", branch: "dev"),
         .package(url: "https://github.com/forescoop/ventus-openmeteo.git", branch: "dev"),
+        .package(url: "https://github.com/forescoop/ventus-metno.git", branch: "dev"),
         .package(url: "https://github.com/firebase/firebase-ios-sdk.git", from: "12.0.0"),
     ],
     targets: [
@@ -45,6 +46,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Ventus", package: "ventus-core"),
                 .product(name: "VentusOpenMeteo", package: "ventus-openmeteo"),
+                .product(name: "VentusMetNorway", package: "ventus-metno"),
             ],
             path: "Sources/VentusProviders"),
         .target(

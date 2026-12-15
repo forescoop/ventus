@@ -76,15 +76,13 @@ class ForecastTileService : TileService() {
                     next.addContent(
                         LayoutElementBuilders.Column.Builder()
                             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
-                            .addContent(text(hour.time, 10f, SECONDARY))
+                            .addContent(text(hour.timeText(android.text.format.DateFormat.is24HourFormat(context)), 10f, SECONDARY))
                             .addContent(text(temperatureText(hour.temperatureCelsius, temperatureUnit), 14f, temperatureColor(hour.temperatureCelsius), bold = true))
                             .addContent(text(windText(hour.windKnots, windUnit), 10f, SECONDARY))
                             .build()
                     )
                 }
                 column.addContent(next.build())
-                column.addContent(spacer(4f))
-                column.addContent(text(context.getString(R.string.wear_attribution), 10f, SECONDARY))
             }
             val open = ActionBuilders.LaunchAction.Builder()
                 .setAndroidActivity(
@@ -119,7 +117,7 @@ class ForecastTileService : TileService() {
                 windText(current.windKnots, store.windUnit),
                 store.windUnit.label,
                 windText(current.gustKnots, store.windUnit),
-                current.directionName ?: "--"
+                current.directionName ?: ""
             ) + ". " + temperatureText(current.temperatureCelsius, store.temperatureUnit)
         }
 

@@ -1,7 +1,12 @@
 package org.forescoop.ventus.ui.dashboard
 
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.ui.draw.alpha
 import org.forescoop.ventus.data.location.ForecastLocations
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
@@ -17,11 +22,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,10 +34,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -57,9 +62,10 @@ fun ForecastContextHeader(
     spotForecast: SpotForecast,
     lastUpdatedAt: Long?,
     onSelectLocation: () -> Unit,
-    onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenModels: (() -> Unit)? = null
+    isUpdating: Boolean = false,
+    onStopUpdating: (() -> Unit)? = null,
+    inline: Boolean = false
 ) {
     val context = LocalContext.current
     val accent = MaterialTheme.colorScheme.primary
@@ -69,16 +75,52 @@ fun ForecastContextHeader(
     val showOnMap = stringResource(R.string.header_show_on_map, title)
     val hasCoordinate = spotForecast.latitude != 0.0 || spotForecast.longitude != 0.0
 
+    val configuration = LocalConfiguration.current
+    val isPhone = configuration.smallestScreenWidthDp < 600
+    val portraitPhone = isPhone && configuration.orientation == Configuration.ORIENTATION_PORTRAIT && !inline
+    val actions: @Composable () -> Unit = {
+        Box {
+            Surface(
+                onClick = onSelectLocation,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                color = accent.copy(alpha = 0.12f),
+                contentColor = accent
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    if (isPhone) {
+                        Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.header_change), modifier = Modifier.size(18.dp))
+                    } else {
+                        Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.header_change), style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
+            ChangeHint(isPhone)
+        }
+        if (hasCoordinate) {
+            Spacer(Modifier.width(VentusSpacing.s))
+            HeaderAction(Icons.Outlined.Map, showOnMap) {
+                val label = Uri.encode(title)
+                val uri = "geo:${spotForecast.latitude},${spotForecast.longitude}?q=${spotForecast.latitude},${spotForecast.longitude}($label)".toUri()
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+            }
+        }
+    }
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = VentusSpacing.screenHorizontal, vertical = VentusSpacing.xs)
+            .padding(horizontal = if (inline) 0.dp else VentusSpacing.screenHorizontal, vertical = if (inline) 0.dp else VentusSpacing.xs)
             .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), VentusShapes.card),
         shape = VentusShapes.card,
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.m),
+            modifier = Modifier.padding(horizontal = if (inline) VentusSpacing.m else VentusSpacing.l, vertical = if (inline) 4.dp else VentusSpacing.m),
             verticalArrangement = Arrangement.spacedBy(VentusSpacing.s)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -86,7 +128,7 @@ fun ForecastContextHeader(
                     imageVector = Icons.Outlined.Place,
                     contentDescription = null,
                     tint = accent,
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(if (inline) 22.dp else 26.dp)
                 )
                 Spacer(Modifier.width(VentusSpacing.m))
                 Column(
@@ -98,23 +140,26 @@ fun ForecastContextHeader(
                         }
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        val configuration = LocalConfiguration.current
+                        val portraitPhone = configuration.smallestScreenWidthDp < 600 &&
+                            configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+                        val compactTitle = remember(title) { compactPlaceName(title) }
+                        var titleOverflows by remember(title, portraitPhone) { mutableStateOf(false) }
+                        var inlineTitleScale by remember(title, inline) { mutableStateOf(1f) }
                         Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleLarge,
+                            text = if (portraitPhone && titleOverflows) compactTitle else title,
+                            style = if (inline) MaterialTheme.typography.titleMedium.let { it.copy(fontSize = it.fontSize * inlineTitleScale) } else MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            onTextLayout = { layout ->
+                                if (portraitPhone && !titleOverflows && layout.hasVisualOverflow) titleOverflows = true
+                                if (inline && layout.hasVisualOverflow && inlineTitleScale > 0.6f) inlineTitleScale -= 0.1f
+                            },
                             modifier = Modifier.weight(1f, fill = false)
                         )
-                        Spacer(Modifier.width(VentusSpacing.xs))
-                        Icon(
-                            imageVector = Icons.Outlined.ExpandMore,
-                            contentDescription = null,
-                            tint = accent,
-                            modifier = Modifier.size(18.dp)
-                        )
                     }
-                    if (subtitle.isNotEmpty()) {
+                    if (subtitle.isNotEmpty() && !inline) {
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.bodyMedium,
@@ -124,24 +169,11 @@ fun ForecastContextHeader(
                         )
                     }
                 }
-                onOpenModels?.let {
-                    HeaderAction(Icons.Outlined.Memory, stringResource(R.string.models_title), it)
-                    Spacer(Modifier.width(VentusSpacing.s))
-                }
-                HeaderAction(Icons.Outlined.Refresh, stringResource(R.string.refresh_forecast), onRefresh)
-                if (hasCoordinate) {
-                    Spacer(Modifier.width(VentusSpacing.s))
-                    HeaderAction(Icons.Outlined.Map, showOnMap) {
-                        val label = Uri.encode(title)
-                        val uri = "geo:${spotForecast.latitude},${spotForecast.longitude}?q=${spotForecast.latitude},${spotForecast.longitude}($label)".toUri()
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
-                    }
-                }
+                if (!portraitPhone) actions()
             }
-            val zone = localTimeZoneName(spotForecast)
-            if (lastUpdatedAt != null || zone != null) {
-                FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    if (lastUpdatedAt != null) Row(verticalAlignment = Alignment.CenterVertically) {
+            val updatedContent: @Composable () -> Unit = {
+                    Box(contentAlignment = Alignment.CenterStart) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.alpha(if (isUpdating) 0f else 1f)) {
                         var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                         LaunchedEffect(lastUpdatedAt) {
                             while (true) {
@@ -156,22 +188,66 @@ fun ForecastContextHeader(
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(Modifier.width(VentusSpacing.xs))
-                        val elapsed = (now - lastUpdatedAt).coerceAtLeast(0)
-                        val relative = if (elapsed < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.header_just_now)
-                            else DateUtils.getRelativeTimeSpanString(lastUpdatedAt, now, DateUtils.MINUTE_IN_MILLIS).toString()
+                        val relative = lastUpdatedAt?.let { updated ->
+                            val elapsed = (now - updated).coerceAtLeast(0)
+                            if (elapsed < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.header_just_now)
+                            else inlineRelativeTime(DateUtils.getRelativeTimeSpanString(updated, now, DateUtils.MINUTE_IN_MILLIS).toString(), elapsed)
+                        }
+                        val shortText = lastUpdatedAt?.let { updated ->
+                            stringResource(R.string.header_updated_short, shortElapsed((now - updated).coerceAtLeast(0) / 1000))
+                        }
                         Text(
-                            text = stringResource(R.string.header_updated, relative),
+                            text = (if (portraitPhone) shortText else relative?.let { stringResource(R.string.header_updated, it) })
+                                ?: stringResource(R.string.updating_forecast),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    zone?.let {
-                        Text(
-                            text = stringResource(R.string.header_local_time, it),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    if (isUpdating) {
+                        val updatingLabel = stringResource(R.string.forecast_updating_a11y)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .wrapContentSize(unbounded = true, align = Alignment.CenterStart)
+                                .semantics(mergeDescendants = true) { contentDescription = updatingLabel }
+                        ) {
+                            androidx.compose.material3.CircularProgressIndicator(
+                                modifier = Modifier.size(12.dp),
+                                strokeWidth = 1.5.dp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(Modifier.width(VentusSpacing.xs))
+                            Text(
+                                text = stringResource(R.string.updating_forecast),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            onStopUpdating?.let { stop ->
+                                Spacer(Modifier.width(VentusSpacing.xs))
+                                Icon(
+                                    imageVector = Icons.Outlined.Close,
+                                    contentDescription = stringResource(R.string.stop),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier
+                                        .size(14.dp)
+                                        .clickable(onClick = stop)
+                                )
+                            }
+                        }
                     }
+                    }
+            }
+            if (portraitPhone) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        if (lastUpdatedAt != null || isUpdating) updatedContent()
+                    }
+                    Spacer(Modifier.width(VentusSpacing.s))
+                    actions()
+                }
+            } else if (!inline && (lastUpdatedAt != null || isUpdating)) {
+                FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    updatedContent()
                 }
             }
         }
@@ -202,6 +278,36 @@ private fun HeaderAction(
     }
 }
 
+@Composable
+fun isPhoneLandscapeLayout(): Boolean {
+    val configuration = LocalConfiguration.current
+    return configuration.smallestScreenWidthDp < 600 &&
+        configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+}
+
+internal fun inlineRelativeTime(text: String, elapsedMillis: Long): String =
+    if (elapsedMillis < DateUtils.WEEK_IN_MILLIS) text.replaceFirstChar { it.lowercase() } else text
+
+internal fun shortElapsed(seconds: Long): String = when {
+    seconds < 60 -> "${seconds}s"
+    seconds < 3_600 -> "${seconds / 60}m"
+    seconds < 86_400 -> "${seconds / 3_600}h"
+    else -> "${seconds / 86_400}d"
+}
+
+internal fun compactPlaceName(name: String): String {
+    val parts = name.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
+    if (parts.size < 2) return name
+    if (parts.first().any { it.isDigit() }) parts.removeAt(0)
+    val cleaned = parts
+        .map { part -> part.split(" ").filterNot { isPostalCode(it) }.joinToString(" ").trim() }
+        .filter { it.isNotEmpty() }
+    return if (cleaned.isEmpty()) name else cleaned.joinToString(", ")
+}
+
+private fun isPostalCode(word: String): Boolean =
+    word.length >= 3 && word.any { it.isDigit() } && word.all { it.isLetterOrDigit() || it == '-' }
+
 internal fun headerSubtitle(spotForecast: SpotForecast): String {
     spotForecast.countryName?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
     if (!spotForecast.isCoordinateLocation) return ""
@@ -210,7 +316,37 @@ internal fun headerSubtitle(spotForecast: SpotForecast): String {
         .joinToString(" · ")
 }
 
-private fun localTimeZoneName(spotForecast: SpotForecast): String? {
-    val zone = spotForecast.tz?.takeIf { it.isNotBlank() }?.let { TimeZone.getTimeZone(it) } ?: return null
-    return zone.getDisplayName(zone.inDaylightTime(java.util.Date()), TimeZone.SHORT, Locale.getDefault())
+@Composable
+private fun ChangeHint(isPhone: Boolean) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("header", android.content.Context.MODE_PRIVATE) }
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (prefs.getBoolean("changeHintShown", false)) return@LaunchedEffect
+        prefs.edit().putBoolean("changeHintShown", true).apply()
+        delay(1_000)
+        visible = true
+        delay(4_000)
+        visible = false
+    }
+    if (visible) {
+        androidx.compose.ui.window.Popup(
+            alignment = Alignment.TopEnd,
+            offset = androidx.compose.ui.unit.IntOffset(0, with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.roundToPx() }),
+            onDismissRequest = { visible = false }
+        ) {
+            Surface(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.inverseSurface,
+                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                shadowElevation = 4.dp
+            ) {
+                Text(
+                    stringResource(if (isPhone) R.string.header_change_hint_phone else R.string.header_change_hint),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                )
+            }
+        }
+    }
 }

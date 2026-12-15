@@ -78,6 +78,7 @@ android {
 dependencies {
     implementation("org.forescoop.ventus:core")
     implementation("org.forescoop.ventus:openmeteo")
+    implementation("org.forescoop.ventus:metno")
     implementation(project(":ui"))
     implementation(libs.play.services.wearable)
     implementation(libs.kotlinx.coroutines.play.services)

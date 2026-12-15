@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.first
 import org.forescoop.ventus.data.local.PreferenceStore
 import org.forescoop.ventus.data.location.ForecastLocations
 import org.forescoop.ventus.ui.dashboard.SelectedCoordinate
+import org.forescoop.ventus.ui.search.LocationKeys
 import org.forescoop.ventus.ui.search.SavedLocation
 import org.forescoop.ventus.ui.search.SpotSearchViewModel
 
@@ -34,6 +35,13 @@ object ForecastSelection {
         return ForecastLocations.city(spotId)?.let { SelectedPlace(it.latitude, it.longitude, it.name, it.localizedRegion, spotId) }
     }
 
+    suspend fun savedPlaceDescription(store: PreferenceStore, latitude: Double, longitude: Double): String? {
+        val key = LocationKeys.coordinate(latitude, longitude)
+        return store.getString(SpotSearchViewModel.KEY_SAVED_LOCATIONS).first()?.let { raw ->
+            runCatching { gson.fromJson(raw, Array<SavedLocation>::class.java).toList() }.getOrNull()
+        }.orEmpty().firstOrNull { it.spotId == null && it.key == key }?.placeDescription?.takeIf { it.isNotBlank() }
+    }
+
     suspend fun knownSpotId(store: PreferenceStore, spotId: String?): String =
         spotId?.takeIf { spot(store, it) != null } ?: DEFAULT_SPOT
 
@@ -44,7 +52,7 @@ object ForecastSelection {
     suspend fun current(store: PreferenceStore): Pair<String, SelectedPlace?> {
         lastCoordinate(store)?.let {
             val id = ForecastLocations.coordinateId(it.latitude, it.longitude)
-            return id to SelectedPlace(it.latitude, it.longitude, it.name, null, id)
+            return id to SelectedPlace(it.latitude, it.longitude, it.name, it.country ?: savedPlaceDescription(store, it.latitude, it.longitude), id)
         }
         val stored = store.getString(KEY_LAST_SPOT).first()
         stored?.let { id -> spot(store, id)?.let { return id to it } }

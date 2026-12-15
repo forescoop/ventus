@@ -16,6 +16,7 @@
     <string name="wear_wind_unit">Wind unit</string>
     <string name="wear_temperature_unit">Temperature unit</string>
     <string name="wear_attribution">Weather data by Open-Meteo.com</string>
+    <string name="wear_attribution_metno">Data from MET Norway</string>
     <string name="wear_tile_label">Ventus wind</string>
     <string name="wear_tile_empty">Open Ventus to load the forecast</string>
     <string name="wear_tile_gusts">Gusts %1$s</string>
@@ -23,10 +24,33 @@
     <string name="wear_complication_temperature">Temperature</string>
     <string name="wear_complication_forecast">Forecast</string>
     <string name="wear_complication_wind_long">%1$s %2$s %3$s, gusts %4$s</string>
-    <string name="wear_also_apple">Also on iPhone, iPad, Mac and Apple Watch.</string>
     <string name="wear_independent">Ventus is an independently developed application and is not affiliated with or endorsed by Open-Meteo or its forecast model providers.</string>
     <string name="wear_tips">How to use Ventus</string>
     <string name="wear_tip_spots">Tap the pin to search spots or pick a saved one.</string>
     <string name="wear_tip_hours">Tap the clock for the next 24 hours.</string>
     <string name="wear_tip_tile">Add the Ventus tile to your tiles, and wind or temperature complications when you edit a watch face.</string>
+    <string name="wear_pressure_unit">Pressure unit</string>
+    <string name="wear_precipitation_unit">Rain unit</string>
+    <string name="wear_wave_unit">Wave unit</string>
+    <string name="wear_theme">Theme</string>
+    <string name="wear_theme_system">System</string>
+    <string name="wear_theme_liquid_glass">Liquid Glass</string>
+    <string name="wear_theme_ocean">Ocean</string>
+    <string name="wear_theme_forest">Forest</string>
+    <string name="wear_theme_sunset">Sunset</string>
+    <string name="wear_theme_arctic">Arctic</string>
+    <string name="wear_theme_lavender">Lavender</string>
+    <string name="wear_theme_desert">Desert</string>
+    <string name="wear_forecast_models">Forecast models</string>
+    <plurals name="wear_models_selected">
+        <item quantity="one">%1$d of %2$d selected</item>
+        <item quantity="other">%1$d of %2$d selected</item>
+    </plurals>
+    <string name="wear_forecast_providers">Forecast providers</string>
+    <string name="wear_at_least_one_provider">At least one stays on.</string>
+    <string name="wear_at_least_one_model">Select at least one model.</string>
+    <string name="wear_precipitation">Precipitation</string>
+    <string name="wear_pressure">Pressure</string>
+    <string name="wear_wave_height">Wave height</string>
+    <string name="wear_ventus_mix" translatable="false">Ventus Mix</string>
 </resources>

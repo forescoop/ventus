@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_rain_label">rain %1$.1f millimeters</string>
-    <string name="accessibility_temp_label">temperature %1$d degrees Celsius</string>
-    <string name="accessibility_wind_label">wind %1$d knots</string>
+    <string name="accessibility_rain_label">rain %1$s</string>
+    <string name="accessibility_temp_label">temperature %1$s</string>
+    <string name="accessibility_wind_label">wind %1$s</string>
     <string name="cant_reach_forecast_service">Can’t reach the forecast service</string>
     <string name="check_connection_try_again">Check your Wi-Fi or mobile data, then try again.</string>
     <string name="forecast_date_hour">Forecast date and hour</string>
@@ -22,7 +22,7 @@
     <string name="grid_column_a11y">%1$s: wind %2$s, gusts %3$s, temperature %4$s</string>
     <string name="grid_open_in_dashboard">Open in Dashboard</string>
     <string name="grid_select_hour">Select hour</string>
-    <string name="hours_suffix">" hs"</string>
+    <string name="hours_suffix">" h"</string>
     <string name="humidity">Humidity</string>
     <string name="next_hour">Next Hour</string>
     <string name="pressure">Pressure</string>
@@ -32,4 +32,5 @@
     <string name="temperature">Temperature</string>
     <string name="today">today</string>
     <string name="toggle_labels">Show or hide labels</string>
+    <string name="grid_compare_row">Compare %1$s</string>
 </resources>

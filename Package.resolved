@@ -1,5 +1,5 @@
 {
-  "originHash" : "faab92090fc9a54d9fd68860febf9512d9ba42b115144bd5f4ef21de6941c13c",
+  "originHash" : "3fc1c2081e0fc67a1ae6caeef8f4a1045390064356023efede72e8b288cbfa63",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -133,7 +133,16 @@
       "location" : "https://github.com/forescoop/ventus-core.git",
       "state" : {
         "branch" : "dev",
-        "revision" : "6d7af085943d4a2f5ff91fd2a0c33d078af8d4b9"
+        "revision" : "e669335209fed478f397dbd1203193da24b4ef76"
+      }
+    },
+    {
+      "identity" : "ventus-metno",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/forescoop/ventus-metno.git",
+      "state" : {
+        "branch" : "dev",
+        "revision" : "55d697cf93f67dea29fa3b221dcb364116b7ff21"
       }
     },
     {

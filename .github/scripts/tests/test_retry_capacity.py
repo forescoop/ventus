@@ -25,6 +25,10 @@ class DecideTests(unittest.TestCase):
     def test_failure_without_annotations_is_not_capacity(self):
         self.assertEqual(retry.decide(1, [("Build iOS", [])])[0], "skip")
 
+    def test_never_retries_runs_cancelled_by_a_newer_push(self):
+        superseded = ["Canceling since a higher priority waiting request for ci-refs/heads/x exists"]
+        self.assertEqual(retry.decide(1, [("Tests", superseded)])[0], "skip")
+
     def test_stops_after_three_retries(self):
         self.assertEqual(retry.decide(3, [("Build iOS", NO_RUNNER)])[0], "retry")
         self.assertEqual(retry.decide(4, [("Build iOS", NO_RUNNER)])[0], "give-up")

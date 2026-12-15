@@ -15,27 +15,31 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 object ForecastDateFormatter {
-    fun formatHour(context: Context, date: Date?, timeZone: String? = null): String {
+    fun formatHour(context: Context, date: Date?, timeZone: String? = null): String =
+        formatHour(date, timeZone, DateFormat.is24HourFormat(context))
+
+    fun formatHour(date: Date?, timeZone: String?, use24Hour: Boolean): String {
         if (date == null) return "--"
-        val tz = if (timeZone != null) TimeZone.getTimeZone(timeZone) else TimeZone.getDefault()
-        
-        val calendar = Calendar.getInstance(tz).apply { time = date }
-        val is24Hour = DateFormat.is24HourFormat(context)
-        val hasMinutes = calendar.get(Calendar.MINUTE) != 0
-        
-        val pattern = when {
-            is24Hour && hasMinutes -> "H:mm"
-            is24Hour -> "H"
-            !is24Hour && hasMinutes -> "h:mm a"
-            else -> "h a"
-        }
-        
-        val sdf = SimpleDateFormat(pattern, Locale.getDefault())
-        sdf.timeZone = tz
-        val formatted = sdf.format(date)
-        
-        return if (is24Hour && !hasMinutes) formatted + "h" else formatted
+        return ClockFormat.formatHour(date, zone(timeZone), use24Hour)
     }
+
+    fun formatTime(date: Date?, timeZone: String?, use24Hour: Boolean): String {
+        if (date == null) return "--"
+        return ClockFormat.format(date, zone(timeZone), use24Hour, minutes = true)
+    }
+
+    fun zoneLabel(timeZone: String?, at: Date = Date()): String? {
+        val id = timeZone?.takeIf { it.isNotBlank() } ?: return null
+        val minutes = TimeZone.getTimeZone(id).getOffset(at.time) / 60_000
+        if (minutes == 0) return "GMT"
+        val sign = if (minutes < 0) "-" else "+"
+        val hours = kotlin.math.abs(minutes) / 60
+        val rest = kotlin.math.abs(minutes) % 60
+        return "GMT$sign$hours" + if (rest > 0) String.format(Locale.US, ":%02d", rest) else ""
+    }
+
+    private fun zone(timeZone: String?): TimeZone =
+        if (timeZone != null) TimeZone.getTimeZone(timeZone) else TimeZone.getDefault()
 
     fun formatDay(date: Date?, timeZone: String? = null): String {
         if (date == null) return ""

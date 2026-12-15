@@ -1,5 +1,7 @@
 package org.forescoop.ventus.ui.forecast
 
+import org.forescoop.ventus.ui.common.ForecastDateFormatter
+
 import org.forescoop.ventus.data.provider.ForecastModelSelection
 import org.forescoop.ventus.ui.R as UiR
 import androidx.compose.foundation.horizontalScroll
@@ -58,6 +60,8 @@ fun ForecastGridScreen(
     onNavigateBack: () -> Unit,
     lastUpdatedAt: Long? = null,
     onRefresh: () -> Unit = {},
+    isUpdating: Boolean = false,
+    onStopUpdating: (() -> Unit)? = null,
     selectedHour: String? = null,
     onSelectHour: (String) -> Unit = {},
     onOpenHourInDashboard: (String) -> Unit = {},
@@ -93,14 +97,34 @@ fun ForecastGridScreen(
     val listState = rememberLazyListState()
     val activeHour = selectedHour ?: spotForecast.currentForecastHour
     val columnWidth = GridColumnWidth * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.7f)
-    var isComparing by rememberSaveable { mutableStateOf(false) }
+    var compareLevel by rememberSaveable { mutableStateOf(0) }
+    var pickedRows by rememberSaveable { mutableStateOf(listOf<String>()) }
     val comparisonSources = remember(spotForecast) {
         spotForecast.forecasts.filter { it.model != org.forescoop.ventus.data.model.MIX_MODEL_ID && it.info != null }
     }
-    val comparing = isComparing && comparisonSources.size > 1
+    val comparing = compareLevel > 0 && comparisonSources.size > 1
+    val comparedRows = if (compareLevel == 2) CompareRowIds else pickedRows.toSet()
+    val gridContext = LocalContext.current
+    fun setCompareLevel(level: Int) {
+        compareLevel = level
+        pickedRows = if (level == 2) CompareRowIds.toList() else emptyList()
+        if (level == 1) {
+            val prefs = gridContext.getSharedPreferences("grid", android.content.Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("compareHintShown", false)) {
+                prefs.edit().putBoolean("compareHintShown", true).apply()
+                android.widget.Toast.makeText(gridContext, gridContext.getString(R.string.grid_compare_hint), android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+    fun toggleRow(id: String) {
+        val current = comparedRows
+        pickedRows = (if (id in current) current - id else current + id).toList()
+        if (compareLevel == 2) compareLevel = 1
+    }
+    fun rowCompare(id: String): Boolean? = if (comparing) id in comparedRows else null
     LaunchedEffect(spotForecast.idSpot, hours.size) {
         val index = hours.indexOfFirst { it is GridHour.Forecast && it.hour == activeHour }
-        if (index > 0) listState.scrollToItem(index)
+        if (index > 0) listState.scrollToItem(index - 1)
     }
     LaunchedEffect(activeHour) {
         val index = hours.indexOfFirst { it is GridHour.Forecast && it.hour == activeHour }
@@ -138,15 +162,32 @@ fun ForecastGridScreen(
         modifier = Modifier
             .fillMaxSize()
             .forecastAccessibilityContainer(
-                label = ForecastAccessibility.summary(LocalContext.current, spotForecast, null),
+                label = ForecastAccessibility.summary(LocalContext.current, spotForecast, null, tempUnit, windUnit, precipUnit),
                 hint = "",
                 identifier = "forecast_grid_root"
             ),
         color = MaterialTheme.colorScheme.background
     ) {
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            val headerInline = org.forescoop.ventus.ui.dashboard.isPhoneLandscapeLayout()
             VentusTopBar(
                 currentRoute = "grid",
+                center = if (headerInline) {
+                    {
+                        org.forescoop.ventus.ui.dashboard.ForecastContextHeader(
+                            spotForecast = spotForecast,
+                            lastUpdatedAt = lastUpdatedAt,
+                            onSelectLocation = onNavigateToSearch,
+                            isUpdating = isUpdating,
+                            onStopUpdating = onStopUpdating,
+                            inline = true
+                        )
+                    }
+                } else null,
+                onRefresh = onRefresh,
+                onOpenModels = onOpenModels,
+                compareLevel = if (comparisonSources.size > 1) compareLevel else null,
+                onSetCompareLevel = ::setCompareLevel,
                 onNavigateToDashboard = onNavigateToDashboard,
                 onNavigateToGrid = onNavigateToGrid,
                 onNavigateToGraph = onNavigateToGraph,
@@ -161,21 +202,31 @@ fun ForecastGridScreen(
                 },
             )
             
-            org.forescoop.ventus.ui.dashboard.ForecastContextHeader(
+            if (!headerInline) org.forescoop.ventus.ui.dashboard.ForecastContextHeader(
                 spotForecast = spotForecast,
                 lastUpdatedAt = lastUpdatedAt,
                 onSelectLocation = onNavigateToSearch,
-                onRefresh = onRefresh,
-                onOpenModels = onOpenModels
+                isUpdating = isUpdating,
+                onStopUpdating = onStopUpdating
             )
-            GridModelBar(
-                models = availableModels,
-                selectedIds = selectedModelIds,
-                isComparing = comparing,
-                canCompare = comparisonSources.size > 1,
-                onSelectionChange = onModelSelectionChange,
-                onToggleCompare = { isComparing = !isComparing }
-            )
+            val configuration = LocalConfiguration.current
+            val isPhoneLandscape = configuration.smallestScreenWidthDp < 600 &&
+                configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            var modelBarWasVisible by rememberSaveable { mutableStateOf(!isPhoneLandscape) }
+            val modelBarState = remember { androidx.compose.animation.core.MutableTransitionState(modelBarWasVisible) }
+            modelBarState.targetState = !isPhoneLandscape
+            LaunchedEffect(isPhoneLandscape) { modelBarWasVisible = !isPhoneLandscape }
+            androidx.compose.animation.AnimatedVisibility(
+                visibleState = modelBarState,
+                enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
+            ) {
+                GridModelBar(
+                    models = availableModels,
+                    selectedIds = selectedModelIds,
+                    onSelectionChange = onModelSelectionChange
+                )
+            }
 
             val isTablet = LocalConfiguration.current.smallestScreenWidthDp >= 600
             val labelColumnWidth by animateDpAsState(
@@ -193,23 +244,24 @@ fun ForecastGridScreen(
                 ) {
                     GridLabel(
                         text = stringResource(R.string.hour), 
+                        unit = remember(spotForecast.tz) { ForecastDateFormatter.zoneLabel(spotForecast.tz) },
                         isHeader = true, 
                         isExpanded = isLabelsExpanded,
                         onToggleExpand = { viewModel.toggleLabelsExpanded() }
                     )
-                    GridLabel(stringResource(R.string.wind_speed), icon = Icons.Outlined.Air, unit = windUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleWindUnit() })
-                    if (comparing) GridSourceLabels(comparisonSources, isLabelsExpanded)
-                    GridLabel(stringResource(R.string.wind_gusts), icon = Icons.Outlined.WindPower, unit = windUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleWindUnit() })
-                    if (comparing) GridSourceLabels(comparisonSources, isLabelsExpanded)
+                    GridLabel(stringResource(R.string.wind_speed), icon = Icons.Outlined.Air, unit = windUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleWindUnit() }, isComparing = rowCompare("wind"), onToggleCompare = { toggleRow("wind") })
+                    if (comparing && "wind" in comparedRows) GridSourceLabels(comparisonSources, isLabelsExpanded)
+                    GridLabel(stringResource(R.string.wind_gusts), icon = Icons.Outlined.WindPower, unit = windUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleWindUnit() }, isComparing = rowCompare("gusts"), onToggleCompare = { toggleRow("gusts") })
+                    if (comparing && "gusts" in comparedRows) GridSourceLabels(comparisonSources, isLabelsExpanded)
                     GridLabel(stringResource(R.string.wind_direction), icon = Icons.Outlined.Explore, isExpanded = isLabelsExpanded)
-                    GridLabel(stringResource(UiR.string.temperature), icon = Icons.Outlined.DeviceThermostat, unit = tempUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleTempUnit() })
-                    if (comparing) GridSourceLabels(comparisonSources, isLabelsExpanded)
+                    GridLabel(stringResource(UiR.string.temperature), icon = Icons.Outlined.DeviceThermostat, unit = tempUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleTempUnit() }, isComparing = rowCompare("temp"), onToggleCompare = { toggleRow("temp") })
+                    if (comparing && "temp" in comparedRows) GridSourceLabels(comparisonSources, isLabelsExpanded)
                     GridLabel(stringResource(R.string.real_temperature), icon = Icons.Outlined.DeviceThermostat, unit = tempUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleTempUnit() })
                     GridLabel(stringResource(R.string.wind_chill), icon = Icons.Outlined.AcUnit, unit = tempUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleTempUnit() })
                     GridLabel(stringResource(R.string.freezing_level), icon = Icons.Outlined.Landscape, unit = freezingLevelUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleFreezingLevelUnit() })
                     GridLabel(stringResource(R.string.cloud_cover), icon = Icons.Outlined.Cloud, unit = "%", isExpanded = isLabelsExpanded)
-                    GridLabel(stringResource(R.string.precipitation), icon = Icons.Outlined.BeachAccess, unit = precipUnit.label + "/1h", isExpanded = isLabelsExpanded, onClick = { viewModel.togglePrecipUnit() })
-                    if (comparing) GridSourceLabels(comparisonSources, isLabelsExpanded)
+                    GridLabel(stringResource(R.string.precipitation), icon = Icons.Outlined.BeachAccess, unit = precipUnit.label + "/1h", isExpanded = isLabelsExpanded, onClick = { viewModel.togglePrecipUnit() }, isComparing = rowCompare("precip"), onToggleCompare = { toggleRow("precip") })
+                    if (comparing && "precip" in comparedRows) GridSourceLabels(comparisonSources, isLabelsExpanded)
                     GridLabel(stringResource(UiR.string.pressure), icon = Icons.Outlined.Compress, unit = pressureUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.togglePressureUnit() })
                     GridLabel(stringResource(UiR.string.humidity), icon = Icons.Outlined.WaterDrop, unit = "%", isExpanded = isLabelsExpanded)
                     if (hasWaveData) {
@@ -229,6 +281,7 @@ fun ForecastGridScreen(
                                 isSelected = hour is GridHour.Forecast && hour.hour == activeHour,
                                 isFirstOfDay = hour.id in firstHoursOfDay,
                                 comparisonSources = if (comparing) comparisonSources else emptyList(),
+                                comparedRows = comparedRows,
                                 columnWidth = columnWidth,
                                 onSelect = {
                                     val target = when (hour) {
@@ -251,10 +304,7 @@ fun ForecastGridScreen(
 private fun GridModelBar(
     models: List<org.forescoop.ventus.data.model.ForecastModel>,
     selectedIds: Set<String>,
-    isComparing: Boolean,
-    canCompare: Boolean,
-    onSelectionChange: (Set<String>) -> Unit,
-    onToggleCompare: () -> Unit
+    onSelectionChange: (Set<String>) -> Unit
 ) {
     if (models.size < 2) return
     val allIds = models.mapNotNull { it.model }.toSet()
@@ -267,14 +317,6 @@ private fun GridModelBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (canCompare) {
-            androidx.compose.material3.FilterChip(
-                selected = isComparing,
-                onClick = onToggleCompare,
-                label = { Text(stringResource(R.string.compare_models)) },
-                leadingIcon = { Icon(Icons.Outlined.Layers, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-        }
         models.forEach { model ->
             val id = model.model ?: return@forEach
             val isOn = id in effective
@@ -295,3 +337,5 @@ private fun GridModelBar(
         }
     }
 }
+
+private val CompareRowIds = setOf("wind", "gusts", "temp", "precip")

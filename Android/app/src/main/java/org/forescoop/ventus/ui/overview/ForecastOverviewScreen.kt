@@ -69,6 +69,7 @@ import org.forescoop.ventus.ui.common.WeatherColorScale
 import org.forescoop.ventus.ui.common.WindSpeedUnit
 import org.forescoop.ventus.ui.common.conditionImageVector
 import org.forescoop.ventus.ui.common.formatWindDirection
+import org.forescoop.ventus.ui.common.use24HourClock
 import org.forescoop.ventus.ui.dashboard.ForecastContextHeader
 import org.forescoop.ventus.ui.dashboard.parseMarkdown
 import org.forescoop.ventus.ui.theme.VentusShapes
@@ -128,6 +129,8 @@ fun ForecastOverviewScreen(
     units: OverviewUnits,
     lastUpdatedAt: Long?,
     onRefresh: () -> Unit,
+    isUpdating: Boolean = false,
+    onStopUpdating: (() -> Unit)? = null,
     onNavigateToDashboard: () -> Unit,
     onNavigateToGrid: () -> Unit,
     onNavigateToGraph: () -> Unit,
@@ -137,8 +140,23 @@ fun ForecastOverviewScreen(
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            val headerInline = org.forescoop.ventus.ui.dashboard.isPhoneLandscapeLayout()
             VentusTopBar(
                 currentRoute = "overview",
+                center = if (headerInline) {
+                    {
+                        ForecastContextHeader(
+                            spotForecast = spotForecast,
+                            lastUpdatedAt = lastUpdatedAt,
+                            onSelectLocation = onNavigateToSearch,
+                            isUpdating = isUpdating,
+                            onStopUpdating = onStopUpdating,
+                            inline = true
+                        )
+                    }
+                } else null,
+                onRefresh = onRefresh,
+                onOpenModels = onOpenModels,
                 onNavigateToDashboard = onNavigateToDashboard,
                 onNavigateToGrid = onNavigateToGrid,
                 onNavigateToGraph = onNavigateToGraph,
@@ -153,12 +171,12 @@ fun ForecastOverviewScreen(
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                 ) {
-                    ForecastContextHeader(
+                    if (!headerInline) ForecastContextHeader(
                         spotForecast = spotForecast,
                         lastUpdatedAt = lastUpdatedAt,
                         onSelectLocation = onNavigateToSearch,
-                        onRefresh = onRefresh,
-                        onOpenModels = onOpenModels
+                        isUpdating = isUpdating,
+                        onStopUpdating = onStopUpdating
                     )
                     OverviewContent(spotForecast, summary, units)
                 }
@@ -233,7 +251,7 @@ private fun HourlySection(spotForecast: SpotForecast, units: OverviewUnits) {
     val locale = Locale.getDefault()
     SectionTitle(Icons.Outlined.Schedule, stringResource(R.string.overview_hourly), pluralStringResource(R.plurals.overview_hours_count, hours.size, hours.size))
     val labels = listOf(
-        "",
+        ForecastDateFormatter.zoneLabel(spotForecast.tz).orEmpty(),
         "",
         stringResource(R.string.overview_row_temp, units.temperature.label),
         stringResource(R.string.overview_row_wind, units.wind.label),
@@ -260,13 +278,13 @@ private fun HourlySection(spotForecast: SpotForecast, units: OverviewUnits) {
                 val direction = weather.windDirection(h)
                 val freezing = weather.freezingLevelHeightInMeters(h)
                 val precip = weather.precipitation(h) ?: weather.precipitation1(h)
-                val timeLabel = if (isNow) nowLabel else ForecastDateFormatter.formatHour(context, spotForecast.forecastDate(h), spotForecast.tz)
+                val timeLabel = if (isNow) nowLabel else ForecastDateFormatter.formatHour(spotForecast.forecastDate(h), spotForecast.tz, use24HourClock())
                 val cells = listOf(
-                    temp?.let { "${Temperature(it).value(units.temperature).roundToInt()}°" } ?: "—",
-                    wind?.let { "${Knots(it).value(units.wind).roundToInt()}" } ?: "—",
-                    gust?.let { "${Knots(it).value(units.wind).roundToInt()}" } ?: "—",
-                    formatWindDirection(direction, false),
-                    freezing?.let { String.format(locale, "%,d", FreezingLevel(it).value(units.freezingLevel).roundToInt()) } ?: "—",
+                    temp?.let { "${Temperature(it).value(units.temperature).roundToInt()}°" } ?: "",
+                    wind?.let { "${Knots(it).value(units.wind).roundToInt()}" } ?: "",
+                    gust?.let { "${Knots(it).value(units.wind).roundToInt()}" } ?: "",
+                    direction?.let { formatWindDirection(it, false) } ?: "",
+                    freezing?.let { String.format(locale, "%,d", FreezingLevel(it).value(units.freezingLevel).roundToInt()) } ?: "",
                     precip?.takeIf { it > 0 }?.let { String.format(locale, "%.1f", Precipitation(it).value(units.precipitation)) } ?: ""
                 )
                 Column(

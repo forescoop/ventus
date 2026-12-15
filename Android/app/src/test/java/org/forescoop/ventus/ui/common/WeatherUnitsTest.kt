@@ -19,7 +19,7 @@ class WeatherUnitsTest {
         assertEquals("0.5 m/s", formatDashboardWindSpeed(1.0, WindSpeedUnit.METERS_PER_SECOND, Locale.US))
         assertEquals("0,5 m/s", formatDashboardWindSpeed(1.0, WindSpeedUnit.METERS_PER_SECOND, Locale.GERMANY))
         assertEquals("1 Bft", formatDashboardWindSpeed(1.0, WindSpeedUnit.BEAUFORT, Locale.US))
-        assertEquals("—", formatDashboardWindSpeed(null, WindSpeedUnit.KNOTS, Locale.US))
+        assertEquals("", formatDashboardWindSpeed(null, WindSpeedUnit.KNOTS, Locale.US))
     }
     @Test
     fun windSpeedConversionsAndBeaufortBoundaries() {

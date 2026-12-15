@@ -133,7 +133,16 @@
       "location" : "https://github.com/forescoop/ventus-core.git",
       "state" : {
         "branch" : "dev",
-        "revision" : "6d7af085943d4a2f5ff91fd2a0c33d078af8d4b9"
+        "revision" : "e669335209fed478f397dbd1203193da24b4ef76"
+      }
+    },
+    {
+      "identity" : "ventus-metno",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/forescoop/ventus-metno.git",
+      "state" : {
+        "branch" : "dev",
+        "revision" : "55d697cf93f67dea29fa3b221dcb364116b7ff21"
       }
     },
     {

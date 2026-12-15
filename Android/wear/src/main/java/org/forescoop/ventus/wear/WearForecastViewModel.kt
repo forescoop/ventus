@@ -12,7 +12,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.forescoop.ventus.data.model.SpotForecast
+import org.forescoop.ventus.data.provider.ForecastProvider
+import org.forescoop.ventus.ui.common.PrecipitationUnit
+import org.forescoop.ventus.ui.common.PressureUnit
 import org.forescoop.ventus.ui.common.TemperatureUnit
+import org.forescoop.ventus.ui.common.WaveHeightUnit
 import org.forescoop.ventus.ui.common.WindSpeedUnit
 
 data class WearUiState(
@@ -24,10 +28,20 @@ data class WearUiState(
     val selectedHour: String? = null,
     val windUnit: WindSpeedUnit = WindSpeedUnit.KNOTS,
     val temperatureUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
+    val pressureUnit: PressureUnit = PressureUnit.HECTOPASCALS,
+    val precipitationUnit: PrecipitationUnit = PrecipitationUnit.MILLIMETERS,
+    val waveUnit: WaveHeightUnit = WaveHeightUnit.METERS,
+    val palette: WearPalette = WearPalette.System,
+    val providers: List<ForecastProvider> = emptyList(),
+    val disabledProviderIds: Set<String> = emptySet(),
+    val modelIds: Set<String> = emptySet(),
     val searchResults: List<WearSpot>? = null,
     val searching: Boolean = false,
 ) {
     val selectedSpot: WearSpot? get() = spots.firstOrNull { it.id == selectedId }
+    val provider: ForecastProvider get() = WearProviders.provider(providers, disabledProviderIds)
+    val enabledProviderIds: Set<String> get() = WearProviders.enabled(providers, disabledProviderIds).map { it.id }.toSet()
+    val selectedModelIds: List<String> get() = WearProviders.selectedModels(modelIds, provider)
     val title: String get() = forecast?.locationDisplayName()?.takeIf { forecast.idSpot == selectedId && it.isNotBlank() } ?: selectedSpot?.name?.takeIf { it.isNotBlank() } ?: "#$selectedId"
 }
 
@@ -41,7 +55,14 @@ class WearForecastViewModel(application: Application) : AndroidViewModel(applica
             spots = store.spots,
             selectedId = store.selectedId,
             windUnit = store.windUnit,
-            temperatureUnit = store.temperatureUnit
+            temperatureUnit = store.temperatureUnit,
+            pressureUnit = store.pressureUnit,
+            precipitationUnit = store.precipitationUnit,
+            waveUnit = store.waveUnit,
+            palette = store.palette,
+            providers = WearForecastSource.providers,
+            disabledProviderIds = store.disabledProviderIds,
+            modelIds = store.modelIds
         )
     )
     val state: StateFlow<WearUiState> = _state
@@ -87,7 +108,7 @@ class WearForecastViewModel(application: Application) : AndroidViewModel(applica
             WearSurfaces.requestUpdate(context)
             return
         }
-        WearForecastSource.save(context, WearSnapshot.from(entry.forecast, spotId, entry.fetchedAtMillis))
+        WearForecastSource.save(context, WearSnapshot.from(entry.forecast, spotId, android.text.format.DateFormat.is24HourFormat(context), entry.fetchedAtMillis))
     }
 
     fun selectHour(hour: String?) {
@@ -118,7 +139,7 @@ class WearForecastViewModel(application: Application) : AndroidViewModel(applica
         viewModelScope.launch {
             _state.update { it.copy(searching = true, searchResults = null) }
             val results = try {
-                WearForecastSource.searchPlaces(text)
+                WearForecastSource.searchPlaces(getApplication(), text)
                     .map { place -> WearSpot(ForecastLocations.coordinateId(place.latitude, place.longitude), listOfNotNull(place.name, place.country).distinct().joinToString(", ")) }
                     .distinctBy { it.id }
             } catch (e: CancellationException) {
@@ -146,6 +167,59 @@ class WearForecastViewModel(application: Application) : AndroidViewModel(applica
         store.temperatureUnit = next
         _state.update { it.copy(temperatureUnit = next) }
         WearSurfaces.requestUpdate(getApplication())
+    }
+
+    fun cyclePressureUnit() {
+        val next = _state.value.pressureUnit.next()
+        store.pressureUnit = next
+        _state.update { it.copy(pressureUnit = next) }
+    }
+
+    fun cyclePrecipitationUnit() {
+        val next = _state.value.precipitationUnit.next()
+        store.precipitationUnit = next
+        _state.update { it.copy(precipitationUnit = next) }
+    }
+
+    fun cycleWaveUnit() {
+        val next = _state.value.waveUnit.next()
+        store.waveUnit = next
+        _state.update { it.copy(waveUnit = next) }
+    }
+
+    fun selectPalette(palette: WearPalette) {
+        store.palette = palette
+        _state.update { it.copy(palette = palette) }
+    }
+
+    fun toggleProvider(id: String) {
+        val current = _state.value
+        val next = WearProviders.toggled(id, current.providers, current.disabledProviderIds)
+        if (next == current.disabledProviderIds) return
+        store.disabledProviderIds = next
+        _state.update { it.copy(disabledProviderIds = next) }
+        reloadForSources()
+    }
+
+    fun toggleModel(id: String) {
+        val current = _state.value
+        val next = WearProviders.toggledModel(id, current.modelIds, current.provider)
+        if (WearProviders.selectedModels(next, current.provider) == current.selectedModelIds) {
+            if (next != current.modelIds) {
+                store.modelIds = next
+                _state.update { it.copy(modelIds = next) }
+            }
+            return
+        }
+        store.modelIds = next
+        _state.update { it.copy(modelIds = next) }
+        reloadForSources()
+    }
+
+    private fun reloadForSources() {
+        cache.clear()
+        _state.update { it.copy(forecast = null, selectedHour = null) }
+        load(force = true)
     }
 
     private fun rememberName(spotId: String, name: String) {

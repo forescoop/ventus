@@ -4,8 +4,6 @@
     <string name="forecast_hours">Vorhersagestunden</string>
     <string name="every_x_hours">Alle %1$d Stunden</string>
     <string name="forecast_hours_footer">Wie viele Stunden zwischen Vorhersagespalten und Stundenauswahl liegen, in der ganzen App und auf anderen Geräten.</string>
-    <string name="animations">Animationen</string>
-    <string name="weather_background">Wetterhintergrund</string>
     <string name="appearance">Erscheinungsbild</string>
     <string name="appearance_footer">System folgt der Hell/Dunkel-Einstellung dieses Geräts.</string>
     <string name="theme_footer">Themen ändern Farben und Schriftdesign, ohne die Textgröße zu ändern. \"Systemstandard\" folgt dem aktuellen Erscheinungsbild des Geräts.</string>
@@ -81,11 +79,10 @@
     <string name="dark">Dunkel</string>
 
     <string name="none">Keine</string>
-    <string name="native_anim">Nativ</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="ocean">Ozean</string>
     <string name="forest">Wald</string>
-    <string name="sunset">Sonnenuntergang</string>
+    <string name="sunset">Sonnen\u00ADuntergang</string>
     <string name="arctic">Arktis</string>
     <string name="lavender">Lavendel</string>
     <string name="desert">Wüste</string>
@@ -122,17 +119,17 @@
     <string name="about_launch_video_author">Video von Marek Piwnicki auf Pexels</string>
     <string name="about_launch_video_thanks">Danke an Marek Piwnicki für dieses kostenlose Video aus Patagonien.</string>
     <string name="header_updated">Aktualisiert %1$s</string>
+    <string name="header_updated_short">Aktualisiert vor %1$s</string>
     <string name="header_just_now">gerade eben</string>
-    <string name="header_local_time">Ortszeit · %1$s</string>
     <string name="header_show_on_map">%1$s auf der Karte zeigen</string>
     <string name="forecast_single_time">Ein Vorhersagezeitpunkt</string>
-    <string name="sunrise">Sonnenaufgang</string>
-    <string name="moonrise">Mondaufgang</string>
-    <string name="moonset">Monduntergang</string>
+    <string name="sunrise">Sonnen\u00ADaufgang</string>
+    <string name="moonrise">Mond\u00ADaufgang</string>
+    <string name="moonset">Mond\u00ADuntergang</string>
     <string name="feels_like">Gefühlt</string>
     <string name="daily_low_high">Tagestief %1$s, Tageshoch %2$s</string>
     <string name="precipitation_agreement">%1$d%% der Modelle erwarten Regen</string>
-    <string name="relative_humidity">Luftfeuchtigkeit</string>
+    <string name="relative_humidity">Luft\u00ADfeuchtigkeit</string>
     <string name="sea_level_pressure">Druck</string>
     <string name="cloud_high_short">Hoch</string>
     <string name="cloud_mid_short">Mittel</string>
@@ -144,6 +141,7 @@
     <string name="models_select_all">Alle auswählen</string>
     <string name="models_deselect_all">Alle abwählen</string>
     <string name="models_resolution">Auflösung %1$s</string>
+    <string name="models_no_data_here">Dieses Modell hat gerade keine Vorhersage für diesen Ort.</string>
     <string name="models_reset_defaults">Auf Standard zurücksetzen</string>
     <string name="models_select_one">Wähle mindestens ein Modell.</string>
     <string name="models_tap_done">Tippe auf Fertig, um die Vorhersage zu aktualisieren.</string>
@@ -189,8 +187,6 @@
     <string name="help_graph_detail">Verfolge Wind, Böen, Wolken, Temperatur, Regen und Wellen im Zeitverlauf. Tippe auf einen Legendeneintrag, um ihn ein- oder auszublenden, halte ihn gedrückt, um nur diese Ebene zu zeigen, und tippe auf das Diagramm, um die Werte dieser Stunde zu sehen.</string>
     <string name="help_appearance_detail">Wähle in den Einstellungen System, Hell oder Dunkel sowie ein Farbthema, das Palette und Schrift ändert.</string>
     <string name="app_name">Ventus</string>
-    <string name="metal">Metal</string>
-    <string name="spritekit">SpriteKit</string>
     <string name="current_location">Aktueller Standort</string>
     <string name="graph_unavailable">Diagramm nicht verfügbar</string>
     <string name="clear_search">Suche löschen</string>
@@ -244,7 +240,6 @@
     <string name="settings_layout">Layout</string>
     <string name="settings_layout_footer">Wähle die Standarddarstellung für Vorhersagen auf diesem Gerät.</string>
     <string name="settings_hourly">Stündlich</string>
-    <string name="settings_animations_footer">Die ausgewählte Animation wird auf diesem Gerät als Vorhersagehintergrund verwendet.</string>
     <string name="settings_display">Anzeige</string>
     <string name="settings_astronomy">Astronomie</string>
     <string name="settings_astronomy_footer">Mondphasen, Beleuchtung, Mondaufgang und Monduntergang in allen Vorhersagen anzeigen.</string>
@@ -292,7 +287,7 @@
     <string name="picker_done">Fertig</string>
     <string name="picker_cancel">Abbrechen</string>
     <string name="picker_save_map_location">Auch in Kartenorten speichern</string>
-    <string name="picker_save_map_location_footnote">Sieh dir die Vorhersage an, ohne den Ort zu speichern, oder behalte ihn in deinen Kartenorten.</string>
+    <string name="picker_save_map_location_footnote">Standardmäßig an. Schalte es aus, um diese Vorhersage anzusehen, ohne den Ort zu speichern.</string>
     <string name="picker_manage_locations">Standorte verwalten</string>
     <string name="picker_rename_location">Standort umbenennen</string>
     <string name="picker_location_name">Standortname</string>
@@ -307,7 +302,7 @@
     </plurals>
     <string name="help_compare_title">Vergleichen, bevor du dich auf eine Vorhersage verlässt</string>
     <string name="help_compare_detail">Verwende in der Tabelle „Modelle vergleichen“, um die Quellwerte zeilenweise anzuzeigen.</string>
-    <string name="help_models_choose_grid">In der Tabelle kannst du Modelle in der Liste unter den Stunden ein- und ausschalten, zurücksetzen und vergleichen.</string>
+    <string name="help_models_choose_grid">In der Tabelle kannst du Modelle in der Leiste über den Stunden ein- und ausschalten oder zurücksetzen. Vergleiche sie mit der Ebenen-Taste in der oberen Leiste.</string>
     <string name="help_overview_detail">Zeigt dasselbe große Layout wie das Home-Bildschirm-Widget, mit einer geschriebenen Analyse der aktuellen Bedingungen und der kommenden Tage — mit Hinweisen auf starken Wind und Windchill, Vereisungsgefahr, anhaltenden Regen oder Schnee, Temperaturextreme und Dünung, wenn relevant.</string>
     <string name="help_forecast_models_detail">Ventus kombiniert die gewählten Modelle zu einer Vorhersage. Tippe auf Vorhersagemodelle, um die Quellen zu ändern.</string>
     <string name="help_maps_title">Karten und gespeicherte Orte</string>
@@ -322,11 +317,9 @@
     <string name="settings_rain_mix_median">Median der Modelle</string>
     <string name="settings_rain_mix_average">Durchschnitt der Modelle</string>
     <string name="settings_rain_footer">Die Modellübereinstimmung für Regen ist der Anteil der ausgewählten Modelle, die in dieser Stunde mindestens 0,1 mm vorhersagen. Sie ist keine offizielle Regenwahrscheinlichkeit. Der Median ignoriert Regen, den nur ein oder zwei Modelle vorhersagen; der Durchschnitt zählt jedes Modell gleich. ≤ kennzeichnet Regen, den nur einige Modelle vorhersagen.</string>
+    <string name="settings_forecast_providers">Vorhersagequellen</string>
+    <string name="settings_forecast_providers_footer">Schalte eine Quelle aus, um ihre Modelle aus den Vorhersagemodellen und der Vorhersage zu entfernen. Mindestens eine bleibt aktiv.</string>
     <string name="precipitation_agreement_short">%1$d%% der Modelle</string>
-    <string name="help_also_apple_title">Auch für Apple-Geräte</string>
-    <string name="help_also_apple_detail">Ventus gibt es auch für iPhone, iPad, Mac und Apple Watch, mit denselben Vorhersageansichten.</string>
-    <string name="about_also_apple">iPhone, iPad, Mac und Apple Watch.</string>
-    <string name="store_app_store">Laden im App Store</string>
     <string name="about_data_sources">Datenquellen</string>
     <string name="about_powered_by">Wetterdaten von Open-Meteo.com</string>
     <string name="about_data_detail">Die Vorhersagen stammen aus numerischen Wettermodellen nationaler Wetterdienste und anderer Anbieter, etwa NOAA, ECMWF, DWD, Environment and Climate Change Canada, Météo-France, UK Met Office und JMA, bereitgestellt von Open-Meteo.com unter der Lizenz CC BY 4.0. Wellen stammen aus den Meeresmodellen von Open-Meteo. Tabelle und Modelle vergleichen nennen das Modell hinter jeder Vorhersage. Ventus Mix wird von Ventus als gleichgewichteter Durchschnitt dieser Modelle berechnet.</string>
@@ -334,8 +327,8 @@
     <string name="about_license">Die MIT-Lizenz gilt nur für die Ventus-Software, nicht für Wetterdaten oder Marken Dritter.</string>
     <string name="about_website">Ventus-Website</string>
     <string name="help_open_website">Ventus-Website öffnen</string>
-    <string name="guide_title">Ventus-Leitfaden</string>
-    <string name="guide_open">Ventus-Leitfaden öffnen</string>
+    <string name="guide_title">Leitfaden</string>
+    <string name="guide_open">Leitfaden öffnen</string>
     <string name="guide_open_hint">Illustrierte Kapitel für jeden Bildschirm</string>
     <string name="guide_chapter_of">Kapitel %1$d von %2$d</string>
     <string name="guide_previous">Vorheriges Kapitel</string>
@@ -395,7 +388,7 @@
     <string name="guide_grid_3_title">Farben und Einheiten</string>
     <string name="guide_grid_3_detail">Kräftigere Farben bedeuten stärkeren Wind, mehr Regen oder höhere Temperaturen. Tippe auf eine Zeilenbeschriftung, um ihre Einheit zu ändern.</string>
     <string name="guide_grid_4_title">Modelle vergleichen</string>
-    <string name="guide_grid_4_detail">Mit Modelle vergleichen zeigst du die Werte jedes Modells unter Ventus Mix, Zeile für Zeile.</string>
+    <string name="guide_grid_4_detail">Tippe einmal auf die Ebenen-Taste in der oberen Leiste, damit jede Zeile eine Aufklapp-Taste bekommt, und tippe dann auf die Taste einer Zeile, um die Werte jedes Modells unter Ventus Mix zu sehen. Tippe erneut, um alle Zeilen aufzuklappen, und noch einmal, um den Vergleich zu beenden. Halte sie gedrückt, um einen Modus zu wählen.</string>
     <string name="guide_graph_1_title">Eine Zeitachse</string>
     <string name="guide_graph_1_detail">Wind und Böen, Wolken, Temperatur, Regen und Wellen auf einer Zeitachse, eingefärbt nach Windstärke.</string>
     <string name="guide_graph_2_title">Die Legende</string>
@@ -427,7 +420,7 @@
     <string name="guide_settings_1_title">Einheiten</string>
     <string name="guide_settings_1_detail">Ändere die Einheiten für Temperatur, Wind, Luftdruck, Niederschlag, Wellen und Nullgradgrenze über ihre Beschriftungen im Dashboard und in der Tabelle.</string>
     <string name="guide_settings_2_title">Erscheinungsbild</string>
-    <string name="guide_settings_2_detail">Wähle System, Hell oder Dunkel, ein Farbthema und die Hintergrundanimation der Vorhersage.</string>
+    <string name="guide_settings_2_detail">Wähle System, Hell oder Dunkel und ein Farbthema.</string>
     <string name="guide_settings_3_title">Sprache</string>
     <string name="guide_settings_3_detail">System folgt deinem Gerät. Wähle eine Sprache, um nur in Ventus eine andere zu nutzen.</string>
     <string name="guide_settings_5_title">Ansicht und Stunden</string>
@@ -448,4 +441,14 @@
     <string name="guide_sources_2_detail">Ventus ist eine unabhängig entwickelte App und steht in keiner Verbindung zu Open-Meteo oder dessen Anbietern von Vorhersagemodellen und wird von ihnen nicht unterstützt.</string>
     <string name="guide_sources_3_title">Vor dem Losgehen prüfen</string>
     <string name="guide_sources_3_detail">Vorhersagen können falsch sein. Prüfe offizielle Warnungen und die Bedingungen vor Ort, bevor du losgehst.</string>
+    <string name="compare_all">Alle vergleichen</string>
+    <string name="stop_comparing">Vergleich beenden</string>
+    <string name="grid_compare_hint">Tippe auf die Aufklapp-Taste einer Zeile, um ihre Modelle zu vergleichen</string>
+    <string name="about_metno">Daten von MET Norway</string>
+    <string name="about_data_license">Datenlizenz: CC BY 4.0</string>
+    <string name="about_metno_independent">Ventus ist weder mit MET Norway verbunden noch von MET Norway unterstützt.</string>
+    <string name="header_change">Ändern</string>
+    <string name="header_change_hint">Tippe auf „Ändern“, um einen anderen Ort zu wählen</string>
+    <string name="header_change_hint_phone">Tippe auf die Lupe, um einen anderen Ort zu wählen</string>
+    <string name="picker_saved">Gespeichert</string>
 </resources>
