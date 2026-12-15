@@ -15,7 +15,7 @@ ATTRIBUTES = ("alt", "title", "aria-label", "content", "placeholder")
 UNTRANSLATED = {
     "Ventus", "Windguru", "Open-Meteo.com", "GitHub", "Bariloche", "App Store", "Mac App Store", "Mac", "Apple Watch", "Wear OS",
     "iPhone · iPad · Mac · Apple Watch", "ventus.ar/forecast/bariloche", "admin@ventus.ar", "#07131e", "noindex",
-    "↗ 18 km/h", "32 km/h", "SHA-256", "English", "Deutsch", "Español", "Français", "Português (Brasil)",
+    "↗ 18 km/h", "32 km/h", "SHA-256", "Android", "Apple", "App Clip", "iPad", "iPhone", "iPhone Duo", "Ventus Mix", "ECMWF", "GFS", "ICON", "GEM", "Météo-France", "UK Met Office", "JMA", "Auckland", "Barcelona", "Berlin", "Buenos Aires", "Cape Town", "Hamburg", "Hong Kong", "Hurghada", "Lisbon", "Madrid", "Marseille", "Miami Beach", "New York", "Paris", "Porto", "Rio de Janeiro", "San Francisco", "Singapore", "Sydney", "São Paulo", "Tarifa", "Tokyo", "English", "Deutsch", "Español", "Français", "Português (Brasil)",
 }
 TEXT = re.compile(r">([^<>]*)<")
 ATTRIBUTE = re.compile(r'\b(' + "|".join(ATTRIBUTES) + r')="([^"]*)"')

@@ -19,110 +19,241 @@
     <link rel="alternate" hreflang="x-default" href="https://ventus.ar/">
   </head>
   <body>
-    <main>
+    <main class="home">
       <nav aria-label="Navigation principale">
         <a class="brand" href="/fr/" aria-label="Accueil Ventus">
           <img class="brand-mark" src="/icon-192.png" alt="" aria-hidden="true">
           <span>Ventus</span>
         </a>
-        <a class="quiet-link" href="#download">Télécharger</a>
+        <div class="nav-links">
+          <a href="#features">Fonctions</a>
+          <a href="#guide">Comment ça marche</a>
+          <a href="#try">Essayer une prévision</a>
+          <a class="nav-download" href="#download">Télécharger</a>
+        </div>
       </nav>
 
-      <section class="hero" aria-labelledby="hero-title">
-        <p class="eyebrow">Vent · météo · votre prochaine session</p>
-        <h1 id="hero-title">Sachez ce que fait le vent.</h1>
-        <p class="lede">Ventus transforme des prévisions détaillées en une image claire des conditions à venir, que vous prépariez une sortie, une navigation ou une journée en montagne.</p>
-        <div class="actions">
-          <a class="button primary" href="https://apps.apple.com/app/id6799129931">Télécharger Ventus sur l’App Store <span aria-hidden="true">→</span></a>
-          <a class="button secondary" href="#download">Tous les téléchargements</a>
-        </div>
-      </section>
-
-      <section class="forecast-card" id="forecast" aria-label="Exemple de prévision météo">
-        <div class="spot-heading">
-          <div>
-            <p class="eyebrow">Exemple de prévision</p>
-            <h2>Bariloche</h2>
+      <section class="home-hero" aria-labelledby="hero-title">
+        <div class="home-hero-text">
+          <p class="badge"><span class="live-only">Bientôt · Ventus 1.2</span><span class="dev-only" hidden>Nouveau · Ventus 1.2</span></p>
+          <h1 id="hero-title">Sachez ce que fait le vent.</h1>
+          <p class="lede">Des prévisions détaillées de vent et de météo issues de plusieurs modèles, en une vue claire. Préparez une session, une navigation ou une journée en montagne.</p>
+          <div class="actions">
+            <a class="button primary" href="https://apps.apple.com/app/id6799129931">App Store</a>
+            <span class="button disabled" aria-disabled="true">Bientôt sur Google Play</span>
           </div>
-          <span class="condition" aria-label="Partiellement nuageux">⛅</span>
+          <p class="hero-note">Gratuit. Sans compte. Téléphones, tablettes, ordinateurs et montres.</p>
         </div>
-        <div class="now">
-          <strong>12°</strong>
-          <span>Partiellement nuageux<br><b>Ressenti 9°</b></span>
-        </div>
-        <dl class="metrics">
-          <div><dt>Vent</dt><dd>↗ 18 km/h</dd></div>
-          <div><dt>Rafales</dt><dd>32 km/h</dd></div>
-          <div><dt>Pluie</dt><dd>0,2 mm</dd></div>
-        </dl>
-      </section>
-
-      <section class="cities" id="cities" aria-labelledby="cities-title">
-        <p class="eyebrow">Prévision en direct · App Clip</p>
-        <h2 id="cities-title">Consultez la prévision d’une ville.</h2>
-        <p>Choisissez une ville et ouvrez sa prévision. Sur iPhone, Safari propose l’App Clip Ventus, qui affiche la dernière prévision pour ce spot sans installer l’app.</p>
-        <form class="city-picker" id="city-form" action="/forecast/" method="get">
-          <label for="city">Ville</label>
-          <div class="city-row">
-            <select id="city" name="city"></select>
-            <a class="button primary" href="/forecast/bariloche/">Ouvrir la prévision <span aria-hidden="true">→</span></a>
+        <div class="hero-devices">
+          <div class="phone-frame">
+            <img src="/media/iphone.webp" width="600" height="1304" alt="Tableau de bord Ventus sur iPhone : prévision pour Bariloche">
           </div>
-        </form>
+          <div class="watch-bubble">
+            <img src="/media/watch.webp" width="320" height="382" alt="Ventus sur Apple Watch">
+          </div>
+        </div>
       </section>
 
-      <section class="clip" id="devices" aria-labelledby="devices-title">
-        <img class="clip-icon" src="/icon-192.png" alt="" aria-hidden="true">
+      <section class="whats-new" aria-labelledby="new-title">
         <div>
-          <p class="eyebrow">iPhone · iPad · Mac · Apple Watch</p>
-          <h2 id="devices-title">Une même prévision sur votre iPhone, iPad, Mac et Apple Watch.</h2>
-          <p>Consultez la prévision sur votre iPhone, planifiez sur un iPad ou un Mac, et jetez un œil au vent sur votre Apple Watch. Les widgets affichent les prochaines heures sur l’écran d’accueil et le bureau.</p>
-          <p>Sur iPhone, un lien vers un spot comme <a href="/forecast/bariloche/">ventus.ar/forecast/bariloche</a> ouvre la prévision dans l’App Clip Ventus, sans installer l’app.</p>
+          <p class="eyebrow"><span class="live-only">Bientôt dans 1.2</span><span class="dev-only" hidden>Nouveau dans 1.2</span></p>
+          <h2 id="new-title">Nouveautés</h2>
+          <p class="section-text">La plus grande mise à jour à ce jour, et la première sur Android et Wear OS.</p>
+          <a class="more-link" href="/fr/whats-new/">Voir tous les changements <span aria-hidden="true">→</span></a>
+        </div>
+        <ul class="new-list">
+          <li><b>Android et Wear OS.</b> <span>Téléphones, tablettes et montres.</span></li>
+          <li><b>Prévisions de MET Norway</b> <span>à côté d’Open-Meteo. Activez ou désactivez les fournisseurs.</span></li>
+          <li><b>Choisissez vos modèles,</b> <span>chacun avec une courte description, depuis chaque vue.</span></li>
+          <li><b>Vos unités</b> <span>pour le vent, la température, la pression, la pluie et les vagues.</span></li>
+          <li><b>Phase de la lune,</b> <span>lever et coucher de la lune, et la région sous le nom des villes.</span></li>
+          <li><b>Les montres ont des réglages :</b> <span>thèmes, fournisseurs et modèles de prévision.</span></li>
+        </ul>
+      </section>
+
+      <section class="features" id="features" aria-labelledby="features-title">
+        <p class="eyebrow">Quatre façons de lire une prévision</p>
+        <h2 id="features-title">D’un coup d’œil à chaque heure, chaque modèle.</h2>
+        <p class="section-text">Touchez une vue pour la voir en action.</p>
+        <div class="feature-grid">
+          <figure class="feature wide">
+            <div class="feature-media">
+              <video muted loop playsinline preload="none" poster="/media/graph.jpg" width="1280" height="800" aria-label="Graphique sur Mac">
+                <source src="/media/graph.webm" type="video/webm">
+                <source src="/media/graph.mp4" type="video/mp4">
+              </video>
+              <button class="play" type="button" aria-label="Lire la vidéo du Graphique"></button>
+            </div>
+            <figcaption><h3>Graphique</h3><p>Vent, température, pluie et vagues sur une seule chronologie. Idéal en paysage. Touchez un calque pour le masquer.</p></figcaption>
+          </figure>
+          <figure class="feature">
+            <div class="feature-media tall">
+              <video muted loop playsinline preload="none" poster="/media/dashboard.jpg" width="540" height="1108" aria-label="Tableau de bord sur iPhone">
+                <source src="/media/dashboard.webm" type="video/webm">
+                <source src="/media/dashboard.mp4" type="video/mp4">
+              </video>
+              <button class="play" type="button" aria-label="Lire la vidéo du Tableau de bord"></button>
+            </div>
+            <figcaption><h3>Tableau de bord</h3><p>Température, ciel et vent pour n’importe quelle heure, avec lever et coucher du soleil et la lune.</p></figcaption>
+          </figure>
+          <figure class="feature">
+            <div class="feature-media tall">
+              <video muted loop playsinline preload="none" poster="/media/overview.jpg" width="540" height="1108" aria-label="Aperçu sur iPhone">
+                <source src="/media/overview.webm" type="video/webm">
+                <source src="/media/overview.mp4" type="video/mp4">
+              </video>
+              <button class="play" type="button" aria-label="Lire la vidéo de l’Aperçu"></button>
+            </div>
+            <figcaption><h3>Aperçu</h3><p>Les jours à venir, avec un court résumé qui signale vent fort, glace, pluie prolongée et houle.</p></figcaption>
+          </figure>
+          <figure class="feature wide">
+            <div class="feature-media">
+              <video muted loop playsinline preload="none" poster="/media/grid.jpg" width="1280" height="800" aria-label="Grille sur Mac">
+                <source src="/media/grid.webm" type="video/webm">
+                <source src="/media/grid.mp4" type="video/mp4">
+              </video>
+              <button class="play" type="button" aria-label="Lire la vidéo de la Grille"></button>
+            </div>
+            <figcaption><h3>Grille</h3><p>Heure par heure : vent, rafales, direction, nuages, pluie et pression. Couleur plus vive, vent plus fort.</p></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pair" aria-label="Modèles et montres">
+        <div class="panel">
+          <p class="eyebrow">Ventus Mix</p>
+          <h3>Plusieurs modèles, une prévision.</h3>
+          <p>Chaque heure est la moyenne des modèles que vous choisissez. Quand c’est important, dépliez une ligne pour voir chaque modèle côte à côte. Là où ils divergent, la prévision est moins sûre.</p>
+          <ul class="chips" aria-label="Modèles de prévision">
+            <li>ECMWF</li>
+            <li>GFS</li>
+            <li>ICON</li>
+            <li>GEM</li>
+            <li>Météo-France</li>
+            <li>UK Met Office</li>
+            <li>JMA</li>
+            <li>MET Norway</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Widgets et montres</p>
+          <h3>Les prochaines heures, toujours en vue.</h3>
+          <p>Planifiez sur grand écran, vérifiez sur votre téléphone, jetez un œil à votre poignet. Widgets d’écran d’accueil, complications et Cartes Wear OS.</p>
+          <div class="watch-row">
+            <img src="/media/watch.webp" width="320" height="382" alt="Ventus sur Apple Watch">
+            <img class="round" src="/media/wear.webp" width="320" height="320" alt="Ventus sur Wear OS">
+          </div>
+        </div>
+      </section>
+
+      <section class="screens" aria-labelledby="screens-title">
+        <h2 id="screens-title">Sur chaque écran</h2>
+        <div class="screen-tabs" role="tablist" aria-label="Appareil">
+          <button type="button" role="tab" id="tab-iphone" aria-controls="screen-iphone" aria-selected="true">iPhone</button>
+          <button type="button" role="tab" id="tab-duo" aria-controls="screen-duo" aria-selected="false" tabindex="-1">iPhone Duo</button>
+          <button type="button" role="tab" id="tab-ipad" aria-controls="screen-ipad" aria-selected="false" tabindex="-1">iPad</button>
+          <button type="button" role="tab" id="tab-mac" aria-controls="screen-mac" aria-selected="false" tabindex="-1">Mac</button>
+          <button type="button" role="tab" id="tab-android" aria-controls="screen-android" aria-selected="false" tabindex="-1">Android</button>
+        </div>
+        <div class="screen-stage">
+          <div class="screen" id="screen-iphone" role="tabpanel" aria-labelledby="tab-iphone">
+            <div class="phone-frame"><img src="/media/iphone.webp" width="600" height="1304" alt="Tableau de bord Ventus sur iPhone" loading="lazy"></div>
+            <div class="watch-bubble"><img src="/media/watch.webp" width="320" height="382" alt="Ventus sur Apple Watch" loading="lazy"></div>
+          </div>
+          <div class="screen" id="screen-duo" role="tabpanel" aria-labelledby="tab-duo" hidden>
+            <div class="duo-frame"><img src="/media/iphone-duo.webp" width="900" height="1310" alt="Tableau de bord Ventus sur iPhone Duo" loading="lazy"></div>
+          </div>
+          <div class="screen" id="screen-ipad" role="tabpanel" aria-labelledby="tab-ipad" hidden>
+            <div class="tablet-frame"><img src="/media/ipad.webp" width="1100" height="825" alt="Tableau de bord Ventus sur iPad" loading="lazy"></div>
+          </div>
+          <div class="screen" id="screen-mac" role="tabpanel" aria-labelledby="tab-mac" hidden>
+            <div class="mac-frame"><img src="/media/mac.webp" width="1200" height="750" alt="Tableau de bord Ventus sur Mac" loading="lazy"></div>
+          </div>
+          <div class="screen" id="screen-android" role="tabpanel" aria-labelledby="tab-android" hidden>
+            <div class="phone-frame android"><img src="/media/android.webp" width="600" height="1067" alt="Tableau de bord Ventus sur un téléphone Android" loading="lazy"></div>
+            <div class="watch-bubble round"><img src="/media/wear.webp" width="320" height="320" alt="Ventus sur Wear OS" loading="lazy"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="guide" id="guide" aria-labelledby="guide-title">
+        <p class="eyebrow">Comment ça marche</p>
+        <h2 id="guide-title">Trois étapes vers votre prochaine session.</h2>
+        <ol class="steps">
+          <li><span class="step-number" aria-hidden="true">1</span><h3>Trouvez un lieu</h3><p>Cherchez une ville, choisissez un point sur la carte ou utilisez votre position. Enregistrez-le dans Favoris ou Lieux sur la carte.</p></li>
+          <li><span class="step-number" aria-hidden="true">2</span><h3>Choisissez une heure</h3><p>Parcourez les jours. L’heure choisie reste sélectionnée dans le Tableau de bord, la Grille et le Graphique.</p></li>
+          <li><span class="step-number" aria-hidden="true">3</span><h3>Comparez les modèles</h3><p>Dépliez une ligne pour voir chaque modèle sous Ventus Mix. Un accord n’est pas une certitude : vérifiez quand c’est important.</p></li>
+        </ol>
+        <p class="notice"><b>Des prévisions, pas des observations.</b> <span>Tout dans Ventus provient de modèles météo et peut être faux. Consultez les alertes officielles et les conditions sur place.</span></p>
+      </section>
+
+      <section class="try" id="try" aria-labelledby="try-title">
+        <p class="eyebrow">Prévision en direct</p>
+        <h2 id="try-title">Essayez sans installer.</h2>
+        <p class="section-text">Choisissez une ville pour ouvrir sa prévision. Sur iPhone, elle s’ouvre dans l’App Clip Ventus.</p>
+        <div class="city-groups">
+          <div><h3>Argentine</h3><p><a href="/forecast/bariloche/">Bariloche</a><a href="/forecast/buenos-aires/">Buenos Aires</a></p></div>
+          <div><h3>États-Unis</h3><p><a href="/forecast/new-york/">New York</a><a href="/forecast/san-francisco/">San Francisco</a><a href="/forecast/miami-beach/">Miami Beach</a></p></div>
+          <div><h3>Brésil</h3><p><a href="/forecast/rio-de-janeiro/">Rio de Janeiro</a><a href="/forecast/sao-paulo/">São Paulo</a></p></div>
+          <div><h3>Espagne</h3><p><a href="/forecast/madrid/">Madrid</a><a href="/forecast/barcelona/">Barcelona</a><a href="/forecast/tarifa/">Tarifa</a></p></div>
+          <div><h3>Allemagne</h3><p><a href="/forecast/berlin/">Berlin</a><a href="/forecast/hamburg/">Hamburg</a></p></div>
+          <div><h3>France</h3><p><a href="/forecast/paris/">Paris</a><a href="/forecast/marseille/">Marseille</a></p></div>
+          <div><h3>Portugal</h3><p><a href="/forecast/lisbon/">Lisbon</a><a href="/forecast/porto/">Porto</a></p></div>
+          <div><h3>Afrique</h3><p><a href="/forecast/cape-town/">Cape Town</a><a href="/forecast/hurghada/">Hurghada</a></p></div>
+          <div><h3>Asie</h3><p><a href="/forecast/tokyo/">Tokyo</a><a href="/forecast/hong-kong/">Hong Kong</a><a href="/forecast/singapore/">Singapore</a></p></div>
+          <div><h3>Océanie</h3><p><a href="/forecast/sydney/">Sydney</a><a href="/forecast/auckland/">Auckland</a></p></div>
         </div>
       </section>
 
       <section class="downloads" id="download" aria-labelledby="download-title">
         <p class="eyebrow">Télécharger</p>
         <h2 id="download-title">Téléchargez Ventus.</h2>
-        <ul class="download-list">
-          <li>
-            <h3>iPhone et iPad</h3>
-            <p>iOS et iPadOS 26 ou version ultérieure.</p>
-            <a class="button primary" href="https://apps.apple.com/app/id6799129931">App Store</a>
+        <div class="platforms">
+          <div class="panel">
+            <h3>Apple</h3>
+            <p>Gratuit sur tous les appareils. Version 26 ou ultérieure.</p>
+            <ul class="device-list">
+              <li>iPhone et iPad</li>
+              <li>iPhone Duo</li>
+              <li>Mac</li>
+              <li>Apple Watch</li>
+              <li>App Clip</li>
+              <li class="soon">Apple TV · bientôt</li>
+              <li class="soon">Vision Pro · bientôt</li>
+            </ul>
+            <a class="button primary" href="https://apps.apple.com/app/id6799129931">Télécharger dans l’App Store</a>
             <p class="download-note"><a class="quiet-link" href="https://testflight.apple.com/join/W6sHcqBk">Essayez la prochaine version sur TestFlight</a></p>
-          </li>
-          <li>
-            <h3>Mac</h3>
-            <p>macOS 26 ou version ultérieure.</p>
-            <a class="button primary" href="https://apps.apple.com/app/id6799129931">Mac App Store</a>
-          </li>
-          <li>
-            <h3>Apple Watch</h3>
-            <p>watchOS 26 ou version ultérieure. Installez-la depuis l’app Watch de votre iPhone ou depuis l’App Store de la montre.</p>
-            <a class="button primary" href="https://apps.apple.com/app/id6799129931">App Store</a>
-          </li>
-          <li>
-            <h3>Téléphones et tablettes Android</h3>
-            <p>Android 8.0 ou version ultérieure. Ouvrez le fichier téléchargé et, si Android le demande, autorisez votre navigateur à installer des applis inconnues.</p>
-            <a class="button primary" href="/download/android">Télécharger l’APK</a>
+          </div>
+          <div class="panel">
+            <h3>Android</h3>
+            <p>Android 8.0 ou version ultérieure. Wear OS 3 ou version ultérieure.</p>
+            <ul class="device-list">
+              <li>Téléphones</li>
+              <li>Tablettes</li>
+              <li>Wear OS</li>
+              <li class="soon">Pliables · bientôt</li>
+              <li class="soon">Google TV · bientôt</li>
+              <li class="soon">Android XR · bientôt</li>
+            </ul>
+            <div class="actions">
+              <a class="button primary" href="/download/android">Télécharger l’APK</a>
+              <span class="button disabled" aria-disabled="true">Bientôt sur Google Play</span>
+            </div>
+            <p class="download-note">Ouvrez le fichier téléchargé et, si Android le demande, autorisez votre navigateur à installer des applis inconnues.</p>
             <p class="download-note">Version 1.2.0 (139)</p>
             <p class="download-note">SHA-256 <code>67015c73a38b8a871dd0133add628713178fd758dcfb400681e7f10cb1ea2220</code></p>
             <p class="download-note">Ou testez-la sur Google Play : <a class="quiet-link" href="https://groups.google.com/g/ventus-testers">rejoignez le groupe de testeurs</a>, puis <a class="quiet-link" href="https://play.google.com/apps/testing/org.forescoop.ventus">installez-la depuis Google Play</a>.</p>
-          </li>
-          <li>
-            <h3>Wear OS</h3>
-            <p>Wear OS 3 ou version ultérieure. Installez-la depuis Google Play sur la montre ou depuis la fiche du téléphone.</p>
-            <span class="button disabled" aria-disabled="true">Bientôt sur Google Play</span>
-          </li>
-        </ul>
+          </div>
+        </div>
       </section>
     </main>
     <footer>
       Ventus · <a href="/fr/whats-new/">Nouveautés</a> · <a href="/fr/about/">À propos</a> · <a href="/fr/support/">Assistance</a> · <a href="/fr/privacy/">Confidentialité</a>
+      <p class="footer-note">Données météo d’Open-Meteo.com et de MET Norway, CC BY 4.0.</p>
       <p class="languages" aria-label="Langue"><a href="/" hreflang="en" lang="en" data-lang="en">English</a> · <a href="/de/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a href="/es/" hreflang="es" lang="es" data-lang="es">Español</a> · <a href="/fr/" hreflang="fr" lang="fr" data-lang="fr" aria-current="true">Français</a> · <a href="/pt-br/" hreflang="pt-BR" lang="pt-BR" data-lang="pt-BR">Português (Brasil)</a></p>
     </footer>
     <script src="/i18n-strings.js" defer></script>
     <script src="/i18n.js" defer></script>
-    <script src="/cities.js" defer></script>
     <script src="/home.js" defer></script>
   </body>
 </html>
