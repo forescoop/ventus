@@ -59,4 +59,14 @@ class WearForecastTest {
         assertEquals("68°F", temperatureText(20.0, TemperatureUnit.FAHRENHEIT, Locale.US))
         assertEquals("--", temperatureText(null, TemperatureUnit.CELSIUS, Locale.US))
     }
+
+    @Test
+    fun hourDetailsWrapOnlyBetweenValues() {
+        val nbsp = '\u00A0'
+        assertEquals(
+            listOf("13/19${nbsp}knots · ENE", "22°C · 0.0${nbsp}mm", "1020${nbsp}hPa · 0.7${nbsp}m"),
+            hourDetailLines("13/19 knots", "ENE", "22°C", "0.0 mm", "1020 hPa", "0.7 m")
+        )
+        assertEquals(listOf("5/8${nbsp}m/s · N", "18°C"), hourDetailLines("5/8 m/s", "N", "18°C", null, null, null))
+    }
 }

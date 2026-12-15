@@ -75,6 +75,7 @@ import kotlin.math.roundToInt
 import org.forescoop.ventus.data.remote.RemoteSettings
 import org.forescoop.ventus.data.model.MIX_MODEL_ID
 import org.forescoop.ventus.data.model.SpotForecast
+import org.forescoop.ventus.ui.common.ForecastDateFormatter
 import org.forescoop.ventus.ui.common.Knots
 import org.forescoop.ventus.ui.common.Temperature
 import org.forescoop.ventus.ui.common.TemperatureUnit
@@ -192,13 +193,13 @@ private fun DashboardScreen(
                         val rain = precipitationText(current.precipitationMillimeters, state.precipitationUnit)
                         val pressure = pressureText(current.pressureHectopascals, state.pressureUnit)
                         val waves = waveText(current.waveMeters, state.waveUnit)
-                        if (rain != null || pressure != null) item {
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (rain != null || pressure != null || waves != null) item {
+                            Row(horizontalArrangement = Arrangement.spacedBy(if (waves != null) 6.dp else 10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 rain?.let { DetailValue(Icons.Outlined.Umbrella, stringResource(R.string.wear_precipitation), it) }
                                 pressure?.let { DetailValue(Icons.Outlined.Speed, stringResource(R.string.wear_pressure), it) }
+                                waves?.let { DetailValue(Icons.Outlined.Waves, stringResource(R.string.wear_wave_height), it) }
                             }
                         }
-                        waves?.let { item { DetailValue(Icons.Outlined.Waves, stringResource(R.string.wear_wave_height), it) } }
                     }
                 }
                 state.loading -> item { CircularProgressIndicator(modifier = Modifier.size(32.dp)) }
@@ -308,7 +309,16 @@ private fun HoursScreen(state: WearUiState, onSelect: (String) -> Unit) {
     val listState = rememberTransformingLazyColumnState()
     ScreenScaffold(scrollState = listState) { contentPadding ->
         TransformingLazyColumn(state = listState, contentPadding = contentPadding, horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()) {
-            item { ListHeader { Text(stringResource(R.string.wear_hours)) } }
+            item {
+                ListHeader {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(stringResource(R.string.wear_hours))
+                        ForecastDateFormatter.zoneLabel(forecast.tz)?.let {
+                            Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
             hours.forEach { hour ->
                 item {
                     HourButton(forecast, hour, state, onSelect)
@@ -328,24 +338,27 @@ private fun HourButton(forecast: SpotForecast, hour: WearHour, state: WearUiStat
         modifier = Modifier.fillMaxWidth(),
         icon = { DirectionArrow(hour.directionDegrees, Modifier.size(20.dp), tint = LocalContentColor.current) },
         secondaryLabel = {
-            val extras = listOfNotNull(
+            val lines = hourDetailLines(
+                "${windText(hour.windKnots, state.windUnit)}/${windText(hour.gustKnots, state.windUnit)} ${state.windUnit.label}",
+                hour.directionName ?: "--",
+                temperatureText(hour.temperatureCelsius, state.temperatureUnit),
                 precipitationText(hour.precipitationMillimeters, state.precipitationUnit),
                 pressureText(hour.pressureHectopascals, state.pressureUnit),
                 waveText(hour.waveMeters, state.waveUnit)
             )
             Column {
-                Text(
-                    "${windText(hour.windKnots, state.windUnit)}/${windText(hour.gustKnots, state.windUnit)} ${state.windUnit.label} · " +
-                        "${hour.directionName ?: "--"} · ${temperatureText(hour.temperatureCelsius, state.temperatureUnit)}",
-                    maxLines = 2
-                )
-                if (extras.isNotEmpty()) Text(extras.joinToString(" · "), maxLines = 2)
+                lines.forEach { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
     ) {
         Text(forecast.hourLabel(hour.hour, use24HourClock()), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
+
+internal fun hourDetailLines(wind: String, direction: String, temperature: String, rain: String?, pressure: String?, waves: String?): List<String> =
+    listOf(listOf(wind, direction), listOfNotNull(temperature, rain), listOfNotNull(pressure, waves))
+        .filter { it.isNotEmpty() }
+        .map { line -> line.joinToString(" · ") { it.replace(' ', '\u00A0') } }
 
 @Composable
 private fun SpotsScreen(

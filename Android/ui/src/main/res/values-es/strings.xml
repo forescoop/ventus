@@ -22,7 +22,7 @@
     <string name="grid_column_a11y">%1$s: viento %2$s, ráfagas %3$s, temperatura %4$s</string>
     <string name="grid_open_in_dashboard">Abrir en el Panel</string>
     <string name="grid_select_hour">Seleccionar hora</string>
-    <string name="hours_suffix">" hs"</string>
+    <string name="hours_suffix">" h"</string>
     <string name="humidity">Humedad</string>
     <string name="next_hour">Próxima hora</string>
     <string name="pressure">Presión</string>
