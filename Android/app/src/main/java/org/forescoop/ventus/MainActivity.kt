@@ -325,7 +325,7 @@ class MainActivity : AppCompatActivity() {
                             onResult = { result ->
                                 when (result) {
                                     is PickerResult.Spot -> dashboardViewModel.loadForecast(result.spotId)
-                                    is PickerResult.Coordinate -> dashboardViewModel.loadForecastForCoordinate(result.latitude, result.longitude, result.name)
+                                    is PickerResult.Coordinate -> dashboardViewModel.loadForecastForCoordinate(result.latitude, result.longitude, result.name, country = result.country)
                                     PickerResult.CurrentLocation -> dashboardViewModel.loadForecastForCurrentLocation()
                                 }
                                 navController.popBackStack()
