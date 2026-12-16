@@ -82,7 +82,7 @@
                 <source src="/media/graph.webm" type="video/webm">
                 <source src="/media/graph.mp4" type="video/mp4">
               </video>
-              <button class="play" type="button" aria-label="Diagramm-Video abspielen"></button>
+              <button class="play" type="button" aria-label="Diagramm-Video abspielen"><span class="play-icon" aria-hidden="true"><svg class="icon-play" viewBox="0 0 24 24"><path d="M8 6.82v10.36c0 .79.87 1.27 1.54.84l8.14-5.18c.62-.39.62-1.29 0-1.69L9.54 5.98C8.87 5.55 8 6.03 8 6.82z"/></svg><svg class="icon-pause" viewBox="0 0 24 24"><path d="M8 19c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2s-2 .9-2 2v10c0 1.1.9 2 2 2zm6-12v10c0 1.1.9 2 2 2s2-.9 2-2V7c0-1.1-.9-2-2-2s-2 .9-2 2z"/></svg></span></button>
             </div>
             <figcaption><h3>Diagramm</h3><p>Wind, Temperatur, Regen und Wellen auf einer Zeitachse. Am besten im Querformat. Tippe auf eine Ebene, um sie auszublenden.</p></figcaption>
           </figure>
@@ -92,7 +92,7 @@
                 <source src="/media/dashboard.webm" type="video/webm">
                 <source src="/media/dashboard.mp4" type="video/mp4">
               </video>
-              <button class="play" type="button" aria-label="Dashboard-Video abspielen"></button>
+              <button class="play" type="button" aria-label="Dashboard-Video abspielen"><span class="play-icon" aria-hidden="true"><svg class="icon-play" viewBox="0 0 24 24"><path d="M8 6.82v10.36c0 .79.87 1.27 1.54.84l8.14-5.18c.62-.39.62-1.29 0-1.69L9.54 5.98C8.87 5.55 8 6.03 8 6.82z"/></svg><svg class="icon-pause" viewBox="0 0 24 24"><path d="M8 19c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2s-2 .9-2 2v10c0 1.1.9 2 2 2zm6-12v10c0 1.1.9 2 2 2s2-.9 2-2V7c0-1.1-.9-2-2-2s-2 .9-2 2z"/></svg></span></button>
             </div>
             <figcaption><h3>Dashboard</h3><p>Temperatur, Himmel und Wind für jede Stunde, mit Sonnenauf- und -untergang und dem Mond.</p></figcaption>
           </figure>
@@ -102,7 +102,7 @@
                 <source src="/media/overview.webm" type="video/webm">
                 <source src="/media/overview.mp4" type="video/mp4">
               </video>
-              <button class="play" type="button" aria-label="Übersicht-Video abspielen"></button>
+              <button class="play" type="button" aria-label="Übersicht-Video abspielen"><span class="play-icon" aria-hidden="true"><svg class="icon-play" viewBox="0 0 24 24"><path d="M8 6.82v10.36c0 .79.87 1.27 1.54.84l8.14-5.18c.62-.39.62-1.29 0-1.69L9.54 5.98C8.87 5.55 8 6.03 8 6.82z"/></svg><svg class="icon-pause" viewBox="0 0 24 24"><path d="M8 19c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2s-2 .9-2 2v10c0 1.1.9 2 2 2zm6-12v10c0 1.1.9 2 2 2s2-.9 2-2V7c0-1.1-.9-2-2-2s-2 .9-2 2z"/></svg></span></button>
             </div>
             <figcaption><h3>Übersicht</h3><p>Die kommenden Tage, mit einer kurzen Zusammenfassung, die starken Wind, Eis, langen Regen und Dünung hervorhebt.</p></figcaption>
           </figure>
@@ -112,7 +112,7 @@
                 <source src="/media/grid.webm" type="video/webm">
                 <source src="/media/grid.mp4" type="video/mp4">
               </video>
-              <button class="play" type="button" aria-label="Tabellen-Video abspielen"></button>
+              <button class="play" type="button" aria-label="Tabellen-Video abspielen"><span class="play-icon" aria-hidden="true"><svg class="icon-play" viewBox="0 0 24 24"><path d="M8 6.82v10.36c0 .79.87 1.27 1.54.84l8.14-5.18c.62-.39.62-1.29 0-1.69L9.54 5.98C8.87 5.55 8 6.03 8 6.82z"/></svg><svg class="icon-pause" viewBox="0 0 24 24"><path d="M8 19c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2s-2 .9-2 2v10c0 1.1.9 2 2 2zm6-12v10c0 1.1.9 2 2 2s2-.9 2-2V7c0-1.1-.9-2-2-2s-2 .9-2 2z"/></svg></span></button>
             </div>
             <figcaption><h3>Tabelle</h3><p>Stunde für Stunde: Wind, Böen, Richtung, Wolken, Regen und Luftdruck. Kräftigere Farbe, stärkerer Wind.</p></figcaption>
           </figure>
@@ -190,18 +190,91 @@
       <section class="try" id="try" aria-labelledby="try-title">
         <p class="eyebrow">Live-Vorhersage</p>
         <h2 id="try-title">Probiere es ohne Installation.</h2>
-        <p class="section-text">Wähle eine Stadt, um ihre Vorhersage zu öffnen. Auf dem iPhone öffnet sie sich im Ventus App Clip.</p>
-        <div class="city-groups">
-          <div><h3>Argentinien</h3><p><a href="/forecast/bariloche/">Bariloche</a><a href="/forecast/buenos-aires/">Buenos Aires</a></p></div>
-          <div><h3>Vereinigte Staaten</h3><p><a href="/forecast/new-york/">New York</a><a href="/forecast/san-francisco/">San Francisco</a><a href="/forecast/miami-beach/">Miami Beach</a></p></div>
-          <div><h3>Brasilien</h3><p><a href="/forecast/rio-de-janeiro/">Rio de Janeiro</a><a href="/forecast/sao-paulo/">São Paulo</a></p></div>
-          <div><h3>Spanien</h3><p><a href="/forecast/madrid/">Madrid</a><a href="/forecast/barcelona/">Barcelona</a><a href="/forecast/tarifa/">Tarifa</a></p></div>
-          <div><h3>Deutschland</h3><p><a href="/forecast/berlin/">Berlin</a><a href="/forecast/hamburg/">Hamburg</a></p></div>
-          <div><h3>Frankreich</h3><p><a href="/forecast/paris/">Paris</a><a href="/forecast/marseille/">Marseille</a></p></div>
-          <div><h3>Portugal</h3><p><a href="/forecast/lisbon/">Lisbon</a><a href="/forecast/porto/">Porto</a></p></div>
-          <div><h3>Afrika</h3><p><a href="/forecast/cape-town/">Cape Town</a><a href="/forecast/hurghada/">Hurghada</a></p></div>
-          <div><h3>Asien</h3><p><a href="/forecast/tokyo/">Tokyo</a><a href="/forecast/hong-kong/">Hong Kong</a><a href="/forecast/singapore/">Singapore</a></p></div>
-          <div><h3>Ozeanien</h3><p><a href="/forecast/sydney/">Sydney</a><a href="/forecast/auckland/">Auckland</a></p></div>
+        <p class="section-text">Wähle eine Stadt, um ihre Vorhersage hier zu sehen. Auf dem iPhone öffnet sich ihre Vorhersageseite im Ventus App Clip.</p>
+        <div class="spot-layout">
+          <section class="panel spot-panel" aria-labelledby="spot-title">
+            <p class="eyebrow" id="spot-region">Argentinien</p>
+            <h3 class="spot-title" id="spot-title">Bariloche</h3>
+            <p class="forecast-status" id="forecast-status" hidden>Vorhersage wird geladen…</p>
+            <div class="spot-forecast" id="spot-forecast" hidden>
+              <div class="spot-now">
+                <strong id="now-temp"></strong>
+                <p><span id="now-condition"></span><br><b>Gefühlt</b> <b id="now-feels"></b></p>
+              </div>
+              <dl class="spot-metrics">
+                <div><dt>Wind</dt><dd><span class="wind-arrow" id="now-arrow" aria-hidden="true">↓</span> <span id="now-wind"></span></dd></div>
+                <div><dt>Böen</dt><dd id="now-gusts"></dd></div>
+                <div><dt>Regen</dt><dd id="now-rain"></dd></div>
+              </dl>
+              <h4 class="hours-title">Tabelle <span class="zone" id="zone"></span></h4>
+              <div class="grid-scroll" tabindex="0" role="region" aria-labelledby="grid-caption">
+                <table class="forecast-grid">
+                  <caption id="grid-caption" class="visually-hidden">Vorhersage für die nächsten 7 Tage, alle 3 Stunden</caption>
+                  <thead id="grid-head"></thead>
+                  <tbody id="grid-body"></tbody>
+                </table>
+              </div>
+              <p class="data-credit">Wetterdaten von <a href="https://open-meteo.com/">Open-Meteo.com</a>, CC BY 4.0.</p>
+            </div>
+            <p class="spot-open"><a class="quiet-link" id="spot-link" href="/forecast/bariloche/">Diese Vorhersage auf einer eigenen Seite öffnen</a></p>
+          </section>
+          <div class="panel spot-cities">
+            <nav class="city-list" id="city-list" aria-label="Städte">
+            <h3>Argentinien</h3>
+            <ul>
+              <li><a href="/forecast/bariloche/" data-city="bariloche" aria-current="page">Bariloche</a></li>
+              <li><a href="/forecast/buenos-aires/" data-city="buenos-aires">Buenos Aires</a></li>
+            </ul>
+            <h3>Vereinigte Staaten</h3>
+            <ul>
+              <li><a href="/forecast/new-york/" data-city="new-york">New York</a></li>
+              <li><a href="/forecast/san-francisco/" data-city="san-francisco">San Francisco</a></li>
+              <li><a href="/forecast/miami-beach/" data-city="miami-beach">Miami Beach</a></li>
+            </ul>
+            <h3>Brasilien</h3>
+            <ul>
+              <li><a href="/forecast/rio-de-janeiro/" data-city="rio-de-janeiro">Rio de Janeiro</a></li>
+              <li><a href="/forecast/sao-paulo/" data-city="sao-paulo">São Paulo</a></li>
+            </ul>
+            <h3>Spanien</h3>
+            <ul>
+              <li><a href="/forecast/madrid/" data-city="madrid">Madrid</a></li>
+              <li><a href="/forecast/barcelona/" data-city="barcelona">Barcelona</a></li>
+              <li><a href="/forecast/tarifa/" data-city="tarifa">Tarifa</a></li>
+            </ul>
+            <h3>Deutschland</h3>
+            <ul>
+              <li><a href="/forecast/berlin/" data-city="berlin">Berlin</a></li>
+              <li><a href="/forecast/hamburg/" data-city="hamburg">Hamburg</a></li>
+            </ul>
+            <h3>Frankreich</h3>
+            <ul>
+              <li><a href="/forecast/paris/" data-city="paris">Paris</a></li>
+              <li><a href="/forecast/marseille/" data-city="marseille">Marseille</a></li>
+            </ul>
+            <h3>Portugal</h3>
+            <ul>
+              <li><a href="/forecast/lisbon/" data-city="lisbon">Lisbon</a></li>
+              <li><a href="/forecast/porto/" data-city="porto">Porto</a></li>
+            </ul>
+            <h3>Afrika</h3>
+            <ul>
+              <li><a href="/forecast/cape-town/" data-city="cape-town">Cape Town</a></li>
+              <li><a href="/forecast/hurghada/" data-city="hurghada">Hurghada</a></li>
+            </ul>
+            <h3>Asien</h3>
+            <ul>
+              <li><a href="/forecast/tokyo/" data-city="tokyo">Tokyo</a></li>
+              <li><a href="/forecast/hong-kong/" data-city="hong-kong">Hong Kong</a></li>
+              <li><a href="/forecast/singapore/" data-city="singapore">Singapore</a></li>
+            </ul>
+            <h3>Ozeanien</h3>
+            <ul>
+              <li><a href="/forecast/sydney/" data-city="sydney">Sydney</a></li>
+              <li><a href="/forecast/auckland/" data-city="auckland">Auckland</a></li>
+            </ul>
+            </nav>
+          </div>
         </div>
       </section>
 
@@ -241,7 +314,6 @@
             </div>
             <p class="download-note">Öffne die heruntergeladene Datei und erlaube deinem Browser, unbekannte Apps zu installieren, wenn Android danach fragt.</p>
             <p class="download-note">Version 1.2.0 (139)</p>
-            <p class="download-note">SHA-256 <code>67015c73a38b8a871dd0133add628713178fd758dcfb400681e7f10cb1ea2220</code></p>
             <p class="download-label">Oder teste sie über Google Play:</p>
             <div class="actions">
               <a class="button secondary" href="https://groups.google.com/g/ventus-testers">1. Tritt der Testgruppe bei</a>
@@ -258,6 +330,8 @@
     </footer>
     <script src="/i18n-strings.js" defer></script>
     <script src="/i18n.js" defer></script>
+    <script src="/cities.js" defer></script>
+    <script src="/spot.js" defer></script>
     <script src="/home.js" defer></script>
   </body>
 </html>
