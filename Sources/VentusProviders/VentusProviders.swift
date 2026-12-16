@@ -3,6 +3,7 @@ import Ventus
 import VentusOpenMeteo
 import VentusMetNorway
 import VentusAccuWeather
+import VentusWeatherKit
 
 public enum VentusProviders {
     public static let keychainGroupKey = "VentusKeychainGroup"
@@ -14,6 +15,7 @@ public enum VentusProviders {
         ForecastProviderRegistry.register(OpenMeteoForecastService.option)
         ForecastProviderRegistry.register(MetNorwayForecastService.option)
         ForecastProviderRegistry.register(AccuWeatherForecastService.option)
+        ForecastProviderRegistry.register(WeatherKitForecastService.option)
     }
 
     static func keychainGroup(in bundle: Bundle) -> String? {

@@ -7,3 +7,5 @@ packages:
     path: "../../../ventus-metno"
   ventus-accuweather:
     path: "../../../ventus-accuweather"
+  ventus-weatherkit:
+    path: "../../../ventus-weatherkit"

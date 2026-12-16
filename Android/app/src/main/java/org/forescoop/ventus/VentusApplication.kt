@@ -30,6 +30,9 @@ import org.forescoop.ventus.metno.MetNorwayForecastProvider
 import org.forescoop.ventus.accuweather.AccuWeatherForecastProvider
 import org.forescoop.ventus.data.provider.KeystoreProviderApiKeyStore
 import org.forescoop.ventus.data.provider.ProviderApiKeys
+import org.forescoop.ventus.weatherkit.WeatherKitForecastProvider
+import com.google.firebase.FirebaseApp
+import com.google.firebase.appcheck.FirebaseAppCheck
 
 class VentusApplication : Application() {
     val analytics: AnalyticsLogging by lazy { DebugAnalyticsLogger() }
@@ -41,10 +44,23 @@ class VentusApplication : Application() {
         ForecastProviderRegistry.register(OpenMeteoForecastProvider())
         ForecastProviderRegistry.register(MetNorwayForecastProvider.withAppVersion(BuildConfig.VERSION_NAME.substringBefore(" ")))
         ForecastProviderRegistry.register(AccuWeatherForecastProvider.create(this))
+        firebaseApp()?.let { app ->
+            FirebaseAppCheck.getInstance(app).installAppCheckProviderFactory(AppCheckProviders.factory())
+            ForecastProviderRegistry.register(WeatherKitForecastProvider(FirebaseWeatherKitTokenProvider.create(app)))
+        }
         DevProviders.register(this)
         RemoteConfigSync.start(this)
         val providerPrefs = PreferenceStore(this)
-        EnabledForecastProviders.setDisabled(EnabledForecastProviders.decode(kotlinx.coroutines.runBlocking { providerPrefs.getString(EnabledForecastProviders.KEY_DISABLED).first() }))
+        val storedDisabled = EnabledForecastProviders.decode(kotlinx.coroutines.runBlocking { providerPrefs.getString(EnabledForecastProviders.KEY_DISABLED).first() })
+        val appliedDefaultsOff = EnabledForecastProviders.decode(kotlinx.coroutines.runBlocking { providerPrefs.getString(EnabledForecastProviders.KEY_DEFAULT_OFF_APPLIED).first() })
+        val (disabledIds, appliedIds) = EnabledForecastProviders.withDefaultsOff(storedDisabled, appliedDefaultsOff)
+        EnabledForecastProviders.setDisabled(disabledIds)
+        if (appliedIds != appliedDefaultsOff) {
+            MainScope().launch {
+                providerPrefs.saveString(EnabledForecastProviders.KEY_DISABLED, EnabledForecastProviders.encode(disabledIds))
+                providerPrefs.saveString(EnabledForecastProviders.KEY_DEFAULT_OFF_APPLIED, EnabledForecastProviders.encode(appliedIds))
+            }
+        }
         EnabledForecastProviders.setOptedIn(EnabledForecastProviders.decode(kotlinx.coroutines.runBlocking { providerPrefs.getString(EnabledForecastProviders.KEY_ENABLED).first() }))
         
         // Apply settings on startup
@@ -95,4 +111,7 @@ class VentusApplication : Application() {
             }
         }
     }
+
+    private fun firebaseApp(): FirebaseApp? =
+        runCatching { FirebaseApp.getApps(this).firstOrNull() ?: FirebaseApp.initializeApp(this) }.getOrNull()
 }

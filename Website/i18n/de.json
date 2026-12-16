@@ -243,7 +243,11 @@
     "If you add your own AccuWeather API key, Ventus requests forecasts and location keys from AccuWeather (dataservice.accuweather.com). These requests contain the coordinates of the place you choose, or of your current location if you use it, your API key and, like any web request, your IP address.": "Wenn du deinen eigenen AccuWeather-API-Schlüssel hinzufügst, ruft Ventus Vorhersagen und Ortsschlüssel von AccuWeather (dataservice.accuweather.com) ab. Diese Anfragen enthalten die Koordinaten des gewählten Ortes oder deines aktuellen Standorts, wenn du ihn verwendest, deinen API-Schlüssel und, wie jede Webanfrage, deine IP-Adresse. Für sie gilt die",
     "AccuWeather's privacy policy": "Datenschutzerklärung von AccuWeather",
     "With your own API key, Ventus can also show forecasts from": "Mit deinem eigenen API-Schlüssel zeigt Ventus außerdem Vorhersagen von",
-    "AccuWeather": "AccuWeather"
+    "AccuWeather": "AccuWeather",
+    "Ventus also shows forecasts from Apple Weather. On iPhone, iPad, Mac and Apple Watch they come from Apple's WeatherKit, which receives the coordinates of the place you choose, or of your current location if you use it. On Android, the app first gets a short-lived token from a Ventus Firebase function, which uses Firebase App Check to verify that the request comes from the app, and then requests the forecast from Apple's WeatherKit (weatherkit.apple.com) with the place's coordinates and, like any web request, your IP address.": "Ventus zeigt außerdem Vorhersagen von Apple Weather. Auf iPhone, iPad, Mac und Apple Watch kommen sie von Apples WeatherKit, das die Koordinaten des gewählten Ortes oder deines aktuellen Standorts erhält, wenn du ihn verwendest. Unter Android holt die App zuerst ein kurzlebiges Token von einer Firebase-Funktion von Ventus, die mit Firebase App Check prüft, dass die Anfrage von der App kommt, und ruft dann die Vorhersage bei Apples WeatherKit (weatherkit.apple.com) mit den Koordinaten des Ortes und, wie jede Webanfrage, deiner IP-Adresse ab. Für sie gilt die",
+    "Apple's privacy policy": "Datenschutzrichtlinie von Apple",
+    ", built on Apple's WeatherKit.": ", basierend auf Apples WeatherKit.",
+    "Apple Weather": "Apple Weather"
   },
   "regions": {
     "Africa": "Afrika",

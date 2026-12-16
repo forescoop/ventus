@@ -27,7 +27,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = providers.environmentVariable("ANDROID_VERSION_CODE").orNull?.toIntOrNull() ?: 19
-        versionName = "1.2.0 ($buildStamp)"
+        versionName = "1.3.0 ($buildStamp)"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -95,9 +95,13 @@ dependencies {
     implementation("org.forescoop.ventus:openmeteo")
     implementation("org.forescoop.ventus:metno")
     implementation("org.forescoop.ventus:accuweather")
+    implementation("org.forescoop.ventus:weatherkit")
     implementation(project(":ui"))
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.config)
+    implementation(libs.firebase.functions)
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.androidx.window)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

@@ -5,8 +5,8 @@ import XCTest
 final class VentusAppTests: XCTestCase {
     func testTheStoreAppRegistersPublicProvidersOnly() {
         VentusProviders.register()
-        XCTAssertEqual(ForecastProviderRegistry.options.map(\.id), ["open-meteo", "metno", "accuweather"])
-        XCTAssertEqual(ForecastProviderRegistry.current.providerShortName, "OM · MET")
+        XCTAssertEqual(ForecastProviderRegistry.options.map(\.id), ["open-meteo", "metno", "accuweather", "weatherkit"])
+        XCTAssertEqual(ForecastProviderRegistry.current.providerShortName, "OM · MET · APL")
     }
 
     func testTheKeychainGroupNeedsATeamPrefix() {
