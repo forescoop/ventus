@@ -59,6 +59,6 @@ fun checkout(repo: String): File {
 val local = properties(file("local.properties"))
 val windguru = local.getProperty("ventus-windguru.dir") != null || local.getProperty("ventus.windguru") == "true"
 
-(listOf("ventus-core", "ventus-openmeteo", "ventus-metno", "ventus-accuweather", "ventus-weatherkit") + listOfNotNull("ventus-windguru".takeIf { windguru })).forEach { repo ->
+(listOf("ventus-core", "ventus-openmeteo", "ventus-metno", "ventus-accuweather", "ventus-weatherkit", "ventus-pirateweather") + listOfNotNull("ventus-windguru".takeIf { windguru })).forEach { repo ->
     includeBuild(checkout(repo).resolve("android")) { name = repo }
 }

@@ -9,3 +9,5 @@ packages:
     path: "../../../ventus-accuweather"
   ventus-weatherkit:
     path: "../../../ventus-weatherkit"
+  ventus-pirateweather:
+    path: "../../../ventus-pirateweather"
