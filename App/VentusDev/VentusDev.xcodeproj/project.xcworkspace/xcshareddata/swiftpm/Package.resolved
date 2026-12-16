@@ -1,5 +1,5 @@
 {
-  "originHash" : "d4005e58b2075342359257588634a8e4623dc94c59180c1046c3a42421574828",
+  "originHash" : "a10945a22f15eb1502544c30fca54eeed381c1b842bdbf0aca3e99ff72118046",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -161,6 +161,15 @@
       "state" : {
         "branch" : "dev",
         "revision" : "8d45f817981aa7c30942357cfa3c5b1bd25abc00"
+      }
+    },
+    {
+      "identity" : "ventus-pirateweather",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/forescoop/ventus-pirateweather.git",
+      "state" : {
+        "branch" : "dev",
+        "revision" : "c1d4726d4b34e19337273a3d03aca0d0696de8c6"
       }
     },
     {
