@@ -20,6 +20,7 @@ UNTRANSLATED = {
 TEXT = re.compile(r">([^<>]*)<")
 ATTRIBUTE = re.compile(r'\b(' + "|".join(ATTRIBUTES) + r')="([^"]*)"')
 ANCHOR = re.compile(r"<a\b[^>]*>")
+LOCALIZED_MEDIA = re.compile(r'/media/(ios-updated|mac-available)\.(jpg|mp4|webm)"')
 
 
 def normalized(text):
@@ -75,6 +76,14 @@ def localize_links(source, directory):
     return ANCHOR.sub(anchor, source)
 
 
+def localize_media(source, directory):
+    def media(match):
+        localized = f"/media/{match.group(1)}-{directory}.{match.group(2)}"
+        return localized + '"' if (PUBLIC / localized.lstrip("/")).exists() else match.group(0)
+
+    return LOCALIZED_MEDIA.sub(media, source)
+
+
 def mark_current(source, code):
     return source.replace(f'data-lang="{code}">', f'data-lang="{code}" aria-current="true">', 1)
 
@@ -84,6 +93,7 @@ def localized_page(page, code, directory, catalog, missing):
     result = source.replace('<html lang="en">', f'<html lang="{code}">', 1)
     result = translate(result, catalog["strings"], missing)
     result = localize_links(result, directory)
+    result = localize_media(result, directory)
     result = mark_current(result, code)
     if page == "privacy/index.html":
         result = re.sub(
