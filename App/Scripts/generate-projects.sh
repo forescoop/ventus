@@ -27,6 +27,8 @@ if [ -z "${CI:-}" ] && git -C "$ROOT_DIR" rev-parse --git-dir >/dev/null 2>&1 \
     echo "Turned on .githooks: the Xcode projects are regenerated after pull, checkout and rebase."
 fi
 
+sh "$APP_DIR/Scripts/firebase-config.sh"
+
 (cd "$APP_DIR" && "$XCODEGEN" generate --spec project.yml --quiet)
 (cd "$APP_DIR/VentusDev" && "$XCODEGEN" generate --spec project.yml --quiet)
 echo "Generated App/Ventus.xcodeproj and App/VentusDev/VentusDev.xcodeproj with XcodeGen $VERSION."

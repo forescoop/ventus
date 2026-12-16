@@ -31,3 +31,8 @@ App/*.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/*
 App/VentusDev/*.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/*
 !App/*.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 !App/VentusDev/*.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
+App/Ventus/GoogleService-Info.plist
+App/VentusMacOS/GoogleService-Info.plist
+App/VentusTVOS/GoogleService-Info.plist
+App/VentusWatchOnly/GoogleService-Info.plist

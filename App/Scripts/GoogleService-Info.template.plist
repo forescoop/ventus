@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>AIzaSyCjBXVOdkQPH3cU7dJ8McerMiRX10AfinY</string>
+	<string>__API_KEY__</string>
 	<key>GCM_SENDER_ID</key>
 	<string>219210080593</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>org.forescoop.iOSnowatch.ForescoopWatchOnly</string>
+	<string>__BUNDLE_ID__</string>
 	<key>PROJECT_ID</key>
 	<string>ventus-52c5b</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:219210080593:ios:958a8eb21ccf0a0a157370</string>
+	<string>__GOOGLE_APP_ID__</string>
 </dict>
 </plist>
