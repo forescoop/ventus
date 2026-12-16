@@ -23,6 +23,7 @@ import Foundation
 
 let projectPath = "App/Ventus.xcodeproj"
 let projectFilePath = "App/Ventus.xcodeproj/project.pbxproj"
+let projectSpecPath = "App/project.yml"
 let iOSScheme = "VentusIOS"
 let tvOSScheme = "VentusTVOS"
 let macOSScheme = "VentusMacOS"
@@ -440,6 +441,23 @@ if !platformsToArchive.isEmpty {
         guard status == 0 else { fail("Failed to update \(key) in \(plist)") }
     }
 
+    func replaceProjectSpecSetting(_ name: String, value: String) {
+        guard let contents = try? String(contentsOfFile: projectSpecPath, encoding: .utf8) else {
+            fail("Could not read \(projectSpecPath)")
+        }
+        guard let expression = try? NSRegularExpression(pattern: #"(?m)^(\s*"# + name + #":\s*)\S.*$"#) else {
+            fail("Could not create the \(name) project-spec expression")
+        }
+        let range = NSRange(contents.startIndex..., in: contents)
+        guard expression.numberOfMatches(in: contents, range: range) > 0 else { return }
+        let updated = expression.stringByReplacingMatches(in: contents, range: range, withTemplate: "$1'\(value)'")
+        do {
+            try updated.write(toFile: projectSpecPath, atomically: true, encoding: .utf8)
+        } catch {
+            fail("Could not update \(projectSpecPath): \(error)")
+        }
+    }
+
     func replaceProjectBuildSetting(_ name: String, value: String) {
         let pattern = #"(?m)(\b"# + name + #"\s*=\s*)[^;]+;"#
         guard let contents = try? String(contentsOfFile: projectFilePath, encoding: .utf8) else {
@@ -471,6 +489,7 @@ if !platformsToArchive.isEmpty {
             setPlistValue("CFBundleShortVersionString", value: requestedMarketingVersion, in: plist)
         }
         replaceProjectBuildSetting("MARKETING_VERSION", value: requestedMarketingVersion)
+        replaceProjectSpecSetting("MARKETING_VERSION", value: requestedMarketingVersion)
     }
 
     // 2. Increment the build number for every bundled app and extension.
@@ -484,6 +503,7 @@ if !platformsToArchive.isEmpty {
         setPlistValue("CFBundleVersion", value: newBuildNumber, in: plist)
     }
     replaceProjectBuildSetting("CURRENT_PROJECT_VERSION", value: newBuildNumber)
+    replaceProjectSpecSetting("CURRENT_PROJECT_VERSION", value: newBuildNumber)
     print("Build number: \(currentBuildNumber) -> \(newBuildNumber)")
 }
 
