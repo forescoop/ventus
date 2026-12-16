@@ -3,9 +3,6 @@ name: PR
 on:
   pull_request:
     branches: [dev, master]
-    paths-ignore:
-      - "Website/**"
-      - "**.md"
   workflow_dispatch:
 
 concurrency:
@@ -37,8 +34,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.base_ref }}
         run: |
-          if [[ -n "$PR" ]]; then
+          if [[ "$BASE" == "master" ]]; then
+            python3 .github/scripts/changed-areas.py --all
+          elif [[ -n "$PR" ]]; then
             python3 .github/scripts/changed-areas.py --repo "${{ github.repository }}" --pr "$PR"
           else
             python3 .github/scripts/changed-areas.py --all
@@ -81,6 +81,45 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/pinned-packages.py
+
+  packages:
+    name: Package tests (${{ matrix.package }})
+    if: github.base_ref == 'master' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [ventus-core, ventus-openmeteo, ventus-metno]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Package.resolved
+          sparse-checkout-cone-mode: false
+
+      - name: Pinned commit
+        id: pin
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          revision="$(python3 -c 'import json, os, sys; pins = json.load(open("Package.resolved"))["pins"]; print(next(p["state"]["revision"] for p in pins if p["identity"] == os.environ["PACKAGE"]))')"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          echo "$PACKAGE pinned at $revision"
+
+      - uses: actions/checkout@v4
+        with:
+          repository: forescoop/${{ matrix.package }}
+          ref: ${{ steps.pin.outputs.revision }}
+          path: package
+          persist-credentials: false
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: swift test
+        working-directory: package
+        run: swift test --parallel
 
   android:
     name: Android
@@ -137,7 +176,7 @@ jobs:
 
   result:
     name: Result
-    needs: [changes, test, scripts, pins, build, android]
+    needs: [changes, test, scripts, pins, packages, build, android]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     outputs:
