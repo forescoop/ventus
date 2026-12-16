@@ -27,8 +27,27 @@ if (city) {
   document.querySelector('meta[name="apple-itunes-app"]')?.remove();
 }
 
-const cityForm = document.getElementById("city-form");
-if (cityForm) {
-  ventusFillCitySelect(cityForm.querySelector("select"), city ? city.id : "bariloche");
-  ventusConnectCityPicker(cityForm);
+const cityList = document.getElementById("city-list");
+if (cityList) {
+  ventusFillCityList(cityList, city ? city.id : null);
+  ventusConnectCityList(cityList, (item, link) => {
+    if (!(city || isPoint) || typeof history === "undefined" || !history.pushState) return false;
+    if (link.getAttribute("aria-current") === "page") return true;
+    history.pushState({ city: item.id }, "", link.href);
+    ventusShowCity(item);
+    document.getElementById("spot-title").scrollIntoView?.({ block: "nearest" });
+    return true;
+  });
+}
+if (city) ventusLoadForecast(city.latitude, city.longitude);
+else if (isPoint) ventusLoadForecast(latitude, longitude);
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("popstate", () => {
+    const path = location.pathname.split("/").filter(Boolean);
+    const query = new URLSearchParams(location.search);
+    const id = path.length === 2 ? path[1] : path.length === 1 && !query.has("lat") && !query.has("lon") ? query.get("city") || "bariloche" : null;
+    const item = id ? ventusCityById(id.toLowerCase()) : null;
+    if (item) ventusShowCity(item);
+    else location.reload();
+  });
 }

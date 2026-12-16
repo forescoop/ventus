@@ -9,13 +9,13 @@ PUBLIC = ROOT / "public"
 LANGUAGES = {"de": "de", "es": "es", "fr": "fr", "pt-BR": "pt-br"}
 STATIC_PAGES = ["index.html", "about/index.html", "support/index.html", "privacy/index.html", "whats-new/index.html"]
 CLIENT_PAGES = ["forecast/index.html", "404.html"]
-CLIENT_KEYS = ["Language", "{city} forecast — Ventus"]
+CLIENT_KEYS = ["Language", "Loading forecast…", "{city} forecast — Ventus", "The forecast isn't available right now. Try again later.", "Clear sky", "Mainly clear", "Partly cloudy", "Overcast", "Fog", "Drizzle", "Rain", "Snow", "Rain showers", "Snow showers", "Thunderstorm", "Wind speed (km/h)", "Wind gusts (km/h)", "Wind direction", "Temperature (°C)", "Real temperature (°C)", "0° isotherm (m)", "Cloud cover (%)", "Precip. (mm/1h)", "Pressure (hPa)", "Humidity (%)"]
 LOCAL_LINKS = {"/": "", "/about/": "about/", "/support/": "support/", "/privacy/": "privacy/", "/whats-new/": "whats-new/", "/#download": "#download"}
 ATTRIBUTES = ("alt", "title", "aria-label", "content", "placeholder")
 UNTRANSLATED = {
     "Ventus", "Windguru", "Open-Meteo.com", "GitHub", "Bariloche", "App Store", "Mac App Store", "Mac", "Apple Watch", "Wear OS",
     "iPhone · iPad · Mac · Apple Watch", "ventus.ar/forecast/bariloche", "admin@ventus.ar", "#07131e", "noindex",
-    "↗ 18 km/h", "32 km/h", "English", "Deutsch", "Español", "Français", "Português (Brasil)",
+    "↗ 18 km/h", "32 km/h", "Android", "Apple", "App Clip", "iPad", "iPhone", "iPhone Duo", "Ventus Mix", "ECMWF", "GFS", "ICON", "GEM", "Météo-France", "UK Met Office", "JMA", "Auckland", "Barcelona", "Berlin", "Buenos Aires", "Cape Town", "Hamburg", "Hong Kong", "Hurghada", "Lisbon", "Madrid", "Marseille", "Miami Beach", "New York", "Paris", "Porto", "Rio de Janeiro", "San Francisco", "Singapore", "Sydney", "São Paulo", "Tarifa", "Tokyo", "English", "Deutsch", "Español", "Français", "Português (Brasil)",
 }
 TEXT = re.compile(r">([^<>]*)<")
 ATTRIBUTE = re.compile(r'\b(' + "|".join(ATTRIBUTES) + r')="([^"]*)"')
