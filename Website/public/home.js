@@ -65,3 +65,10 @@ if (homeCityList && typeof ventusConnectCityList === "function") {
     loadHomeCity();
   }
 }
+
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  for (const promo of document.querySelectorAll(".promo-card video")) {
+    promo.removeAttribute("autoplay");
+    promo.pause();
+  }
+}

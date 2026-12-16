@@ -235,7 +235,9 @@
     "On ventus.ar, the home page and the forecast pages request the forecast for the city or point shown from Open-Meteo.com, directly from your browser. These requests contain that place's coordinates and, like any web request, your IP address. The website sets no cookies.": "Auf ventus.ar rufen die Startseite und die Vorhersageseiten die Vorhersage für die angezeigte Stadt oder den Punkt direkt aus deinem Browser bei Open-Meteo.com ab. Diese Anfragen enthalten die Koordinaten des Ortes und, wie jede Webanfrage, deine IP-Adresse. Die Website setzt keine Cookies.",
     "Pick a city to see its forecast here. On iPhone, its forecast page opens in the Ventus App Clip.": "Wähle eine Stadt, um ihre Vorhersage hier zu sehen. Auf dem iPhone öffnet sich ihre Vorhersageseite im Ventus App Clip.",
     "Open this forecast on its own page": "Diese Vorhersage auf einer eigenen Seite öffnen",
-    "Cities": "Städte"
+    "Cities": "Städte",
+    "Now available on the Mac App Store": "Jetzt im Mac App Store erhältlich",
+    "The latest version for iPhone and iPad on the App Store": "Die neueste Version für iPhone und iPad im App Store"
   },
   "regions": {
     "Africa": "Afrika",
