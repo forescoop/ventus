@@ -87,6 +87,9 @@ footer a, .legal-page a { color: var(--aqua); text-underline-offset: .25em; }
 .phone-frame.android img { border-radius: 1.5rem; }
 .watch-bubble { position: absolute; right: max(0rem, calc(50% - 12rem)); bottom: 0; width: 8.5rem; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 5px solid #1a2c3a; background: #000; box-shadow: 0 1rem 3rem rgba(0, 0, 0, .5); }
 .watch-bubble img { width: 100%; height: 100%; object-fit: cover; }
+.promos { flex: 1 1 100%; display: flex; justify-content: center; gap: clamp(.8rem, 3vw, 1.6rem); }
+.promo-card { width: min(15rem, 44vw); aspect-ratio: 9 / 16; border-radius: 1.6rem; overflow: hidden; border: 4px solid #1a2c3a; background: #000; box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .45); }
+.promo-card video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .section-text { max-width: 40rem; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
 .more-link { color: var(--aqua); font-weight: 800; text-decoration: none; }
 .whats-new { display: flex; flex-wrap: wrap; gap: 2.5rem; align-items: flex-start; padding: 0 0 5rem; }
@@ -165,6 +168,7 @@ footer a, .legal-page a { color: var(--aqua); text-underline-offset: .25em; }
   .nav-links { gap: .3rem 1rem; font-size: .85rem; }
   nav { align-items: flex-start; gap: 1rem; }
   .watch-bubble { width: 6.5rem; }
+  .promo-card { border-radius: 1.1rem; }
 }
 
 .spot-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem); gap: 1rem; align-items: start; margin: 1rem 0 5rem; }
