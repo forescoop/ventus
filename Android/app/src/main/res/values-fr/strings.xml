@@ -456,4 +456,11 @@
     <string name="header_change_hint">Touchez Changer pour choisir un autre lieu</string>
     <string name="header_change_hint_phone">Touchez la loupe pour choisir un autre lieu</string>
     <string name="picker_saved">Enregistré</string>
+    <string name="provider_api_key">Clé API</string>
+    <string name="provider_api_key_saved">Clé API enregistrée</string>
+    <string name="provider_api_key_save">Enregistrer</string>
+    <string name="provider_api_key_remove">Retirer</string>
+    <string name="provider_api_key_get">Obtenir une clé gratuite</string>
+    <string name="provider_api_key_footer">Ajoutez votre clé API pour utiliser %1$s. La clé reste sur cet appareil.</string>
+    <string name="provider_calls_this_month">%1$s appels sur %2$s ce mois-ci</string>
 </resources>

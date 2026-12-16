@@ -516,6 +516,7 @@ settings:
       SWIFT_OPTIMIZATION_LEVEL: "-Onone"
       SWIFT_VERSION: '4.0'
       TVOS_DEPLOYMENT_TARGET: '26.0'
+      VENTUS_KEYCHAIN_GROUP: "$(AppIdentifierPrefix)$(VENTUS_BUNDLE_ID_PREFIX).shared"
       WATCHOS_DEPLOYMENT_TARGET: '26.0'
     Release:
       ALWAYS_SEARCH_USER_PATHS: 'NO'
@@ -566,6 +567,7 @@ settings:
       SWIFT_VERSION: '4.0'
       TVOS_DEPLOYMENT_TARGET: '26.0'
       VALIDATE_PRODUCT: 'YES'
+      VENTUS_KEYCHAIN_GROUP: "$(AppIdentifierPrefix)$(VENTUS_BUNDLE_ID_PREFIX).shared"
       WATCHOS_DEPLOYMENT_TARGET: '26.0'
 packages:
   VentusCore:

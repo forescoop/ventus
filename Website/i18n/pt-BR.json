@@ -219,7 +219,6 @@
     "Loading forecast…": "Carregando previsão…",
     "Weather data by": "Dados meteorológicos de",
     "The forecast isn't available right now. Try again later.": "A previsão não está disponível agora. Tente novamente mais tarde.",
-    "Last updated: December 15, 2026": "Última atualização: 15 de dezembro de 2026",
     "Wind speed (km/h)": "Velocidade do vento (km/h)",
     "Wind gusts (km/h)": "Rajadas de vento (km/h)",
     "Wind direction": "Direção do vento",
@@ -241,7 +240,12 @@
     "Forecasts from Apple Weather on iPhone, iPad, Mac and Apple Watch": "Previsões do Apple Tempo no iPhone, iPad, Mac e Apple Watch",
     "AccuWeather forecasts with your own API key": "Previsões da AccuWeather com sua própria chave de API",
     "Maps remember your style, and a map inside the Android app": "Os mapas lembram seu estilo, e um mapa dentro do app Android",
-    "Clearer pressure in the Grid": "Pressão mais clara na Grade"
+    "Clearer pressure in the Grid": "Pressão mais clara na Grade",
+    "Last updated: December 16, 2026": "Última atualização: 16 de dezembro de 2026",
+    "If you add your own AccuWeather API key, Ventus requests forecasts and location keys from AccuWeather (dataservice.accuweather.com). These requests contain the coordinates of the place you choose, or of your current location if you use it, your API key and, like any web request, your IP address.": "Se você adicionar sua própria chave de API da AccuWeather, o Ventus solicita previsões e chaves de localização à AccuWeather (dataservice.accuweather.com). Essas solicitações contêm as coordenadas do lugar escolhido, ou da sua localização atual se você a usar, sua chave de API e, como qualquer solicitação web, seu endereço IP. A",
+    "AccuWeather's privacy policy": "política de privacidade da AccuWeather",
+    "With your own API key, Ventus can also show forecasts from": "Com sua própria chave de API, o Ventus também pode mostrar previsões da",
+    "AccuWeather": "AccuWeather"
   },
   "regions": {
     "Africa": "África",

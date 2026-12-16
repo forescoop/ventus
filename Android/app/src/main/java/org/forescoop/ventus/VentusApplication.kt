@@ -27,6 +27,9 @@ import org.forescoop.ventus.data.provider.ForecastProviderRegistry
 import org.forescoop.ventus.ui.widget.ForecastWidgetUpdater
 import org.forescoop.ventus.openmeteo.OpenMeteoForecastProvider
 import org.forescoop.ventus.metno.MetNorwayForecastProvider
+import org.forescoop.ventus.accuweather.AccuWeatherForecastProvider
+import org.forescoop.ventus.data.provider.KeystoreProviderApiKeyStore
+import org.forescoop.ventus.data.provider.ProviderApiKeys
 
 class VentusApplication : Application() {
     val analytics: AnalyticsLogging by lazy { DebugAnalyticsLogger() }
@@ -34,12 +37,15 @@ class VentusApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        ProviderApiKeys.store = KeystoreProviderApiKeyStore(this)
         ForecastProviderRegistry.register(OpenMeteoForecastProvider())
         ForecastProviderRegistry.register(MetNorwayForecastProvider.withAppVersion(BuildConfig.VERSION_NAME.substringBefore(" ")))
+        ForecastProviderRegistry.register(AccuWeatherForecastProvider.create(this))
         DevProviders.register(this)
         RemoteConfigSync.start(this)
         val providerPrefs = PreferenceStore(this)
         EnabledForecastProviders.setDisabled(EnabledForecastProviders.decode(kotlinx.coroutines.runBlocking { providerPrefs.getString(EnabledForecastProviders.KEY_DISABLED).first() }))
+        EnabledForecastProviders.setOptedIn(EnabledForecastProviders.decode(kotlinx.coroutines.runBlocking { providerPrefs.getString(EnabledForecastProviders.KEY_ENABLED).first() }))
         
         // Apply settings on startup
         val prefs = PreferenceStore(this)

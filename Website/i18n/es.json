@@ -219,7 +219,6 @@
     "Loading forecast…": "Cargando pronóstico…",
     "Weather data by": "Datos meteorológicos de",
     "The forecast isn't available right now. Try again later.": "El pronóstico no está disponible ahora. Inténtalo más tarde.",
-    "Last updated: December 15, 2026": "Última actualización: 15 de diciembre de 2026",
     "Wind speed (km/h)": "Velocidad del viento (km/h)",
     "Wind gusts (km/h)": "Ráfagas de viento (km/h)",
     "Wind direction": "Dirección del viento",
@@ -241,7 +240,12 @@
     "Forecasts from Apple Weather on iPhone, iPad, Mac and Apple Watch": "Pronósticos de Apple Clima en iPhone, iPad, Mac y Apple Watch",
     "AccuWeather forecasts with your own API key": "Pronósticos de AccuWeather con tu propia clave de API",
     "Maps remember your style, and a map inside the Android app": "Los mapas recuerdan tu estilo, y un mapa dentro de la app de Android",
-    "Clearer pressure in the Grid": "Presión más clara en la Grilla"
+    "Clearer pressure in the Grid": "Presión más clara en la Grilla",
+    "Last updated: December 16, 2026": "Última actualización: 16 de diciembre de 2026",
+    "If you add your own AccuWeather API key, Ventus requests forecasts and location keys from AccuWeather (dataservice.accuweather.com). These requests contain the coordinates of the place you choose, or of your current location if you use it, your API key and, like any web request, your IP address.": "Si agregás tu propia clave de API de AccuWeather, Ventus solicita pronósticos y claves de ubicación a AccuWeather (dataservice.accuweather.com). Estas solicitudes contienen las coordenadas del lugar que elegís, o de tu ubicación actual si la usás, tu clave de API y, como cualquier solicitud web, tu dirección IP. Se rigen por la",
+    "AccuWeather's privacy policy": "política de privacidad de AccuWeather",
+    "With your own API key, Ventus can also show forecasts from": "Con tu propia clave de API, Ventus también muestra pronósticos de",
+    "AccuWeather": "AccuWeather"
   },
   "regions": {
     "Africa": "África",

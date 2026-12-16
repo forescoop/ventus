@@ -1,19 +1,32 @@
 package org.forescoop.ventus
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import org.forescoop.ventus.data.model.SpotForecast
 import org.forescoop.ventus.data.provider.CombinedForecastProvider
 import org.forescoop.ventus.data.provider.ForecastLocation
 import org.forescoop.ventus.data.provider.ForecastModelInfo
 import org.forescoop.ventus.data.provider.ForecastProvider
 import org.forescoop.ventus.data.provider.ForecastProviderRegistry
+import org.forescoop.ventus.data.provider.ProviderApiKeys
 
 object EnabledForecastProviders {
     const val KEY_DISABLED = "disabled_forecast_providers"
+    const val KEY_ENABLED = "enabled_forecast_providers"
 
     private val disabled = MutableStateFlow<Set<String>>(emptySet())
     val disabledIds: StateFlow<Set<String>> = disabled
+
+    private val optedIn = MutableStateFlow<Set<String>>(emptySet())
+    val optedInIds: StateFlow<Set<String>> = optedIn
+
+    private val keys = MutableStateFlow(0)
+    val keyRevision: StateFlow<Int> = keys
+
+    val changes: Flow<Unit> = combine(disabled, optedIn, keys) { _, _, _ -> }.drop(1)
 
     fun decode(raw: String?): Set<String> = raw.orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
 
@@ -21,21 +34,74 @@ object EnabledForecastProviders {
 
     val allowsChoosing: Boolean get() = ForecastProviderRegistry.providers.size > 1
 
-    fun enabled(all: List<ForecastProvider> = ForecastProviderRegistry.providers, off: Set<String> = disabled.value): List<ForecastProvider> =
-        all.filter { it.id !in off }.ifEmpty { all }
+    private fun regularOn(all: List<ForecastProvider>, off: Set<String>): Set<String> {
+        val regular = all.filter { !it.requiresApiKey }
+        return regular.filter { it.id !in off }.ifEmpty { regular }.map { it.id }.toSet()
+    }
+
+    fun enabled(
+        all: List<ForecastProvider> = ForecastProviderRegistry.providers,
+        off: Set<String> = disabled.value,
+        on: Set<String> = optedIn.value,
+        hasKey: (String) -> Boolean = ProviderApiKeys::hasApiKey
+    ): List<ForecastProvider> {
+        val regular = regularOn(all, off)
+        return all.filter { provider ->
+            if (provider.requiresApiKey) provider.id in on && hasKey(provider.id) else provider.id in regular
+        }
+    }
+
+    fun isOn(
+        id: String,
+        all: List<ForecastProvider> = ForecastProviderRegistry.providers,
+        off: Set<String> = disabled.value,
+        on: Set<String> = optedIn.value
+    ): Boolean {
+        val provider = all.firstOrNull { it.id == id } ?: return false
+        return if (provider.requiresApiKey) id in on else id in regularOn(all, off)
+    }
+
+    fun canTurnOff(
+        id: String,
+        all: List<ForecastProvider> = ForecastProviderRegistry.providers,
+        off: Set<String> = disabled.value
+    ): Boolean {
+        val provider = all.firstOrNull { it.id == id } ?: return false
+        return provider.requiresApiKey || regularOn(all, off) != setOf(id)
+    }
 
     fun toggled(id: String, all: List<ForecastProvider> = ForecastProviderRegistry.providers, off: Set<String> = disabled.value): Set<String> {
-        val enabledIds = enabled(all, off).map { it.id }.toSet()
+        val regular = all.filter { !it.requiresApiKey }
+        if (regular.none { it.id == id }) return off.filter { disabledId -> regular.any { it.id == disabledId } }.toSet()
+        val enabledIds = regularOn(all, off)
         val next = when {
             id !in enabledIds -> off - id
             enabledIds.size <= 1 -> off
             else -> off + id
         }
-        return next.filter { disabledId -> all.any { it.id == disabledId } }.toSet()
+        return next.filter { disabledId -> regular.any { it.id == disabledId } }.toSet()
+    }
+
+    fun toggledOptIn(id: String, all: List<ForecastProvider> = ForecastProviderRegistry.providers, on: Set<String> = optedIn.value): Set<String> {
+        val keyed = all.filter { it.requiresApiKey }
+        val next = when {
+            keyed.none { it.id == id } -> on
+            id in on -> on - id
+            else -> on + id
+        }
+        return next.filter { optedInId -> keyed.any { it.id == optedInId } }.toSet()
     }
 
     fun setDisabled(ids: Set<String>) {
         disabled.value = ids
+    }
+
+    fun setOptedIn(ids: Set<String>) {
+        optedIn.value = ids
+    }
+
+    fun keysChanged() {
+        keys.value += 1
     }
 
     private fun current(): ForecastProvider = enabled().let {

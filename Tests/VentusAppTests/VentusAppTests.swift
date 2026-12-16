@@ -1,12 +1,20 @@
 import XCTest
 @testable import Ventus
-import VentusProviders
+@testable import VentusProviders
 
 final class VentusAppTests: XCTestCase {
     func testTheStoreAppRegistersPublicProvidersOnly() {
         VentusProviders.register()
-        XCTAssertEqual(ForecastProviderRegistry.options.map(\.id), ["open-meteo", "metno"])
+        XCTAssertEqual(ForecastProviderRegistry.options.map(\.id), ["open-meteo", "metno", "accuweather"])
         XCTAssertEqual(ForecastProviderRegistry.current.providerShortName, "OM · MET")
+    }
+
+    func testTheKeychainGroupNeedsATeamPrefix() {
+        XCTAssertEqual(VentusProviders.keychainGroup(from: "27XTSJS68A.org.forescoop.iOSnowatch.shared"), "27XTSJS68A.org.forescoop.iOSnowatch.shared")
+        XCTAssertNil(VentusProviders.keychainGroup(from: "org.forescoop.iOSnowatch.shared"))
+        XCTAssertNil(VentusProviders.keychainGroup(from: "$(AppIdentifierPrefix)org.forescoop.iOSnowatch.shared"))
+        XCTAssertNil(VentusProviders.keychainGroup(from: ""))
+        XCTAssertNil(VentusProviders.keychainGroup(from: nil))
     }
 
     func testCityTableMatchesTheWebsite() throws {

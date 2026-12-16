@@ -90,7 +90,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [ventus-core, ventus-openmeteo, ventus-metno]
+        package: [ventus-core, ventus-openmeteo, ventus-metno, ventus-accuweather]
     steps:
       - uses: actions/checkout@v4
         with:

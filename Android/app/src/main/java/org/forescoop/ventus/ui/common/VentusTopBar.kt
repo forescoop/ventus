@@ -290,6 +290,10 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                 TextButton(onClick = { runCatching { uriHandler.openUri("https://www.met.no/en") } }) {
                     Text(stringResource(R.string.about_metno))
                 }
+                ProviderLogoRow(
+                    org.forescoop.ventus.data.provider.ForecastProviderRegistry.providers.filter { it.logo != null },
+                    Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                )
                 TextButton(onClick = { runCatching { uriHandler.openUri("https://creativecommons.org/licenses/by/4.0/") } }) {
                     Text(stringResource(R.string.about_data_license))
                 }

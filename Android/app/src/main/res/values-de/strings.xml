@@ -451,4 +451,11 @@
     <string name="header_change_hint">Tippe auf „Ändern“, um einen anderen Ort zu wählen</string>
     <string name="header_change_hint_phone">Tippe auf die Lupe, um einen anderen Ort zu wählen</string>
     <string name="picker_saved">Gespeichert</string>
+    <string name="provider_api_key">API-Schlüssel</string>
+    <string name="provider_api_key_saved">API-Schlüssel gespeichert</string>
+    <string name="provider_api_key_save">Speichern</string>
+    <string name="provider_api_key_remove">Entfernen</string>
+    <string name="provider_api_key_get">Kostenlosen Schlüssel holen</string>
+    <string name="provider_api_key_footer">Füge deinen API-Schlüssel hinzu, um %1$s zu nutzen. Der Schlüssel bleibt auf diesem Gerät.</string>
+    <string name="provider_calls_this_month">%1$s von %2$s Aufrufen diesen Monat</string>
 </resources>

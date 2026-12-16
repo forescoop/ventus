@@ -219,7 +219,6 @@
     "Loading forecast…": "Chargement de la prévision…",
     "Weather data by": "Données météo de",
     "The forecast isn't available right now. Try again later.": "La prévision n’est pas disponible pour le moment. Réessayez plus tard.",
-    "Last updated: December 15, 2026": "Dernière mise à jour : 15 décembre 2026",
     "Wind speed (km/h)": "Vitesse du vent (km/h)",
     "Wind gusts (km/h)": "Rafales de vent (km/h)",
     "Wind direction": "Direction du vent",
@@ -241,7 +240,12 @@
     "Forecasts from Apple Weather on iPhone, iPad, Mac and Apple Watch": "Prévisions d’Apple Météo sur iPhone, iPad, Mac et Apple Watch",
     "AccuWeather forecasts with your own API key": "Prévisions AccuWeather avec votre propre clé API",
     "Maps remember your style, and a map inside the Android app": "Les cartes retiennent votre style, et une carte dans l’app Android",
-    "Clearer pressure in the Grid": "Pression plus claire dans la Grille"
+    "Clearer pressure in the Grid": "Pression plus claire dans la Grille",
+    "Last updated: December 16, 2026": "Dernière mise à jour : 16 décembre 2026",
+    "If you add your own AccuWeather API key, Ventus requests forecasts and location keys from AccuWeather (dataservice.accuweather.com). These requests contain the coordinates of the place you choose, or of your current location if you use it, your API key and, like any web request, your IP address.": "Si vous ajoutez votre propre clé API AccuWeather, Ventus demande des prévisions et des clés de lieu à AccuWeather (dataservice.accuweather.com). Ces requêtes contiennent les coordonnées du lieu choisi, ou de votre position actuelle si vous l’utilisez, votre clé API et, comme toute requête web, votre adresse IP. La",
+    "AccuWeather's privacy policy": "politique de confidentialité d’AccuWeather",
+    "With your own API key, Ventus can also show forecasts from": "Avec votre propre clé API, Ventus peut aussi afficher les prévisions du service",
+    "AccuWeather": "AccuWeather"
   },
   "regions": {
     "Africa": "Afrique",

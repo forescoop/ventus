@@ -69,5 +69,7 @@
 	</array>
 	<key>VentusAppGroup</key>
 	<string>$(VENTUS_APP_GROUP)</string>
+	<key>VentusKeychainGroup</key>
+	<string>$(VENTUS_KEYCHAIN_GROUP)</string>
 </dict>
 </plist>

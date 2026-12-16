@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 OWNER = "forescoop"
-PACKAGES = ["ventus-core", "ventus-openmeteo", "ventus-metno", "ventus-windguru"]
+PACKAGES = ["ventus-core", "ventus-openmeteo", "ventus-metno", "ventus-accuweather", "ventus-windguru"]
 ROOT_RESOLVED = "Package.resolved"
 STORE_RESOLVED = "App/Ventus.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
 DEV_RESOLVED = "App/VentusDev/VentusDev.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"

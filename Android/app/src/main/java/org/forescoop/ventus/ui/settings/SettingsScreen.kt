@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.automirrored.outlined.ViewQuilt
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import org.forescoop.ventus.ui.theme.VentusSpacing
 import kotlin.math.roundToInt
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -79,6 +80,8 @@ fun SettingsScreen(
     val waveHeightUnit by viewModel.waveHeightUnit.collectAsState()
     val gridHourStep by viewModel.gridHourStep.collectAsState()
     val disabledProviderIds by viewModel.disabledProviderIds.collectAsState()
+    val optedInProviderIds by viewModel.optedInProviderIds.collectAsState()
+    val providerKeyRevision by viewModel.providerKeyRevision.collectAsState()
     val appearanceMode by viewModel.appearanceMode.collectAsState()
     val themeType by viewModel.themeType.collectAsState()
     val languageCode by viewModel.languageCode.collectAsState()
@@ -293,15 +296,17 @@ fun SettingsScreen(
                     footer = stringResource(R.string.settings_forecast_providers_footer)
                 ) {
                     val providers = org.forescoop.ventus.data.provider.ForecastProviderRegistry.providers
-                    val enabledIds = org.forescoop.ventus.EnabledForecastProviders.enabled(providers, disabledProviderIds).map { it.id }.toSet()
                     providers.forEach { provider ->
-                        val isOn = provider.id in enabledIds
+                        val isOn = org.forescoop.ventus.EnabledForecastProviders.isOn(provider.id, providers, disabledProviderIds, optedInProviderIds)
                         SettingsToggleRow(
                             title = provider.name,
                             checked = isOn,
-                            enabled = !(isOn && enabledIds.size == 1),
+                            enabled = !isOn || org.forescoop.ventus.EnabledForecastProviders.canTurnOff(provider.id, providers, disabledProviderIds),
                             onCheckedChange = { viewModel.toggleProvider(provider.id) }
                         )
+                        if (provider.requiresApiKey && isOn) {
+                            ProviderApiKeyField(provider, providerKeyRevision, viewModel)
+                        }
                     }
                 }
             }
@@ -402,6 +407,91 @@ fun SettingsScreen(
             
             item { Spacer(modifier = Modifier.height(32.dp)) }
         }
+    }
+}
+
+@Composable
+private fun ProviderApiKeyField(
+    provider: org.forescoop.ventus.data.provider.ForecastProvider,
+    keyRevision: Int,
+    viewModel: SettingsViewModel
+) {
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    var draft by remember(provider.id) { mutableStateOf("") }
+    val hasKey = remember(provider.id, keyRevision) { viewModel.hasProviderApiKey(provider.id) }
+    val save = {
+        val key = draft.trim()
+        if (key.isNotEmpty()) {
+            viewModel.setProviderApiKey(provider.id, key)
+            draft = ""
+        }
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(VentusSpacing.xs)
+    ) {
+        if (hasKey) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    text = stringResource(R.string.provider_api_key_saved),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 6.dp)
+                )
+            }
+        }
+        OutlinedTextField(
+            value = draft,
+            onValueChange = { draft = it },
+            label = { Text(stringResource(R.string.provider_api_key)) },
+            singleLine = true,
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
+                autoCorrectEnabled = false,
+                imeAction = androidx.compose.ui.text.input.ImeAction.Done
+            ),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { save() }),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(VentusSpacing.s)) {
+            TextButton(onClick = save, enabled = draft.isNotBlank()) {
+                Text(stringResource(R.string.provider_api_key_save))
+            }
+            if (hasKey) {
+                TextButton(
+                    onClick = {
+                        viewModel.setProviderApiKey(provider.id, null)
+                        draft = ""
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text(stringResource(R.string.provider_api_key_remove))
+                }
+            }
+        }
+        provider.apiKeyUrl?.let { url ->
+            TextButton(onClick = { runCatching { uriHandler.openUri(url) } }) {
+                Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                Text(stringResource(R.string.provider_api_key_get), modifier = Modifier.padding(start = 6.dp))
+            }
+        }
+        (provider as? org.forescoop.ventus.accuweather.AccuWeatherForecastProvider)?.let { accuWeather ->
+            val format = remember { java.text.NumberFormat.getIntegerInstance() }
+            Text(
+                text = stringResource(R.string.provider_calls_this_month, format.format(accuWeather.callsThisMonth), format.format(accuWeather.monthlyLimit)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Text(
+            text = stringResource(R.string.provider_api_key_footer, provider.name),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+        )
     }
 }
 
