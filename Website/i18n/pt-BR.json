@@ -105,9 +105,6 @@
     "Times follow your device’s 12- or 24-hour setting": "Os horários seguem o formato de 12 ou 24 horas do seu dispositivo",
     "Apple Watch and Wear OS: themes, providers and forecast models": "Apple Watch e Wear OS: temas, provedores e modelos de previsão",
     "Faster, more reliable forecasts": "Previsões mais rápidas e confiáveis",
-    "Activities: ski, trekking, kayak, fly fishing and more": "Atividades: esqui, trekking, caiaque, pesca com mosca e mais",
-    "New Apple TV design": "Novo design para Apple TV",
-    "New app icons": "Novos ícones do app",
     "See": "Veja",
     "what’s new and what’s coming": "o que há de novo e o que vem por aí",
     "Coming soon in 1.2": "Em breve na 1.2",
@@ -237,7 +234,14 @@
     "On ventus.ar, the home page and the forecast pages request the forecast for the city or point shown from Open-Meteo.com, directly from your browser. These requests contain that place's coordinates and, like any web request, your IP address. The website sets no cookies.": "No ventus.ar, a página inicial e as páginas de previsão pedem ao Open-Meteo.com a previsão da cidade ou do ponto exibido, diretamente do seu navegador. Essas solicitações contêm as coordenadas desse lugar e, como qualquer solicitação na web, seu endereço IP. O site não usa cookies.",
     "Pick a city to see its forecast here. On iPhone, its forecast page opens in the Ventus App Clip.": "Escolha uma cidade para ver a previsão aqui. No iPhone, a página de previsão abre no App Clip do Ventus.",
     "Open this forecast on its own page": "Abrir esta previsão em uma página própria",
-    "Cities": "Cidades"
+    "Cities": "Cidades",
+    "Choose the place each widget shows": "Escolha o lugar que cada widget mostra",
+    "Widgets in Dashboard, Graph, Grid and Overview styles": "Widgets nos estilos Painel, Gráfico, Grade e Visão geral",
+    "Widgets show the region and country of your location": "Os widgets mostram a região e o país da sua localização",
+    "Forecasts from Apple Weather on iPhone, iPad, Mac and Apple Watch": "Previsões do Apple Tempo no iPhone, iPad, Mac e Apple Watch",
+    "AccuWeather forecasts with your own API key": "Previsões da AccuWeather com sua própria chave de API",
+    "Maps remember your style, and a map inside the Android app": "Os mapas lembram seu estilo, e um mapa dentro do app Android",
+    "Clearer pressure in the Grid": "Pressão mais clara na Grade"
   },
   "regions": {
     "Africa": "África",
