@@ -458,5 +458,6 @@
     <string name="provider_api_key_remove">Remove</string>
     <string name="provider_api_key_get">Get a free key</string>
     <string name="provider_api_key_footer">Add your API key to use %1$s. The key stays on this device.</string>
+    <string name="provider_api_key_optional_footer">Optional: your %1$s API key is used only where the free data is not available. The key stays on this device.</string>
     <string name="provider_calls_this_month">%1$s of %2$s calls this month</string>
 </resources>

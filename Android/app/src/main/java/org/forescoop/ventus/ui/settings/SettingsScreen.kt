@@ -304,7 +304,7 @@ fun SettingsScreen(
                             enabled = !isOn || org.forescoop.ventus.EnabledForecastProviders.canTurnOff(provider.id, providers, disabledProviderIds),
                             onCheckedChange = { viewModel.toggleProvider(provider.id) }
                         )
-                        if (provider.requiresApiKey && isOn) {
+                        if ((provider.requiresApiKey || provider.acceptsApiKey) && isOn) {
                             ProviderApiKeyField(provider, providerKeyRevision, viewModel)
                         }
                     }
@@ -430,7 +430,7 @@ private fun ProviderApiKeyField(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.xs),
-        verticalArrangement = Arrangement.spacedBy(VentusSpacing.xs)
+        verticalArrangement = Arrangement.spacedBy(VentusSpacing.s)
     ) {
         if (hasKey) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -457,24 +457,25 @@ private fun ProviderApiKeyField(
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { save() }),
             modifier = Modifier.fillMaxWidth()
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(VentusSpacing.s)) {
-            TextButton(onClick = save, enabled = draft.isNotBlank()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(VentusSpacing.m)) {
+            androidx.compose.material3.Button(onClick = save, enabled = draft.isNotBlank(), modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.provider_api_key_save))
             }
             if (hasKey) {
-                TextButton(
+                androidx.compose.material3.OutlinedButton(
                     onClick = {
                         viewModel.setProviderApiKey(provider.id, null)
                         draft = ""
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text(stringResource(R.string.provider_api_key_remove))
                 }
             }
         }
         provider.apiKeyUrl?.let { url ->
-            TextButton(onClick = { runCatching { uriHandler.openUri(url) } }) {
+            TextButton(onClick = { runCatching { uriHandler.openUri(url) } }, modifier = Modifier.padding(top = VentusSpacing.xs)) {
                 Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                 Text(stringResource(R.string.provider_api_key_get), modifier = Modifier.padding(start = 6.dp))
             }
@@ -488,7 +489,7 @@ private fun ProviderApiKeyField(
             )
         }
         Text(
-            text = stringResource(R.string.provider_api_key_footer, provider.name),
+            text = stringResource(if (provider.requiresApiKey) R.string.provider_api_key_footer else R.string.provider_api_key_optional_footer, provider.name),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
         )
