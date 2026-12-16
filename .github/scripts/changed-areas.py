@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-NOT_APPLE_PREFIXES = ("Android/", "Website/", ".github/", "docs/")
+NOT_APPLE_PREFIXES = ("Android/", "Website/", "Firebase/", ".github/", "docs/")
 NOT_APPLE_SUFFIXES = (".md",)
 
 

@@ -33,6 +33,7 @@ class ClassifyTests(unittest.TestCase):
             ".github/workflows/ios-pr.yml",
             ".github/scripts/auto-merge.py",
             "Website/public/index.html",
+            "Firebase/functions/src/index.ts",
             "docs/ventus-icon.png",
             "README.md",
             "Android/README.md",
