@@ -14,7 +14,6 @@ import java.io.File
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -240,7 +239,7 @@ class DashboardViewModel(
 
     init {
         viewModelScope.launch {
-            org.forescoop.ventus.EnabledForecastProviders.disabledIds.drop(1).collect { retry() }
+            org.forescoop.ventus.EnabledForecastProviders.changes.collect { retry() }
         }
         viewModelScope.launch {
             val lastCoordinate = ForecastSelection.lastCoordinate(preferenceStore)

@@ -62,6 +62,10 @@ class SettingsViewModel(application: Application, private val analytics: Analyti
 
     val disabledProviderIds: StateFlow<Set<String>> = org.forescoop.ventus.EnabledForecastProviders.disabledIds
 
+    val optedInProviderIds: StateFlow<Set<String>> = org.forescoop.ventus.EnabledForecastProviders.optedInIds
+
+    val providerKeyRevision: StateFlow<Int> = org.forescoop.ventus.EnabledForecastProviders.keyRevision
+
     val appearanceMode: StateFlow<String> = preferenceStore.getString(PreferenceStore.KEY_APPEARANCE_MODE)
         .map { it ?: "System" }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "System")
@@ -158,10 +162,28 @@ class SettingsViewModel(application: Application, private val analytics: Analyti
     }
 
     fun toggleProvider(id: String) {
+        val provider = org.forescoop.ventus.data.provider.ForecastProviderRegistry.providers.firstOrNull { it.id == id } ?: return
+        if (provider.requiresApiKey) {
+            val next = org.forescoop.ventus.EnabledForecastProviders.toggledOptIn(id)
+            org.forescoop.ventus.EnabledForecastProviders.setOptedIn(next)
+            viewModelScope.launch {
+                preferenceStore.saveString(org.forescoop.ventus.EnabledForecastProviders.KEY_ENABLED, org.forescoop.ventus.EnabledForecastProviders.encode(next))
+            }
+            return
+        }
         val next = org.forescoop.ventus.EnabledForecastProviders.toggled(id)
         org.forescoop.ventus.EnabledForecastProviders.setDisabled(next)
         viewModelScope.launch {
             preferenceStore.saveString(org.forescoop.ventus.EnabledForecastProviders.KEY_DISABLED, org.forescoop.ventus.EnabledForecastProviders.encode(next))
+        }
+    }
+
+    fun hasProviderApiKey(id: String): Boolean = org.forescoop.ventus.data.provider.ProviderApiKeys.hasApiKey(id)
+
+    fun setProviderApiKey(id: String, key: String?) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { org.forescoop.ventus.data.provider.ProviderApiKeys.setApiKey(id, key) }
+            org.forescoop.ventus.EnabledForecastProviders.keysChanged()
         }
     }
 

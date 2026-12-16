@@ -5,10 +5,12 @@ import org.forescoop.ventus.data.provider.ForecastLocation
 import org.forescoop.ventus.data.provider.ForecastModelInfo
 import org.forescoop.ventus.data.provider.ForecastProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EnabledForecastProvidersTest {
-    private class Fake(override val id: String) : ForecastProvider {
+    private class Fake(override val id: String, override val requiresApiKey: Boolean = false) : ForecastProvider {
         override val name = id
         override val models = emptyList<ForecastModelInfo>()
         override val defaultModelIds = emptyList<String>()
@@ -17,6 +19,7 @@ class EnabledForecastProvidersTest {
     }
 
     private val all = listOf(Fake("openmeteo"), Fake("metno"))
+    private val withKeyed = all + Fake("accuweather", requiresApiKey = true)
 
     @Test
     fun turnsOffAndBackOn() {
@@ -36,5 +39,36 @@ class EnabledForecastProvidersTest {
         assertEquals(listOf("openmeteo", "metno"), EnabledForecastProviders.enabled(all, setOf("windguru")).map { it.id })
         assertEquals(setOf("metno"), EnabledForecastProviders.toggled("metno", all, setOf("windguru")))
         assertEquals(setOf("a", "b"), EnabledForecastProviders.decode(EnabledForecastProviders.encode(setOf("b", "a"))))
+    }
+
+    @Test
+    fun keyProvidersStayOffUntilOptedInWithAKey() {
+        val noKey = { _: String -> false }
+        val key = { _: String -> true }
+        assertEquals(listOf("openmeteo", "metno"), EnabledForecastProviders.enabled(withKeyed, emptySet(), emptySet(), key).map { it.id })
+        assertEquals(listOf("openmeteo", "metno"), EnabledForecastProviders.enabled(withKeyed, emptySet(), setOf("accuweather"), noKey).map { it.id })
+        assertEquals(listOf("openmeteo", "metno", "accuweather"), EnabledForecastProviders.enabled(withKeyed, emptySet(), setOf("accuweather"), key).map { it.id })
+        assertFalse(EnabledForecastProviders.isOn("accuweather", withKeyed, emptySet(), emptySet()))
+        assertTrue(EnabledForecastProviders.isOn("accuweather", withKeyed, emptySet(), setOf("accuweather")))
+    }
+
+    @Test
+    fun theLastRegularProviderStaysOnWhateverTheKeyProviders() {
+        val key = { _: String -> true }
+        val off = EnabledForecastProviders.toggled("openmeteo", withKeyed, setOf("metno"))
+        assertEquals(setOf("metno"), off)
+        assertFalse(EnabledForecastProviders.canTurnOff("openmeteo", withKeyed, off))
+        assertTrue(EnabledForecastProviders.canTurnOff("accuweather", withKeyed, off))
+        assertEquals(listOf("openmeteo", "accuweather"), EnabledForecastProviders.enabled(withKeyed, off, setOf("accuweather"), key).map { it.id })
+        assertEquals(setOf("metno"), EnabledForecastProviders.toggled("accuweather", withKeyed, setOf("metno")))
+    }
+
+    @Test
+    fun togglesTheOptInOfKeyProvidersOnly() {
+        val on = EnabledForecastProviders.toggledOptIn("accuweather", withKeyed, emptySet())
+        assertEquals(setOf("accuweather"), on)
+        assertEquals(emptySet<String>(), EnabledForecastProviders.toggledOptIn("accuweather", withKeyed, on))
+        assertEquals(emptySet<String>(), EnabledForecastProviders.toggledOptIn("metno", withKeyed, emptySet()))
+        assertEquals(emptySet<String>(), EnabledForecastProviders.toggledOptIn("metno", withKeyed, setOf("gone")))
     }
 }

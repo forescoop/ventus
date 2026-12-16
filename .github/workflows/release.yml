@@ -82,5 +82,5 @@ jobs:
           git push --force-with-lease origin "$branch"
           if [[ -z "$(gh pr list --head "$branch" --base master --json number --jq '.[0].number // empty')" ]]; then
             gh pr create --base master --head "$branch" --title "Release v$VERSION" \
-              --body "Pins ventus-core, ventus-openmeteo, ventus-metno and ventus-windguru to v$VERSION for the store builds. dev keeps following the dev branches."
+              --body "Pins ventus-core, ventus-openmeteo, ventus-metno, ventus-accuweather and ventus-windguru to v$VERSION for the store builds. dev keeps following the dev branches."
           fi

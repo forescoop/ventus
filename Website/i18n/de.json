@@ -219,7 +219,6 @@
     "Loading forecast…": "Vorhersage wird geladen…",
     "Weather data by": "Wetterdaten von",
     "The forecast isn't available right now. Try again later.": "Die Vorhersage ist gerade nicht verfügbar. Versuche es später noch einmal.",
-    "Last updated: December 15, 2026": "Zuletzt aktualisiert: 15. Dezember 2026",
     "Wind speed (km/h)": "Windgeschwindigkeit (km/h)",
     "Wind gusts (km/h)": "Windböen (km/h)",
     "Wind direction": "Windrichtung",
@@ -241,7 +240,12 @@
     "Forecasts from Apple Weather on iPhone, iPad, Mac and Apple Watch": "Vorhersagen von Apple Wetter auf iPhone, iPad, Mac und Apple Watch",
     "AccuWeather forecasts with your own API key": "AccuWeather-Vorhersagen mit deinem eigenen API-Schlüssel",
     "Maps remember your style, and a map inside the Android app": "Karten merken sich deinen Stil, und eine Karte in der Android-App",
-    "Clearer pressure in the Grid": "Klarerer Luftdruck in der Tabelle"
+    "Clearer pressure in the Grid": "Klarerer Luftdruck in der Tabelle",
+    "Last updated: December 16, 2026": "Zuletzt aktualisiert: 16. Dezember 2026",
+    "If you add your own AccuWeather API key, Ventus requests forecasts and location keys from AccuWeather (dataservice.accuweather.com). These requests contain the coordinates of the place you choose, or of your current location if you use it, your API key and, like any web request, your IP address.": "Wenn du deinen eigenen AccuWeather-API-Schlüssel hinzufügst, ruft Ventus Vorhersagen und Ortsschlüssel von AccuWeather (dataservice.accuweather.com) ab. Diese Anfragen enthalten die Koordinaten des gewählten Ortes oder deines aktuellen Standorts, wenn du ihn verwendest, deinen API-Schlüssel und, wie jede Webanfrage, deine IP-Adresse. Für sie gilt die",
+    "AccuWeather's privacy policy": "Datenschutzerklärung von AccuWeather",
+    "With your own API key, Ventus can also show forecasts from": "Mit deinem eigenen API-Schlüssel zeigt Ventus außerdem Vorhersagen von",
+    "AccuWeather": "AccuWeather"
   },
   "regions": {
     "Africa": "Afrika",

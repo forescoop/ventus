@@ -94,6 +94,7 @@ dependencies {
     implementation("org.forescoop.ventus:core")
     implementation("org.forescoop.ventus:openmeteo")
     implementation("org.forescoop.ventus:metno")
+    implementation("org.forescoop.ventus:accuweather")
     implementation(project(":ui"))
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.config)

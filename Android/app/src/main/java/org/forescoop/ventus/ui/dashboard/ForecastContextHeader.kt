@@ -74,6 +74,7 @@ fun ForecastContextHeader(
     val chooseLocation = stringResource(R.string.choose_location)
     val showOnMap = stringResource(R.string.header_show_on_map, title)
     val hasCoordinate = spotForecast.latitude != 0.0 || spotForecast.longitude != 0.0
+    val modelIds = remember(spotForecast) { spotForecast.forecasts.mapNotNull { it.model } }
 
     val configuration = LocalConfiguration.current
     val isPhone = configuration.smallestScreenWidthDp < 600
@@ -169,6 +170,9 @@ fun ForecastContextHeader(
                         )
                     }
                 }
+                if (inline) {
+                    org.forescoop.ventus.ui.common.ProviderLogos(modelIds, Modifier.padding(horizontal = VentusSpacing.s), height = 14.dp)
+                }
                 if (!portraitPhone) actions()
             }
             val updatedContent: @Composable () -> Unit = {
@@ -249,6 +253,9 @@ fun ForecastContextHeader(
                 FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                     updatedContent()
                 }
+            }
+            if (!inline) {
+                org.forescoop.ventus.ui.common.ProviderLogos(modelIds, Modifier.align(Alignment.End), height = 16.dp)
             }
         }
     }
