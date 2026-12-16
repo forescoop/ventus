@@ -39,9 +39,13 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           BEFORE: ${{ github.event.before }}
           SHA: ${{ github.sha }}
+          BASE: ${{ github.base_ref }}
+          REF: ${{ github.ref }}
         run: |
           set -euo pipefail
-          if [[ "$EVENT" == "pull_request" ]]; then
+          if [[ "$BASE" == "master" || "$REF" == "refs/heads/master" ]]; then
+            python3 .github/scripts/changed-areas.py --all
+          elif [[ "$EVENT" == "pull_request" ]]; then
             python3 .github/scripts/changed-areas.py --repo "${{ github.repository }}" --pr "$PR"
           elif [[ "$EVENT" == "push" && -n "$BEFORE" && ! "$BEFORE" =~ ^0+$ ]] && git fetch --quiet --depth=1 origin "$BEFORE"; then
             git diff --name-only "$BEFORE" "$SHA" > "$RUNNER_TEMP/changed.txt"
@@ -123,7 +127,7 @@ jobs:
   swift:
     name: Analyze (swift)
     needs: changes
-    if: github.event_name != 'pull_request' && needs.changes.outputs.apple == 'true'
+    if: (github.event_name != 'pull_request' || github.base_ref == 'master') && needs.changes.outputs.apple == 'true'
     runs-on: macos-26
     timeout-minutes: 240
     permissions:
