@@ -245,7 +245,11 @@
     "If you add your own AccuWeather API key, Ventus requests forecasts and location keys from AccuWeather (dataservice.accuweather.com). These requests contain the coordinates of the place you choose, or of your current location if you use it, your API key and, like any web request, your IP address.": "Si vous ajoutez votre propre clé API AccuWeather, Ventus demande des prévisions et des clés de lieu à AccuWeather (dataservice.accuweather.com). Ces requêtes contiennent les coordonnées du lieu choisi, ou de votre position actuelle si vous l’utilisez, votre clé API et, comme toute requête web, votre adresse IP. La",
     "AccuWeather's privacy policy": "politique de confidentialité d’AccuWeather",
     "With your own API key, Ventus can also show forecasts from": "Avec votre propre clé API, Ventus peut aussi afficher les prévisions du service",
-    "AccuWeather": "AccuWeather"
+    "AccuWeather": "AccuWeather",
+    "Ventus also shows forecasts from Apple Weather. On iPhone, iPad, Mac and Apple Watch they come from Apple's WeatherKit, which receives the coordinates of the place you choose, or of your current location if you use it. On Android, the app first gets a short-lived token from a Ventus Firebase function, which uses Firebase App Check to verify that the request comes from the app, and then requests the forecast from Apple's WeatherKit (weatherkit.apple.com) with the place's coordinates and, like any web request, your IP address.": "Ventus affiche aussi les prévisions d’Apple Weather. Sur iPhone, iPad, Mac et Apple Watch, elles viennent de WeatherKit d’Apple, qui reçoit les coordonnées du lieu choisi, ou de votre position actuelle si vous l’utilisez. Sur Android, l’app obtient d’abord un jeton de courte durée auprès d’une fonction Firebase de Ventus, qui vérifie avec Firebase App Check que la requête vient de l’app, puis demande la prévision à WeatherKit d’Apple (weatherkit.apple.com) avec les coordonnées du lieu et, comme toute requête web, votre adresse IP. La",
+    "Apple's privacy policy": "politique de confidentialité d’Apple",
+    ", built on Apple's WeatherKit.": ", basé sur WeatherKit d’Apple.",
+    "Apple Weather": "Apple Weather"
   },
   "regions": {
     "Africa": "Afrique",

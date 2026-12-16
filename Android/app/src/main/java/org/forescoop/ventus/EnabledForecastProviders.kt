@@ -16,6 +16,9 @@ import org.forescoop.ventus.data.provider.ProviderApiKeys
 object EnabledForecastProviders {
     const val KEY_DISABLED = "disabled_forecast_providers"
     const val KEY_ENABLED = "enabled_forecast_providers"
+    const val KEY_DEFAULT_OFF_APPLIED = "default_off_forecast_providers"
+
+    val defaultOffIds: Set<String> = setOf(org.forescoop.ventus.weatherkit.WeatherKitForecastProvider.ID)
 
     private val disabled = MutableStateFlow<Set<String>>(emptySet())
     val disabledIds: StateFlow<Set<String>> = disabled
@@ -90,6 +93,16 @@ object EnabledForecastProviders {
             else -> on + id
         }
         return next.filter { optedInId -> keyed.any { it.id == optedInId } }.toSet()
+    }
+
+    fun withDefaultsOff(
+        off: Set<String>,
+        applied: Set<String>,
+        all: List<ForecastProvider> = ForecastProviderRegistry.providers,
+        defaultOff: Set<String> = defaultOffIds
+    ): Pair<Set<String>, Set<String>> {
+        val pending = defaultOff.filter { id -> id !in applied && all.any { it.id == id && !it.requiresApiKey } }
+        return (off + pending) to (applied + pending)
     }
 
     fun setDisabled(ids: Set<String>) {

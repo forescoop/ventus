@@ -1,5 +1,5 @@
 {
-  "originHash" : "53bb202fc0adfd84341264e0106e5f3e37dd49a352938f27e1c84af832951160",
+  "originHash" : "758c5cf32cd46cdc6417bc561dcd3238f8cd8d7f1e32faf9753dd9b73612becf",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -142,7 +142,7 @@
       "location" : "https://github.com/forescoop/ventus-core.git",
       "state" : {
         "branch" : "dev",
-        "revision" : "0dd42ed9413536f0270d0c20e6eb026b7db52038"
+        "revision" : "3968887c0b8d1ff3b351da79c81c34e702772e93"
       }
     },
     {
@@ -161,6 +161,15 @@
       "state" : {
         "branch" : "dev",
         "revision" : "8d45f817981aa7c30942357cfa3c5b1bd25abc00"
+      }
+    },
+    {
+      "identity" : "ventus-weatherkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/forescoop/ventus-weatherkit.git",
+      "state" : {
+        "branch" : "dev",
+        "revision" : "c24140de24bed397c477f340f2edfd9f75b8e34e"
       }
     }
   ],

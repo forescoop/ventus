@@ -71,4 +71,16 @@ class EnabledForecastProvidersTest {
         assertEquals(emptySet<String>(), EnabledForecastProviders.toggledOptIn("metno", withKeyed, emptySet()))
         assertEquals(emptySet<String>(), EnabledForecastProviders.toggledOptIn("metno", withKeyed, setOf("gone")))
     }
+
+    @Test
+    fun turnsDefaultOffProvidersOffOnce() {
+        val withWeatherKit = all + Fake("weatherkit")
+        val (off, applied) = EnabledForecastProviders.withDefaultsOff(emptySet(), emptySet(), withWeatherKit, setOf("weatherkit"))
+        assertEquals(setOf("weatherkit"), off)
+        assertEquals(setOf("weatherkit"), applied)
+        assertEquals(listOf("openmeteo", "metno"), EnabledForecastProviders.enabled(withWeatherKit, off, emptySet()) { false }.map { it.id })
+        val turnedOn = EnabledForecastProviders.toggled("weatherkit", withWeatherKit, off)
+        assertEquals(turnedOn to applied, EnabledForecastProviders.withDefaultsOff(turnedOn, applied, withWeatherKit, setOf("weatherkit")))
+        assertEquals(emptySet<String>() to emptySet<String>(), EnabledForecastProviders.withDefaultsOff(emptySet(), emptySet(), all, setOf("weatherkit")))
+    }
 }
