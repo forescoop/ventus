@@ -111,7 +111,6 @@
     "Download APK": "Descargar APK",
     "Version 1.2.0 (139)": "Versión 1.2.0 (139)",
     "Try the next version on TestFlight": "Prueba la próxima versión en TestFlight",
-    "Or test it on Google Play:": "O pruébala en Google Play:",
     "Android 8.0 or later. Wear OS 3 or later.": "Android 8.0 o posterior. Wear OS 3 o posterior.",
     "Android XR · soon": "Android XR · pronto",
     "Android and Wear OS.": "Android y Wear OS.",
@@ -201,8 +200,6 @@
     "Portugal": "Portugal",
     "Spain": "España",
     "United States": "Estados Unidos",
-    "1. Join the testers group": "1. Únete al grupo de testers",
-    "2. Install it from Google Play": "2. Instálala desde Google Play",
     ", CC BY 4.0.": ", CC BY 4.0.",
     "Clear sky": "Despejado",
     "Mainly clear": "Mayormente despejado",
@@ -249,7 +246,13 @@
     ", built on Apple's WeatherKit.": ", basado en WeatherKit de Apple.",
     "Apple Weather": "Apple Weather",
     "Now available on the Mac App Store": "Ya disponible en la Mac App Store",
-    "The latest version for iPhone and iPad on the App Store": "La última versión para iPhone y iPad en la App Store"
+    "The latest version for iPhone and iPad on the App Store": "La última versión para iPhone y iPad en la App Store",
+    "Or test new versions early on Google Play, in three steps:": "O prueba las nuevas versiones antes en Google Play, en tres pasos:",
+    "Join the testers group": "Únete al grupo de testers",
+    "Use the same Google account as on your phone.": "Usa la misma cuenta de Google que en tu teléfono.",
+    "Open the testing page": "Abre la página de pruebas",
+    "Tap “Become a tester”.": "Toca «Convertirte en tester».",
+    "Install Ventus from Google Play. New test versions arrive as normal updates.": "Instala Ventus desde Google Play. Las nuevas versiones de prueba llegan como actualizaciones normales."
   },
   "regions": {
     "Africa": "África",
