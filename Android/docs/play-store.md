@@ -1,6 +1,6 @@
 # Google Play release
 
-Android phone/tablet and Wear OS ship as version `1.2.0`, the same version as
+Android phone/tablet and Wear OS ship as version `1.3.0`, the same version as
 Apple. The package is `org.forescoop.ventus`; phone/tablet require
 Android 8.0 (API 26) or later and Wear OS requires API 30 or later. Both target
 API 36 and compile against API 37.
