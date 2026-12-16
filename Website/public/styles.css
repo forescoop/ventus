@@ -151,6 +151,11 @@ footer a, .legal-page a { color: var(--aqua); text-underline-offset: .25em; }
 .platforms { margin-top: 1.6rem; }
 .platforms .panel { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
 .platforms .actions { margin-top: 0; }
+.tester-steps { display: grid; gap: .9rem; width: 100%; margin: .3rem 0 0; padding-left: 1.4rem; color: var(--muted); line-height: 1.45; }
+.tester-steps li { padding-left: .3rem; }
+.tester-steps li::marker { color: var(--aqua); font-weight: 800; }
+.tester-steps .button { display: inline-block; margin-bottom: .4rem; }
+.tester-steps span { display: block; }
 .device-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; width: 100%; margin: .4rem 0 1.2rem; padding: 0; list-style: none; color: #dbe7f0; font-weight: 700; }
 .platforms .button.secondary { margin-top: .4rem; }
 .platforms .button.secondary:hover { border-color: var(--aqua); }
