@@ -157,6 +157,8 @@ fun ForecastGridScreen(
     val hasWaveData = remember(spotForecast) {
         spotForecast.forecast?.let { it.waveHeight("0") != null } ?: false
     }
+    val hasSwellData = remember(spotForecast) { spotForecast.forecast?.swellHeight("0") != null }
+    val hasWaterTemperature = remember(spotForecast) { spotForecast.forecast?.waterTemperature("0") != null }
 
     Surface(
         modifier = Modifier
@@ -270,6 +272,14 @@ fun ForecastGridScreen(
                         GridLabel(stringResource(R.string.wave_height), icon = Icons.Outlined.Water, unit = waveUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleWaveUnit() })
                         GridLabel(stringResource(R.string.wave_period), icon = Icons.Outlined.Timer, unit = "s", isExpanded = isLabelsExpanded)
                         GridLabel(stringResource(R.string.wave_direction), icon = Icons.Outlined.Explore, isExpanded = isLabelsExpanded)
+                    }
+                    if (hasSwellData) {
+                        GridLabel(stringResource(R.string.swell_height), icon = Icons.Outlined.Water, unit = waveUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleWaveUnit() })
+                        GridLabel(stringResource(R.string.swell_period), icon = Icons.Outlined.Timer, unit = "s", isExpanded = isLabelsExpanded)
+                        GridLabel(stringResource(R.string.swell_direction), icon = Icons.Outlined.Explore, isExpanded = isLabelsExpanded)
+                    }
+                    if (hasWaterTemperature) {
+                        GridLabel(stringResource(R.string.water_temperature), icon = Icons.Outlined.DeviceThermostat, unit = tempUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleTempUnit() })
                     }
                 }
 

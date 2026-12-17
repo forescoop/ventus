@@ -25,6 +25,10 @@
     <string name="wave_height">Altura de ola</string>
     <string name="wave_period">Período de ola</string>
     <string name="wave_direction">Dirección del oleaje</string>
+    <string name="swell_height">Mar de fondo</string>
+    <string name="swell_period">Período del mar de fondo</string>
+    <string name="swell_direction">Dirección del mar de fondo</string>
+    <string name="water_temperature">Temperatura del agua</string>
     <string name="hour">Hora</string>
 
     <string name="wind_section">Viento</string>

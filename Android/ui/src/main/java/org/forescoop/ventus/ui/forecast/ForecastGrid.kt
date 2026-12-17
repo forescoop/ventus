@@ -248,6 +248,8 @@ fun ForecastColumn(
     val hourLabel = ForecastDateFormatter.formatHour(date, spotForecast.tz, use24HourClock())
     
     val hasWaveData = forecast.waveHeight("0") != null
+    val hasSwellData = forecast.swellHeight("0") != null
+    val hasWaterTemperature = forecast.waterTemperature("0") != null
 
     val showsRainAgreement by ForecastPrecipitationSettings.showsRainAgreement.collectAsState()
     val agreement = remember(spotForecast, gridHour, showsRainAgreement) {
@@ -516,6 +518,37 @@ fun ForecastColumn(
                 arrows[( ((travel + 22.5) / 45.0).toInt() % 8 )]
             } ?: "")
         }
+
+        if (hasSwellData) {
+            val swellHeight = when (gridHour) {
+                is GridHour.Forecast -> forecast.swellHeight(gridHour.hour)
+                is GridHour.SunEvent -> averageOf(forecast.swellHeight(gridHour.previousHour), forecast.swellHeight(gridHour.nextHour))
+            }
+            DataCell(text = swellHeight?.let { String.format(Locale.getDefault(), "%.1f", WaveHeight(it).value(waveUnit)) } ?: "")
+
+            val swellPeriod = when (gridHour) {
+                is GridHour.Forecast -> forecast.swellPeriod(gridHour.hour)
+                is GridHour.SunEvent -> averageOf(forecast.swellPeriod(gridHour.previousHour), forecast.swellPeriod(gridHour.nextHour))
+            }
+            DataCell(text = swellPeriod?.let { String.format(Locale.getDefault(), "%.0f", it) } ?: "")
+
+            val swellDirection = when (gridHour) {
+                is GridHour.Forecast -> forecast.swellDirection(gridHour.hour)
+                is GridHour.SunEvent -> circularMidpoint(forecast.swellDirection(gridHour.previousHour), forecast.swellDirection(gridHour.nextHour))
+            }
+            DataCell(text = swellDirection?.let {
+                val travel = (it + 180.0) % 360.0
+                listOf("↑", "↗", "→", "↘", "↓", "↙", "←", "↖")[(((travel + 22.5) / 45.0).toInt() % 8)]
+            } ?: "")
+        }
+
+        if (hasWaterTemperature) {
+            val water = when (gridHour) {
+                is GridHour.Forecast -> forecast.waterTemperature(gridHour.hour)
+                is GridHour.SunEvent -> averageOf(forecast.waterTemperature(gridHour.previousHour), forecast.waterTemperature(gridHour.nextHour))
+            }
+            DataCell(text = water?.let { Temperature(it).value(tempUnit).toInt().toString() } ?: "")
+        }
     }
     }
 }
@@ -719,6 +752,9 @@ fun GridSourceLabels(sources: List<org.forescoop.ventus.data.model.ForecastModel
 }
 
 private val GridSourceRowHeight = 20.dp
+
+private fun averageOf(first: Double?, second: Double?): Double? =
+    if (first != null && second != null) (first + second) / 2.0 else first ?: second
 
 internal fun circularMidpoint(first: Double?, second: Double?): Double? {
     if (first == null || second == null) return first ?: second

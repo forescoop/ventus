@@ -25,6 +25,10 @@
     <string name="wave_height">Hauteur des vagues</string>
     <string name="wave_period">Période des vagues</string>
     <string name="wave_direction">Direction des vagues</string>
+    <string name="swell_height">Houle</string>
+    <string name="swell_period">Période de la houle</string>
+    <string name="swell_direction">Direction de la houle</string>
+    <string name="water_temperature">Température de l\u2019eau</string>
     <string name="hour">Heure</string>
 
     <string name="wind_section">Vent</string>
