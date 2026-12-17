@@ -114,6 +114,6 @@ Android follows `dev` for development. First merge the reviewed release-preparat
 PR into `dev`; then tag the release candidate there as `v1.2.0-rc.N`, shared with
 Apple, and submit that snapshot to Google Play. After approval, merge the same
 snapshot to `master` and tag it `v1.2.0`. Every package repo (ventus-core, ventus-openmeteo,
-ventus-metno, ventus-accuweather, ventus-weatherkit, ventus-windguru) gets the same tag, and `dependencies.properties` points at it.
+ventus-metno, ventus-accuweather, ventus-weatherkit, ventus-pirateweather, ventus-windguru) gets the same tag, and `dependencies.properties` points at it.
 `versionName` is `1.3.0 (yyyyMMddHHmmss)`, the build time in Argentina. The Open-Meteo migration and store readiness are tracked in [#332](https://github.com/forescoop/ventus/issues/332),
 [#364](https://github.com/forescoop/ventus/issues/364) and [#365](https://github.com/forescoop/ventus/issues/365).
