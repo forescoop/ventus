@@ -481,13 +481,14 @@ private fun ProviderApiKeyField(
             }
         }
         when (provider) {
-            is org.forescoop.ventus.accuweather.AccuWeatherForecastProvider -> provider.callsThisMonth to provider.monthlyLimit
-            is org.forescoop.ventus.pirateweather.PirateWeatherForecastProvider -> provider.callsThisMonth to provider.monthlyLimit
+            is org.forescoop.ventus.accuweather.AccuWeatherForecastProvider -> Triple(provider.callsThisMonth, provider.monthlyLimit, R.string.provider_calls_this_month)
+            is org.forescoop.ventus.pirateweather.PirateWeatherForecastProvider -> Triple(provider.callsThisMonth, provider.monthlyLimit, R.string.provider_calls_this_month)
+            is org.forescoop.ventus.stormglass.StormglassForecastProvider -> Triple(provider.callsToday, provider.dailyLimit, R.string.provider_calls_today)
             else -> null
-        }?.let { (calls, limit) ->
+        }?.let { (calls, limit, text) ->
             val format = remember { java.text.NumberFormat.getIntegerInstance() }
             Text(
-                text = stringResource(R.string.provider_calls_this_month, format.format(calls), format.format(limit)),
+                text = stringResource(text, format.format(calls), format.format(limit)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

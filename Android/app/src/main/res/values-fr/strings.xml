@@ -464,4 +464,5 @@
     <string name="provider_api_key_footer">Ajoutez votre clé API pour utiliser %1$s. La clé reste sur cet appareil.</string>
     <string name="provider_api_key_optional_footer">Facultatif : votre clé API %1$s n\'est utilisée que là où les données gratuites ne sont pas disponibles. La clé reste sur cet appareil.</string>
     <string name="provider_calls_this_month">%1$s appels sur %2$s ce mois-ci</string>
+    <string name="provider_calls_today">%1$s appels sur %2$s aujourd’hui</string>
 </resources>

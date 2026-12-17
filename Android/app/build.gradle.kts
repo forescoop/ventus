@@ -97,6 +97,7 @@ dependencies {
     implementation("org.forescoop.ventus:accuweather")
     implementation("org.forescoop.ventus:weatherkit")
     implementation("org.forescoop.ventus:pirateweather")
+    implementation("org.forescoop.ventus:stormglass")
     implementation(project(":ui"))
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.config)

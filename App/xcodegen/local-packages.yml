@@ -11,3 +11,5 @@ packages:
     path: "../../../ventus-weatherkit"
   ventus-pirateweather:
     path: "../../../ventus-pirateweather"
+  ventus-stormglass:
+    path: "../../../ventus-stormglass"

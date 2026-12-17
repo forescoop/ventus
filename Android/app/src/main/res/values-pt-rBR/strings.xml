@@ -464,4 +464,5 @@
     <string name="provider_api_key_footer">Adicione sua chave de API para usar %1$s. A chave fica neste dispositivo.</string>
     <string name="provider_api_key_optional_footer">Opcional: sua chave de API do %1$s é usada só onde os dados gratuitos não estão disponíveis. A chave fica neste dispositivo.</string>
     <string name="provider_calls_this_month">%1$s de %2$s chamadas este mês</string>
+    <string name="provider_calls_today">%1$s de %2$s chamadas hoje</string>
 </resources>

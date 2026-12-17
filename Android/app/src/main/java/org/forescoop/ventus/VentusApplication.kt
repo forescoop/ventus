@@ -29,6 +29,7 @@ import org.forescoop.ventus.openmeteo.OpenMeteoForecastProvider
 import org.forescoop.ventus.metno.MetNorwayForecastProvider
 import org.forescoop.ventus.accuweather.AccuWeatherForecastProvider
 import org.forescoop.ventus.pirateweather.PirateWeatherForecastProvider
+import org.forescoop.ventus.stormglass.StormglassForecastProvider
 import org.forescoop.ventus.data.provider.KeystoreProviderApiKeyStore
 import org.forescoop.ventus.data.provider.ProviderApiKeys
 import org.forescoop.ventus.weatherkit.WeatherKitForecastProvider
@@ -46,6 +47,7 @@ class VentusApplication : Application() {
         ForecastProviderRegistry.register(MetNorwayForecastProvider.withAppVersion(BuildConfig.VERSION_NAME.substringBefore(" ")))
         ForecastProviderRegistry.register(AccuWeatherForecastProvider.create(this))
         ForecastProviderRegistry.register(PirateWeatherForecastProvider.create(this))
+        ForecastProviderRegistry.register(StormglassForecastProvider.create(this))
         firebaseApp()?.let { app ->
             FirebaseAppCheck.getInstance(app).installAppCheckProviderFactory(AppCheckProviders.factory())
             ForecastProviderRegistry.register(WeatherKitForecastProvider(FirebaseWeatherKitTokenProvider.create(app)))
