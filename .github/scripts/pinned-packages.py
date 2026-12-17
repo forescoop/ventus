@@ -7,7 +7,7 @@ RESOLVED = [
     "Package.resolved",
     "App/Ventus.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
 ]
-PACKAGES = {"ventus-core", "ventus-openmeteo", "ventus-metno", "ventus-accuweather", "ventus-weatherkit", "ventus-pirateweather"}
+PACKAGES = {"ventus-core", "ventus-openmeteo", "ventus-metno", "ventus-accuweather", "ventus-weatherkit", "ventus-pirateweather", "ventus-stormglass"}
 BRANCHES = ["dev", "master"]
 
 

@@ -1,5 +1,5 @@
 {
-  "originHash" : "1b6541bb57de2a38acc3cefdfade0c169b19c9c9e22d9aa9edfa0adc27badc4e",
+  "originHash" : "53df8f3a1556bba433ad85768786b18e4e20e80bc2742f60e7e1963686fab910",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -170,6 +170,15 @@
       "state" : {
         "branch" : "dev",
         "revision" : "2280181bff4acb5f34cb9e4393399f573b27867c"
+      }
+    },
+    {
+      "identity" : "ventus-stormglass",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/forescoop/ventus-stormglass.git",
+      "state" : {
+        "branch" : "dev",
+        "revision" : "5632ad8124b92d0ef4e7350b3e29c99dcb806d7c"
       }
     },
     {
