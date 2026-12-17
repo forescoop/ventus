@@ -17,6 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -35,13 +36,15 @@ fun ForecastDaylightSummary(forecast: SpotForecast, selectedHour: String? = null
     val sunset = forecast.sunset?.let { ClockFormat.formatClockText(it, use24Hour) } ?: return
     val accent = MaterialTheme.colorScheme.primary
     val moon = ForecastMoonCalendar.info(forecast, forecast.forecastDate(selectedHour) ?: Date())
+    val moonIcon = moon?.let { moonPhaseIcon(it.symbolName) }
+    val moonMirror = if (forecast.latitude < 0) Modifier.graphicsLayer(scaleX = -1f) else Modifier
 
     if (LocalDensity.current.fontScale >= 1.3f) {
         val rows = buildList {
             add(Triple(UiR.drawable.ic_sunrise, stringResource(R.string.sunrise), sunrise))
             add(Triple(UiR.drawable.ic_sunset, stringResource(R.string.sunset), sunset))
             if (moon != null) {
-                add(Triple(moonPhaseIcon(moon.symbolName), stringResource(moon.phaseNameResId), moon.illuminationText))
+                add(Triple(moonIcon ?: UiR.drawable.ic_moon_new, stringResource(moon.phaseNameResId), moon.illuminationText))
                 moon.moonrise?.let { add(Triple(UiR.drawable.ic_moonrise, stringResource(R.string.moonrise), ForecastDateFormatter.formatTime(it, forecast.tz, use24Hour))) }
                 moon.moonset?.let { add(Triple(UiR.drawable.ic_moonset, stringResource(R.string.moonset), ForecastDateFormatter.formatTime(it, forecast.tz, use24Hour))) }
             }
@@ -63,7 +66,7 @@ fun ForecastDaylightSummary(forecast: SpotForecast, selectedHour: String? = null
                         .padding(vertical = VentusSpacing.s)
                         .semantics(mergeDescendants = true) {}
                 ) {
-                    Icon(painterResource(icon), contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
+                    Icon(painterResource(icon), contentDescription = null, tint = accent, modifier = Modifier.size(24.dp).then(if (icon == moonIcon) moonMirror else Modifier))
                     Spacer(Modifier.width(VentusSpacing.m))
                     Text(caption, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(VentusSpacing.s))
@@ -95,10 +98,10 @@ fun ForecastDaylightSummary(forecast: SpotForecast, selectedHour: String? = null
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 Icon(
-                    painter = painterResource(moonPhaseIcon(moon.symbolName)),
+                    painter = painterResource(moonIcon ?: UiR.drawable.ic_moon_new),
                     contentDescription = null,
                     tint = accent,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(24.dp).then(moonMirror)
                 )
                 Text(
                     text = stringResource(moon.phaseNameResId),

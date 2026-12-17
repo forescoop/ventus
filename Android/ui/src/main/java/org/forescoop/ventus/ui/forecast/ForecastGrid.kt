@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -304,6 +305,7 @@ fun ForecastColumn(
             symbols = symbols.take(3),
             precipitationAgreement = agreement,
             isSelected = isSelected,
+            mirrorsMoonPhase = spotForecast.latitude < 0,
             onClick = onSelect
         )
         
@@ -530,6 +532,7 @@ fun GridHeaderCell(
     symbols: List<String> = emptyList(),
     precipitationAgreement: ForecastPrecipitationAgreement? = null,
     isSelected: Boolean = false,
+    mirrorsMoonPhase: Boolean = false,
     onClick: () -> Unit = {}
 ) {
     val accent = MaterialTheme.colorScheme.primary
@@ -611,7 +614,7 @@ fun GridHeaderCell(
                             Icon(
                                 painter = painterResource(id = iconId),
                                 contentDescription = null,
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(16.dp).then(if (mirrorsMoonPhase && symbol.startsWith("moonphase.")) Modifier.graphicsLayer(scaleX = -1f) else Modifier),
                                 tint = if (symbol.startsWith("moon")) Color(0xFF3F51B5) else MaterialTheme.colorScheme.primary
                             )
                         }
