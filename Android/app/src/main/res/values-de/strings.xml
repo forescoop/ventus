@@ -460,4 +460,10 @@
     <string name="provider_api_key_optional_footer">Optional: Dein API-Schlüssel für %1$s wird nur genutzt, wo die kostenlosen Daten nicht verfügbar sind. Der Schlüssel bleibt auf diesem Gerät.</string>
     <string name="provider_calls_this_month">%1$s von %2$s Aufrufen diesen Monat</string>
     <string name="provider_calls_today">%1$s von %2$s Aufrufen heute</string>
+    <string name="models_more_providers">Weitere Anbieter</string>
+    <string name="models_more_providers_hint">Füge in den Einstellungen einen kostenlosen API-Schlüssel hinzu, um ihre Modelle zu nutzen.</string>
+    <string name="provider_add_free_key">Kostenlosen Schlüssel hinzufügen</string>
+    <string name="provider_limit_reached">Dein %1$s-Schlüssel hat heute keine Aufrufe mehr (%2$d pro Tag). Sie werden um %3$s zurückgesetzt.</string>
+    <string name="model_updates_title">Aktualisiert</string>
+    <string name="refresh_forecast_now">Aktualisieren</string>
 </resources>

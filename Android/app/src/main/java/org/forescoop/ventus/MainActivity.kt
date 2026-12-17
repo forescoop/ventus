@@ -195,6 +195,9 @@ class MainActivity : AppCompatActivity() {
                     } ?: org.forescoop.ventus.ui.common.FoldLayout.Flat
                 androidx.compose.runtime.CompositionLocalProvider(
                     org.forescoop.ventus.ui.common.LocalFoldLayout provides foldLayout,
+                    org.forescoop.ventus.ui.common.LocalOpenProviderSettings provides { id ->
+                        navController.navigate("settings?provider=$id") { launchSingleTop = true }
+                    },
                     org.forescoop.ventus.ui.common.LocalNavigateToOverview provides {
                         navController.navigate("overview") {
                             popUpTo("dashboard") { saveState = true }
@@ -219,6 +222,10 @@ class MainActivity : AppCompatActivity() {
                             showModelPicker = false
                         },
                         onDismiss = { showModelPicker = false },
+                        onAddProviderKey = { id ->
+                            showModelPicker = false
+                            navController.navigate("settings?provider=$id") { launchSingleTop = true }
+                        },
                         modelIdsWithoutData = (pickerState as? org.forescoop.ventus.ui.dashboard.DashboardUiState.Success)
                             ?.takeUnless { it.isRefreshing }
                             ?.let { org.forescoop.ventus.ui.dashboard.modelIdsWithoutData(pickerSelected, it.spotForecast) }
@@ -311,8 +318,16 @@ class MainActivity : AppCompatActivity() {
                             )
                         }
                     }
-                    composable("settings") {
+                    composable(
+                        "settings?provider={provider}",
+                        arguments = listOf(androidx.navigation.navArgument("provider") {
+                            type = androidx.navigation.NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        })
+                    ) { entry ->
                         SettingsScreen(
+                            focusedProviderId = entry.arguments?.getString("provider"),
                             onNavigateBack = {
                                 navController.popBackStack()
                             }

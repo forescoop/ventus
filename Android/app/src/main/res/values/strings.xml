@@ -461,4 +461,10 @@
     <string name="provider_api_key_optional_footer">Optional: your %1$s API key is used only where the free data is not available. The key stays on this device.</string>
     <string name="provider_calls_this_month">%1$s of %2$s calls this month</string>
     <string name="provider_calls_today">%1$s of %2$s calls today</string>
+    <string name="models_more_providers">More providers</string>
+    <string name="models_more_providers_hint">Add a free API key in Settings to use their models.</string>
+    <string name="provider_add_free_key">Add a free key</string>
+    <string name="provider_limit_reached">Your %1$s key has no calls left today (%2$d a day). They reset at %3$s.</string>
+    <string name="model_updates_title">Updated</string>
+    <string name="refresh_forecast_now">Refresh</string>
 </resources>

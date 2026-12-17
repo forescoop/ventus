@@ -180,6 +180,7 @@ fun ForecastGridScreen(
                             onSelectLocation = onNavigateToSearch,
                             isUpdating = isUpdating,
                             onStopUpdating = onStopUpdating,
+                            onRefresh = onRefresh,
                             inline = true
                         )
                     }
@@ -207,7 +208,8 @@ fun ForecastGridScreen(
                 lastUpdatedAt = lastUpdatedAt,
                 onSelectLocation = onNavigateToSearch,
                 isUpdating = isUpdating,
-                onStopUpdating = onStopUpdating
+                onStopUpdating = onStopUpdating,
+                onRefresh = onRefresh
             )
             val configuration = LocalConfiguration.current
             val isPhoneLandscape = configuration.smallestScreenWidthDp < 600 &&

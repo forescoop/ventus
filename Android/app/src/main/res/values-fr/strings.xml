@@ -465,4 +465,10 @@
     <string name="provider_api_key_optional_footer">Facultatif : votre clé API %1$s n\'est utilisée que là où les données gratuites ne sont pas disponibles. La clé reste sur cet appareil.</string>
     <string name="provider_calls_this_month">%1$s appels sur %2$s ce mois-ci</string>
     <string name="provider_calls_today">%1$s appels sur %2$s aujourd’hui</string>
+    <string name="models_more_providers">Autres fournisseurs</string>
+    <string name="models_more_providers_hint">Ajoutez une clé API gratuite dans Réglages pour utiliser leurs modèles.</string>
+    <string name="provider_add_free_key">Ajouter une clé gratuite</string>
+    <string name="provider_limit_reached">Votre clé %1$s n’a plus d’appels aujourd’hui (%2$d par jour). Ils se renouvellent à %3$s.</string>
+    <string name="model_updates_title">Mis à jour</string>
+    <string name="refresh_forecast_now">Actualiser</string>
 </resources>
