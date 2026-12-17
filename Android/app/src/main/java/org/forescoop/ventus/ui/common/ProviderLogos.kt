@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,6 +71,30 @@ fun ProviderLogoRow(providers: List<ForecastProvider>, modifier: Modifier = Modi
 private fun LocalLogo(logo: ProviderLogo, height: Dp) {
     val uriHandler = LocalUriHandler.current
     val painter = painterResource(if (isSystemInDarkTheme()) logo.dark else logo.light)
+    logo.title?.let { title ->
+        Row(
+            modifier = Modifier
+                .height(height)
+                .widthIn(min = MIN_LOGO_WIDTH)
+                .clickable(role = Role.Button) { runCatching { uriHandler.openUri(logo.link) } },
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painter,
+                contentDescription = logo.contentDescription,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(height).clip(RoundedCornerShape(height * 0.22f))
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
+        }
+        return
+    }
     val size = painter.intrinsicSize
     val ratio = if (size.isSpecified && size.height > 0f) size.width / size.height else 1f
     Image(
