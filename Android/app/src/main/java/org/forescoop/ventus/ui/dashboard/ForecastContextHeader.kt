@@ -55,6 +55,8 @@ import org.forescoop.ventus.ui.theme.VentusShapes
 import org.forescoop.ventus.ui.theme.VentusSpacing
 import java.util.Locale
 import java.util.TimeZone
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Refresh
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -65,7 +67,8 @@ fun ForecastContextHeader(
     modifier: Modifier = Modifier,
     isUpdating: Boolean = false,
     onStopUpdating: (() -> Unit)? = null,
-    inline: Boolean = false
+    inline: Boolean = false,
+    onRefresh: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val accent = MaterialTheme.colorScheme.primary
@@ -176,8 +179,14 @@ fun ForecastContextHeader(
                 if (!portraitPhone) actions()
             }
             val updatedContent: @Composable () -> Unit = {
+                    var showsModelUpdates by remember { mutableStateOf(false) }
                     Box(contentAlignment = Alignment.CenterStart) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.alpha(if (isUpdating) 0f else 1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .alpha(if (isUpdating) 0f else 1f)
+                            .clickable(enabled = !isUpdating && lastUpdatedAt != null) { showsModelUpdates = true }
+                    ) {
                         var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                         LaunchedEffect(lastUpdatedAt) {
                             while (true) {
@@ -205,6 +214,15 @@ fun ForecastContextHeader(
                                 ?: stringResource(R.string.updating_forecast),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    if (lastUpdatedAt != null) {
+                        ModelUpdatesMenu(
+                            expanded = showsModelUpdates,
+                            spotForecast = spotForecast,
+                            lastUpdatedAt = lastUpdatedAt,
+                            onRefresh = onRefresh,
+                            onDismiss = { showsModelUpdates = false }
                         )
                     }
                     if (isUpdating) {
@@ -257,6 +275,7 @@ fun ForecastContextHeader(
             if (!inline) {
                 org.forescoop.ventus.ui.common.ProviderLogos(modelIds, Modifier.align(Alignment.End), height = 16.dp)
             }
+            ProviderLimitNotice(spotForecast)
         }
     }
 }
@@ -353,6 +372,85 @@ private fun ChangeHint(isPhone: Boolean) {
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModelUpdatesMenu(
+    expanded: Boolean,
+    spotForecast: SpotForecast,
+    lastUpdatedAt: Long,
+    onRefresh: (() -> Unit)?,
+    onDismiss: () -> Unit
+) {
+    androidx.compose.material3.DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        Text(
+            stringResource(R.string.model_updates_title),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.s)
+        )
+        val now = System.currentTimeMillis()
+        spotForecast.forecasts.filter { it.model != org.forescoop.ventus.data.model.MIX_MODEL_ID }.forEach { model ->
+            val updated = model.info?.retrievedAt?.times(1000)?.coerceAtMost(lastUpdatedAt) ?: lastUpdatedAt
+            val elapsed = (now - updated).coerceAtLeast(0)
+            val relative = if (elapsed < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.header_just_now)
+                else DateUtils.getRelativeTimeSpanString(updated, now, DateUtils.MINUTE_IN_MILLIS).toString()
+            androidx.compose.material3.DropdownMenuItem(
+                text = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(model.info?.modelName ?: model.model.orEmpty(), modifier = Modifier.weight(1f, fill = false))
+                        Spacer(Modifier.width(VentusSpacing.l))
+                        Text(relative, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                },
+                onClick = {},
+                enabled = false
+            )
+        }
+        onRefresh?.let { refresh ->
+            androidx.compose.material3.HorizontalDivider()
+            androidx.compose.material3.DropdownMenuItem(
+                text = { Text(stringResource(R.string.refresh_forecast_now)) },
+                leadingIcon = { Icon(androidx.compose.material.icons.Icons.Outlined.Refresh, contentDescription = null) },
+                onClick = {
+                    onDismiss()
+                    refresh()
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProviderLimitNotice(spotForecast: SpotForecast) {
+    val limit = spotForecast.providerLimits?.firstOrNull() ?: return
+    var dismissed by remember(spotForecast) { mutableStateOf(false) }
+    if (dismissed) return
+    val openSettings = org.forescoop.ventus.ui.common.LocalOpenProviderSettings.current
+    val resetTime = remember(limit.resetsAtMillis) {
+        java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(limit.resetsAtMillis))
+    }
+    androidx.compose.material3.Surface(
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth().padding(top = VentusSpacing.s)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = VentusSpacing.m)) {
+            Icon(androidx.compose.material.icons.Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(
+                stringResource(R.string.provider_limit_reached, limit.providerName, limit.dailyLimit, resetTime),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.weight(1f).padding(horizontal = VentusSpacing.s, vertical = VentusSpacing.s)
+            )
+            if (openSettings != null) {
+                androidx.compose.material3.TextButton(onClick = { openSettings(limit.providerId) }) {
+                    Text(stringResource(R.string.menu_settings))
+                }
+            }
+            androidx.compose.material3.IconButton(onClick = { dismissed = true }) {
+                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.dismiss), modifier = Modifier.size(16.dp))
             }
         }
     }

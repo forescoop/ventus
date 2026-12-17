@@ -224,6 +224,12 @@ class DashboardViewModel(
     private fun string(id: Int): String = getApplication<Application>().getString(id)
 
     private fun loadErrorMessage(error: Exception): String = when (error) {
+        is org.forescoop.ventus.data.provider.ForecastProviderLimitException -> getApplication<Application>().getString(
+            R.string.provider_limit_reached,
+            error.providerName,
+            error.dailyLimit,
+            java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(error.resetsAtMillis))
+        )
         is java.net.UnknownHostException, is java.net.ConnectException, is java.net.SocketTimeoutException, is java.io.InterruptedIOException ->
             "${string(UiR.string.cant_reach_forecast_service)}. ${string(UiR.string.check_connection_try_again)}"
         is java.io.IOException -> string(UiR.string.cant_reach_forecast_service)

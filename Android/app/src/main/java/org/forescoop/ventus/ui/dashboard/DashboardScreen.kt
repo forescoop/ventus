@@ -145,6 +145,9 @@ fun DashboardScreen(
                             showModelPicker = false
                         },
                         onDismiss = { showModelPicker = false },
+                        onAddProviderKey = org.forescoop.ventus.ui.common.LocalOpenProviderSettings.current?.let { open ->
+                            { id: String -> showModelPicker = false; open(id) }
+                        },
                         modelIdsWithoutData = if (state.isRefreshing) emptySet() else modelIdsWithoutData(selectedModelIds, state.spotForecast)
                     )
                 }
@@ -182,6 +185,7 @@ fun DashboardScreen(
                                     onSelectLocation = onNavigateToSearch,
                                     isUpdating = state.isRefreshing,
                                     onStopUpdating = { viewModel.cancelForecastLoad() },
+                                    onRefresh = { viewModel.retry() },
                                     inline = true
                                 )
                             }
@@ -207,7 +211,8 @@ fun DashboardScreen(
                         lastUpdatedAt = lastUpdatedAt,
                         onSelectLocation = onNavigateToSearch,
                         isUpdating = state.isRefreshing,
-                        onStopUpdating = { viewModel.cancelForecastLoad() }
+                        onStopUpdating = { viewModel.cancelForecastLoad() },
+                        onRefresh = { viewModel.retry() }
                     )
 
                     if (state.refreshError != null && !state.isRefreshing) {

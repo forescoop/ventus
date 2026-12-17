@@ -142,7 +142,7 @@
       "location" : "https://github.com/forescoop/ventus-core.git",
       "state" : {
         "branch" : "dev",
-        "revision" : "de05e967a4650b62d9080553641d7b66e80872a8"
+        "revision" : "99f0ad027af779d06b53c1e92cf17a62e21dda38"
       }
     },
     {
@@ -178,7 +178,7 @@
       "location" : "https://github.com/forescoop/ventus-stormglass.git",
       "state" : {
         "branch" : "dev",
-        "revision" : "5632ad8124b92d0ef4e7350b3e29c99dcb806d7c"
+        "revision" : "96c8d27829510eddec6b481a04c7c2704aaf9b45"
       }
     },
     {

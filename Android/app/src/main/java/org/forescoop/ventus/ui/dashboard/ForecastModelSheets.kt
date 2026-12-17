@@ -60,6 +60,8 @@ import org.forescoop.ventus.ui.theme.VentusShapes
 import org.forescoop.ventus.ui.theme.VentusSpacing
 import java.util.Locale
 import kotlin.math.roundToInt
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 
 data class ForecastModelGroup(val name: String, val models: List<ForecastModelInfo>)
 
@@ -84,8 +86,17 @@ fun ForecastModelPickerSheet(
     selectedIds: Set<String>,
     onDone: (Set<String>) -> Unit,
     onDismiss: () -> Unit,
+    onAddProviderKey: ((String) -> Unit)? = null,
     modelIdsWithoutData: Set<String> = emptySet()
 ) {
+    val needingKey = remember {
+        if (org.forescoop.ventus.EnabledForecastProviders.allowsChoosing) {
+            org.forescoop.ventus.data.provider.ForecastProviderRegistry.providers
+                .filter { it.requiresApiKey && !org.forescoop.ventus.data.provider.ProviderApiKeys.hasApiKey(it.id) }
+        } else {
+            emptyList()
+        }
+    }
     val allIds = groups.flatMap { group -> group.models.map { it.id } }.distinct()
     val initial = selectedIds.filter { it in allIds }.toSet().ifEmpty { allIds.toSet() }
     var selection by remember(groups, selectedIds) { mutableStateOf(initial) }
@@ -139,6 +150,46 @@ fun ForecastModelPickerSheet(
                 group.models.forEach { model ->
                     val isSelected = model.id in selection
                     ModelCard(model, isSelected, model.id in modelIdsWithoutData) { selection = if (isSelected) selection - model.id else selection + model.id }
+                }
+            }
+            if (onAddProviderKey != null && needingKey.isNotEmpty()) {
+                Text(stringResource(R.string.models_more_providers), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(R.string.models_more_providers_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                needingKey.forEach { provider ->
+                    androidx.compose.material3.Surface(
+                        onClick = { onAddProviderKey(provider.id) },
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.m)
+                        ) {
+                            androidx.compose.material3.Icon(
+                                androidx.compose.material.icons.Icons.Outlined.Key,
+                                contentDescription = null,
+                                tint = accent
+                            )
+                            Column(modifier = Modifier.weight(1f).padding(start = VentusSpacing.m)) {
+                                Text(provider.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    stringResource(R.string.provider_add_free_key),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            androidx.compose.material3.Icon(
+                                androidx.compose.material.icons.Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
             }
             Text(

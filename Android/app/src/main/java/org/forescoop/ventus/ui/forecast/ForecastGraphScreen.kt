@@ -101,6 +101,7 @@ fun ForecastGraphScreen(
                             onSelectLocation = onNavigateToSearch,
                             isUpdating = isUpdating,
                             onStopUpdating = onStopUpdating,
+                            onRefresh = onRefresh,
                             inline = true
                         )
                     }
@@ -126,7 +127,8 @@ fun ForecastGraphScreen(
                 lastUpdatedAt = lastUpdatedAt,
                 onSelectLocation = onNavigateToSearch,
                 isUpdating = isUpdating,
-                onStopUpdating = onStopUpdating
+                onStopUpdating = onStopUpdating,
+                onRefresh = onRefresh
             )
 
             if (points.isEmpty()) {

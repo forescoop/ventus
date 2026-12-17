@@ -151,6 +151,7 @@ fun ForecastOverviewScreen(
                             onSelectLocation = onNavigateToSearch,
                             isUpdating = isUpdating,
                             onStopUpdating = onStopUpdating,
+                            onRefresh = onRefresh,
                             inline = true
                         )
                     }
@@ -176,7 +177,8 @@ fun ForecastOverviewScreen(
                         lastUpdatedAt = lastUpdatedAt,
                         onSelectLocation = onNavigateToSearch,
                         isUpdating = isUpdating,
-                        onStopUpdating = onStopUpdating
+                        onStopUpdating = onStopUpdating,
+                        onRefresh = onRefresh
                     )
                     OverviewContent(spotForecast, summary, units)
                 }

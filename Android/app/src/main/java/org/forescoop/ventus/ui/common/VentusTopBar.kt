@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import org.forescoop.ventus.R
 
 val LocalNavigateToOverview = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+val LocalOpenProviderSettings = androidx.compose.runtime.staticCompositionLocalOf<((String) -> Unit)?> { null }
 
 @Composable
 fun VentusTopBar(

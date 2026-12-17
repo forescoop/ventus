@@ -56,6 +56,8 @@ import org.forescoop.ventus.VentusApplication
 import org.forescoop.ventus.ui.common.LambdaViewModelFactory
 import org.forescoop.ventus.ui.common.TemperatureUnit
 import org.forescoop.ventus.ui.common.WindSpeedUnit
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.gestures.scrollBy
 
 
 private const val FORECAST_ALERTS_ENABLED = false
@@ -71,8 +73,23 @@ private fun rememberSettingsViewModel(): SettingsViewModel {
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = rememberSettingsViewModel(),
+    focusedProviderId: String? = null,
     onNavigateBack: () -> Unit
 ) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(focusedProviderId) {
+        val id = focusedProviderId ?: return@LaunchedEffect
+        viewModel.turnOnProvider(id)
+        repeat(40) {
+            val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == PROVIDERS_ITEM_KEY }
+            if (item != null) {
+                listState.animateScrollToItem(item.index)
+                return@LaunchedEffect
+            }
+            if (!listState.canScrollForward) return@LaunchedEffect
+            listState.scrollBy(listState.layoutInfo.viewportSize.height * 0.8f)
+        }
+    }
     val windUnit by viewModel.windUnit.collectAsState()
     val tempUnit by viewModel.tempUnit.collectAsState()
     val pressureUnit by viewModel.pressureUnit.collectAsState()
@@ -108,6 +125,7 @@ fun SettingsScreen(
         }
     ) { innerPadding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
@@ -290,7 +308,7 @@ fun SettingsScreen(
                 }
             }
 
-            if (org.forescoop.ventus.EnabledForecastProviders.allowsChoosing) item {
+            if (org.forescoop.ventus.EnabledForecastProviders.allowsChoosing) item(key = PROVIDERS_ITEM_KEY) {
                 SettingsSection(
                     title = stringResource(R.string.settings_forecast_providers),
                     footer = stringResource(R.string.settings_forecast_providers_footer)
@@ -631,3 +649,5 @@ fun SettingsNavItemRow(
         )
     }
 }
+
+private const val PROVIDERS_ITEM_KEY = "forecast_providers"

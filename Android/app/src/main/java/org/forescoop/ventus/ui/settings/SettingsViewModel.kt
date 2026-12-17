@@ -161,6 +161,10 @@ class SettingsViewModel(application: Application, private val analytics: Analyti
         }
     }
 
+    fun turnOnProvider(id: String) {
+        if (!org.forescoop.ventus.EnabledForecastProviders.isOn(id)) toggleProvider(id)
+    }
+
     fun toggleProvider(id: String) {
         val provider = org.forescoop.ventus.data.provider.ForecastProviderRegistry.providers.firstOrNull { it.id == id } ?: return
         if (provider.requiresApiKey) {
