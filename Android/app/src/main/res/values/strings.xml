@@ -160,6 +160,8 @@
     <string name="compare_models">Compare models</string>
     <string name="models_about">About the forecast models</string>
     <string name="models_run">Run %1$s</string>
+    <string name="models_waves">Waves</string>
+    <string name="models_marine_source">Waves, swell and water temperature come from %1$s, a separate source, not from the models above.</string>
     <string name="forecast_updating_a11y">Forecast is updating</string>
     <string name="forecast_update_unavailable_a11y">Forecast update unavailable. %1$s</string>
     <string name="current_location_unavailable">Could not retrieve current location</string>

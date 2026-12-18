@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -291,6 +292,7 @@ fun ForecastModelInfoSheet(
     val uriHandler = LocalUriHandler.current
     val now = System.currentTimeMillis()
     val rows = models.sortedByDescending { shares[it.model] ?: 0.0 }
+    val marineSources = models.mapNotNull { it.info?.marineSource }.distinct()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.background
@@ -361,10 +363,21 @@ fun ForecastModelInfoSheet(
                 Text(
                     stringResource(R.string.models_share_footer),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = VentusSpacing.l)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            if (marineSources.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.models_waves).uppercase(Locale.getDefault()),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    stringResource(R.string.models_marine_source, marineSources.joinToString(", ")),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            Spacer(Modifier.height(VentusSpacing.l))
         }
     }
 }

@@ -158,6 +158,8 @@
     <string name="compare_models">Comparer les modèles</string>
     <string name="models_about">À propos des modèles de prévision</string>
     <string name="models_run">Run %1$s</string>
+    <string name="models_waves">Vagues</string>
+    <string name="models_marine_source">Les vagues, la houle et la température de l\'eau viennent de %1$s, une source distincte, et non des modèles ci-dessus.</string>
     <string name="forecast_updating_a11y">Prévision en cours de mise à jour</string>
     <string name="forecast_update_unavailable_a11y">Mise à jour de la prévision indisponible. %1$s</string>
     <string name="current_location_unavailable">Impossible d’obtenir la position actuelle</string>

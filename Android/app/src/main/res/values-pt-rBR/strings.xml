@@ -158,6 +158,8 @@
     <string name="compare_models">Comparar modelos</string>
     <string name="models_about">Sobre os modelos de previsão</string>
     <string name="models_run">Rodada %1$s</string>
+    <string name="models_waves">Ondas</string>
+    <string name="models_marine_source">As ondas, o swell e a temperatura da água vêm de %1$s, uma fonte separada, e não dos modelos acima.</string>
     <string name="forecast_updating_a11y">A previsão está sendo atualizada</string>
     <string name="forecast_update_unavailable_a11y">Atualização da previsão indisponível. %1$s</string>
     <string name="current_location_unavailable">Não foi possível obter a localização atual</string>
