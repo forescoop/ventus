@@ -157,6 +157,8 @@
     <string name="compare_models">Modelle vergleichen</string>
     <string name="models_about">Über die Vorhersagemodelle</string>
     <string name="models_run">Lauf %1$s</string>
+    <string name="models_waves">Wellen</string>
+    <string name="models_marine_source">Wellen, Dünung und Wassertemperatur kommen von %1$s, einer eigenen Quelle, nicht von den Modellen oben.</string>
     <string name="forecast_updating_a11y">Vorhersage wird aktualisiert</string>
     <string name="forecast_update_unavailable_a11y">Vorhersage-Aktualisierung nicht verfügbar. %1$s</string>
     <string name="current_location_unavailable">Der aktuelle Standort konnte nicht ermittelt werden</string>
