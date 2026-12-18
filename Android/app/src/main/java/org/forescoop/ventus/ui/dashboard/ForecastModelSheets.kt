@@ -329,8 +329,7 @@ fun ForecastModelInfoSheet(
                     .padding(horizontal = VentusSpacing.l)
             ) {
                 rows.forEachIndexed { index, source ->
-                    val stamp = source.info?.initStamp ?: 0L
-                    val run = if (stamp > 0) DateUtils.getRelativeTimeSpanString(stamp * 1000, now, DateUtils.MINUTE_IN_MILLIS).toString() else null
+                    val run = source.info?.runStamp?.let { DateUtils.getRelativeTimeSpanString(it * 1000, now, DateUtils.MINUTE_IN_MILLIS).toString() }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(vertical = VentusSpacing.s)
