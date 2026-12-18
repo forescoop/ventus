@@ -25,6 +25,10 @@
     <string name="wave_height">Wellenhöhe</string>
     <string name="wave_period">Wellenperiode</string>
     <string name="wave_direction">Wellenrichtung</string>
+    <string name="swell_height">Dünung</string>
+    <string name="swell_period">Dünungsperiode</string>
+    <string name="swell_direction">Dünungsrichtung</string>
+    <string name="water_temperature">Wassertemperatur</string>
     <string name="hour">Stunde</string>
 
     <string name="wind_section">Wind</string>

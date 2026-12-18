@@ -26,6 +26,10 @@
     <string name="wave_height">Wave height</string>
     <string name="wave_period">Wave period</string>
     <string name="wave_direction">Wave direction</string>
+    <string name="swell_height">Swell</string>
+    <string name="swell_period">Swell period</string>
+    <string name="swell_direction">Swell direction</string>
+    <string name="water_temperature">Water temperature</string>
     <string name="hour">Hour</string>
 
     <string name="wind_section">Wind</string>
