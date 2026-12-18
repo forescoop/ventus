@@ -32,17 +32,24 @@ import java.util.Date
 @Composable
 fun ForecastDaylightSummary(forecast: SpotForecast, selectedHour: String? = null, modifier: Modifier = Modifier, horizontalInset: androidx.compose.ui.unit.Dp = VentusSpacing.screenHorizontal) {
     val use24Hour = use24HourClock()
-    val sunrise = forecast.sunrise?.let { ClockFormat.formatClockText(it, use24Hour) } ?: return
-    val sunset = forecast.sunset?.let { ClockFormat.formatClockText(it, use24Hour) } ?: return
+    val day = forecast.forecastDate(selectedHour) ?: Date()
+    val sunTimes = if (forecast.sunriseDate(day) != null && forecast.sunsetDate(day) != null) {
+        ClockFormat.formatClockText(forecast.sunrise.orEmpty(), use24Hour) to ClockFormat.formatClockText(forecast.sunset.orEmpty(), use24Hour)
+    } else {
+        null
+    }
     val accent = MaterialTheme.colorScheme.primary
-    val moon = ForecastMoonCalendar.info(forecast, forecast.forecastDate(selectedHour) ?: Date())
+    val moon = ForecastMoonCalendar.info(forecast, day)
+    if (sunTimes == null && moon == null) return
     val moonIcon = moon?.let { moonPhaseIcon(it.symbolName) }
     val moonMirror = if (forecast.latitude < 0) Modifier.graphicsLayer(scaleX = -1f) else Modifier
 
     if (LocalDensity.current.fontScale >= 1.3f) {
         val rows = buildList {
-            add(Triple(UiR.drawable.ic_sunrise, stringResource(R.string.sunrise), sunrise))
-            add(Triple(UiR.drawable.ic_sunset, stringResource(R.string.sunset), sunset))
+            sunTimes?.let { (sunrise, sunset) ->
+                add(Triple(UiR.drawable.ic_sunrise, stringResource(R.string.sunrise), sunrise))
+                add(Triple(UiR.drawable.ic_sunset, stringResource(R.string.sunset), sunset))
+            }
             if (moon != null) {
                 add(Triple(moonIcon ?: UiR.drawable.ic_moon_new, stringResource(moon.phaseNameResId), moon.illuminationText))
                 moon.moonrise?.let { add(Triple(UiR.drawable.ic_moonrise, stringResource(R.string.moonrise), ForecastDateFormatter.formatTime(it, forecast.tz, use24Hour))) }
@@ -87,11 +94,13 @@ fun ForecastDaylightSummary(forecast: SpotForecast, selectedHour: String? = null
             .semantics(mergeDescendants = true) { testTag = "forecast.daylight" },
         verticalAlignment = Alignment.Top
     ) {
-        DaylightItem(UiR.drawable.ic_sunrise, sunrise, stringResource(R.string.sunrise))
-        DaylightSeparator()
-        DaylightItem(UiR.drawable.ic_sunset, sunset, stringResource(R.string.sunset))
-        if (moon != null) {
+        sunTimes?.let { (sunrise, sunset) ->
+            DaylightItem(UiR.drawable.ic_sunrise, sunrise, stringResource(R.string.sunrise))
             DaylightSeparator()
+            DaylightItem(UiR.drawable.ic_sunset, sunset, stringResource(R.string.sunset))
+            if (moon != null) DaylightSeparator()
+        }
+        if (moon != null) {
             Column(
                 modifier = Modifier.weight(1.2f).padding(horizontal = 2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
