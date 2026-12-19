@@ -35,7 +35,7 @@ let package = Package(
             targets: ["VentusFirebase"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/forescoop/ventus-core.git", branch: "dev"),
+        .package(url: "https://github.com/forescoop/ventus-core.git", branch: "578_mac-redesign"), // #578: back to "dev" before merging
         .package(url: "https://github.com/forescoop/ventus-openmeteo.git", branch: "dev"),
         .package(url: "https://github.com/forescoop/ventus-metno.git", branch: "dev"),
         .package(url: "https://github.com/forescoop/ventus-accuweather.git", branch: "dev"),
