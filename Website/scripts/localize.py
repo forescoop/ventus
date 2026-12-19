@@ -7,10 +7,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
 LANGUAGES = {"de": "de", "es": "es", "fr": "fr", "pt-BR": "pt-br"}
-STATIC_PAGES = ["index.html", "about/index.html", "support/index.html", "privacy/index.html", "whats-new/index.html"]
+STATIC_PAGES = ["index.html", "web/index.html", "about/index.html", "support/index.html", "privacy/index.html", "whats-new/index.html"]
 CLIENT_PAGES = ["forecast/index.html", "404.html"]
 CLIENT_KEYS = ["Language", "Loading forecast…", "{city} forecast — Ventus", "The forecast isn't available right now. Try again later.", "Clear sky", "Mainly clear", "Partly cloudy", "Overcast", "Fog", "Drizzle", "Rain", "Snow", "Rain showers", "Snow showers", "Thunderstorm", "Wind speed (km/h)", "Wind gusts (km/h)", "Wind direction", "Temperature (°C)", "Real temperature (°C)", "0° isotherm (m)", "Cloud cover (%)", "Precip. (mm/1h)", "Pressure (hPa)", "Humidity (%)"]
-LOCAL_LINKS = {"/": "", "/about/": "about/", "/support/": "support/", "/privacy/": "privacy/", "/whats-new/": "whats-new/", "/#download": "#download"}
+LOCAL_LINKS = {"/": "", "/about/": "about/", "/support/": "support/", "/privacy/": "privacy/", "/whats-new/": "whats-new/", "/web/": "web/", "/#download": "#download"}
 ATTRIBUTES = ("alt", "title", "aria-label", "content", "placeholder")
 UNTRANSLATED = {
     "Ventus", "Windguru", "Open-Meteo.com", "GitHub", "Bariloche", "App Store", "Mac App Store", "Mac", "Apple Watch", "Wear OS",

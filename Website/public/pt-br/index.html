@@ -26,10 +26,10 @@
           <span>Ventus</span>
         </a>
         <div class="nav-links">
+          <a class="nav-download" href="#download">Baixar</a>
           <a href="#features">Recursos</a>
           <a href="#guide">Como funciona</a>
-          <a href="#try">Teste uma previsão</a>
-          <a class="nav-download" href="#download">Baixar</a>
+          <a href="/pt-br/web/">Ventus para a web</a>
         </div>
       </nav>
 
@@ -38,10 +38,11 @@
           <p class="badge">Novo · Ventus 1.2</p>
           <h1 id="hero-title">Saiba o que o vento está fazendo.</h1>
           <p class="lede">Previsões detalhadas de vento e tempo de vários modelos, em uma visão clara. Planeje uma sessão, uma velejada ou um dia na montanha.</p>
-          <div class="actions">
+          <div class="actions hero-downloads">
             <a class="button primary" href="https://apps.apple.com/app/id6799129931">App Store</a>
             <a class="button primary" href="https://apps.apple.com/app/id6799129931?platform=mac">Mac App Store</a>
-            <span class="button disabled" aria-disabled="true">Em breve no Google Play</span>
+            <a class="button primary" href="/download/android">APK para Android</a>
+            <a class="button secondary" href="#android-testing">Teste no Google Play</a>
           </div>
           <p class="hero-note">Grátis. Sem conta. Celulares, tablets, computadores e relógios.</p>
         </div>
@@ -66,6 +67,62 @@
               <source src="/media/mac-available-pt-br.mp4" type="video/mp4">
             </video>
           </a>
+        </div>
+      </section>
+
+      <section class="downloads" id="download" aria-labelledby="download-title">
+        <p class="eyebrow">Baixar</p>
+        <h2 id="download-title">Baixe o Ventus.</h2>
+        <div class="platforms">
+          <div class="panel">
+            <h3>Apple</h3>
+            <p>Grátis em todos os dispositivos. Versão 26 ou posterior.</p>
+            <ul class="device-list">
+              <li>iPhone e iPad</li>
+              <li>iPhone Duo</li>
+              <li>Mac</li>
+              <li>Apple Watch</li>
+              <li>App Clip</li>
+              <li class="soon">Apple TV · em breve</li>
+              <li class="soon">Vision Pro · em breve</li>
+            </ul>
+            <div class="actions">
+              <a class="button primary" href="https://apps.apple.com/app/id6799129931">Baixar na App Store</a>
+              <a class="button primary" href="https://apps.apple.com/app/id6799129931?platform=mac">Baixar na Mac App Store</a>
+            </div>
+            <a class="button secondary" href="https://testflight.apple.com/join/W6sHcqBk">Teste a próxima versão no TestFlight</a>
+          </div>
+          <div class="panel">
+            <h3>Android</h3>
+            <p>Android 8.0 ou posterior. Wear OS 3 ou posterior.</p>
+            <ul class="device-list">
+              <li>Celulares</li>
+              <li>Tablets</li>
+              <li>Wear OS</li>
+              <li class="soon">Dobráveis · em breve</li>
+              <li class="soon">Google TV · em breve</li>
+              <li class="soon">Android XR · em breve</li>
+            </ul>
+            <div class="actions">
+              <a class="button primary" href="/download/android">Baixar APK</a>
+            </div>
+            <p class="download-note">Abra o arquivo baixado e, se o Android pedir, permita que o navegador instale apps desconhecidos.</p>
+            <p class="download-note">Versão 1.2.0 (139)</p>
+            <p class="download-label" id="android-testing">Ou baixe o Ventus no Google Play como tester, em três passos:</p>
+            <ol class="tester-steps">
+              <li>
+                <a class="button secondary" href="https://groups.google.com/g/ventus-testers">Entre no grupo de testers</a>
+                <span>Use a mesma conta do Google do seu celular.</span>
+              </li>
+              <li>
+                <a class="button secondary" href="https://play.google.com/apps/testing/org.forescoop.ventus">Abra a página de testes</a>
+                <span>Toque em “Tornar-se testador”.</span>
+              </li>
+              <li>
+                <span>Instale o Ventus pelo Google Play. As novas versões de teste chegam como atualizações normais.</span>
+              </li>
+            </ol>
+          </div>
         </div>
       </section>
 
@@ -202,152 +259,13 @@
         <p class="notice"><b>Previsões, não observações.</b> <span>Tudo no Ventus vem de modelos meteorológicos e pode estar errado. Confira os alertas oficiais e as condições no local.</span></p>
       </section>
 
-      <section class="try" id="try" aria-labelledby="try-title">
-        <p class="eyebrow">Previsão ao vivo</p>
-        <h2 id="try-title">Experimente sem instalar.</h2>
-        <p class="section-text">Escolha uma cidade para ver a previsão aqui. No iPhone, a página de previsão abre no App Clip do Ventus.</p>
-        <div class="spot-layout">
-          <section class="panel spot-panel" aria-labelledby="spot-title">
-            <p class="eyebrow" id="spot-region">Argentina</p>
-            <h3 class="spot-title" id="spot-title">Bariloche</h3>
-            <p class="forecast-status" id="forecast-status" hidden>Carregando previsão…</p>
-            <div class="spot-forecast" id="spot-forecast" hidden>
-              <div class="spot-now">
-                <strong id="now-temp"></strong>
-                <p><span id="now-condition"></span><br><b>Sensação</b> <b id="now-feels"></b></p>
-              </div>
-              <dl class="spot-metrics">
-                <div><dt>Vento</dt><dd><span class="wind-arrow" id="now-arrow" aria-hidden="true">↓</span> <span id="now-wind"></span></dd></div>
-                <div><dt>Rajadas</dt><dd id="now-gusts"></dd></div>
-                <div><dt>Chuva</dt><dd id="now-rain"></dd></div>
-              </dl>
-              <h4 class="hours-title">Grade <span class="zone" id="zone"></span></h4>
-              <div class="grid-scroll" tabindex="0" role="region" aria-labelledby="grid-caption">
-                <table class="forecast-grid">
-                  <caption id="grid-caption" class="visually-hidden">Previsão para os próximos 7 dias, a cada 3 horas</caption>
-                  <thead id="grid-head"></thead>
-                  <tbody id="grid-body"></tbody>
-                </table>
-              </div>
-              <p class="data-credit">Dados meteorológicos de <a href="https://open-meteo.com/">Open-Meteo.com</a>, CC BY 4.0.</p>
-            </div>
-            <p class="spot-open"><a class="quiet-link" id="spot-link" href="/forecast/bariloche/">Abrir esta previsão em uma página própria</a></p>
-          </section>
-          <div class="panel spot-cities">
-            <nav class="city-list" id="city-list" aria-label="Cidades">
-            <h3>Argentina</h3>
-            <ul>
-              <li><a href="/forecast/bariloche/" data-city="bariloche" aria-current="page">Bariloche</a></li>
-              <li><a href="/forecast/buenos-aires/" data-city="buenos-aires">Buenos Aires</a></li>
-            </ul>
-            <h3>Estados Unidos</h3>
-            <ul>
-              <li><a href="/forecast/new-york/" data-city="new-york">New York</a></li>
-              <li><a href="/forecast/san-francisco/" data-city="san-francisco">San Francisco</a></li>
-              <li><a href="/forecast/miami-beach/" data-city="miami-beach">Miami Beach</a></li>
-            </ul>
-            <h3>Brasil</h3>
-            <ul>
-              <li><a href="/forecast/rio-de-janeiro/" data-city="rio-de-janeiro">Rio de Janeiro</a></li>
-              <li><a href="/forecast/sao-paulo/" data-city="sao-paulo">São Paulo</a></li>
-            </ul>
-            <h3>Espanha</h3>
-            <ul>
-              <li><a href="/forecast/madrid/" data-city="madrid">Madrid</a></li>
-              <li><a href="/forecast/barcelona/" data-city="barcelona">Barcelona</a></li>
-              <li><a href="/forecast/tarifa/" data-city="tarifa">Tarifa</a></li>
-            </ul>
-            <h3>Alemanha</h3>
-            <ul>
-              <li><a href="/forecast/berlin/" data-city="berlin">Berlin</a></li>
-              <li><a href="/forecast/hamburg/" data-city="hamburg">Hamburg</a></li>
-            </ul>
-            <h3>França</h3>
-            <ul>
-              <li><a href="/forecast/paris/" data-city="paris">Paris</a></li>
-              <li><a href="/forecast/marseille/" data-city="marseille">Marseille</a></li>
-            </ul>
-            <h3>Portugal</h3>
-            <ul>
-              <li><a href="/forecast/lisbon/" data-city="lisbon">Lisbon</a></li>
-              <li><a href="/forecast/porto/" data-city="porto">Porto</a></li>
-            </ul>
-            <h3>África</h3>
-            <ul>
-              <li><a href="/forecast/cape-town/" data-city="cape-town">Cape Town</a></li>
-              <li><a href="/forecast/hurghada/" data-city="hurghada">Hurghada</a></li>
-            </ul>
-            <h3>Ásia</h3>
-            <ul>
-              <li><a href="/forecast/tokyo/" data-city="tokyo">Tokyo</a></li>
-              <li><a href="/forecast/hong-kong/" data-city="hong-kong">Hong Kong</a></li>
-              <li><a href="/forecast/singapore/" data-city="singapore">Singapore</a></li>
-            </ul>
-            <h3>Oceania</h3>
-            <ul>
-              <li><a href="/forecast/sydney/" data-city="sydney">Sydney</a></li>
-              <li><a href="/forecast/auckland/" data-city="auckland">Auckland</a></li>
-            </ul>
-            </nav>
-          </div>
+      <section class="web-teaser" aria-labelledby="web-title">
+        <div>
+          <p class="eyebrow">Ventus para a web</p>
+          <h2 id="web-title">Experimente sem instalar.</h2>
+          <p class="section-text">Veja a previsão de uma cidade no seu navegador. Mais recursos do app chegam em breve à web.</p>
         </div>
-      </section>
-
-      <section class="downloads" id="download" aria-labelledby="download-title">
-        <p class="eyebrow">Baixar</p>
-        <h2 id="download-title">Baixe o Ventus.</h2>
-        <div class="platforms">
-          <div class="panel">
-            <h3>Apple</h3>
-            <p>Grátis em todos os dispositivos. Versão 26 ou posterior.</p>
-            <ul class="device-list">
-              <li>iPhone e iPad</li>
-              <li>iPhone Duo</li>
-              <li>Mac</li>
-              <li>Apple Watch</li>
-              <li>App Clip</li>
-              <li class="soon">Apple TV · em breve</li>
-              <li class="soon">Vision Pro · em breve</li>
-            </ul>
-            <div class="actions">
-              <a class="button primary" href="https://apps.apple.com/app/id6799129931">Baixar na App Store</a>
-              <a class="button primary" href="https://apps.apple.com/app/id6799129931?platform=mac">Baixar na Mac App Store</a>
-            </div>
-            <a class="button secondary" href="https://testflight.apple.com/join/W6sHcqBk">Teste a próxima versão no TestFlight</a>
-          </div>
-          <div class="panel">
-            <h3>Android</h3>
-            <p>Android 8.0 ou posterior. Wear OS 3 ou posterior.</p>
-            <ul class="device-list">
-              <li>Celulares</li>
-              <li>Tablets</li>
-              <li>Wear OS</li>
-              <li class="soon">Dobráveis · em breve</li>
-              <li class="soon">Google TV · em breve</li>
-              <li class="soon">Android XR · em breve</li>
-            </ul>
-            <div class="actions">
-              <a class="button primary" href="/download/android">Baixar APK</a>
-              <span class="button disabled" aria-disabled="true">Em breve no Google Play</span>
-            </div>
-            <p class="download-note">Abra o arquivo baixado e, se o Android pedir, permita que o navegador instale apps desconhecidos.</p>
-            <p class="download-note">Versão 1.2.0 (139)</p>
-            <p class="download-label">Ou teste as novas versões antes no Google Play, em três passos:</p>
-            <ol class="tester-steps">
-              <li>
-                <a class="button secondary" href="https://groups.google.com/g/ventus-testers">Entre no grupo de testers</a>
-                <span>Use a mesma conta do Google do seu celular.</span>
-              </li>
-              <li>
-                <a class="button secondary" href="https://play.google.com/apps/testing/org.forescoop.ventus">Abra a página de testes</a>
-                <span>Toque em “Tornar-se testador”.</span>
-              </li>
-              <li>
-                <span>Instale o Ventus pelo Google Play. As novas versões de teste chegam como atualizações normais.</span>
-              </li>
-            </ol>
-          </div>
-        </div>
+        <a class="button primary" href="/pt-br/web/">Abrir o Ventus para a web</a>
       </section>
     </main>
     <footer>
@@ -357,8 +275,6 @@
     </footer>
     <script src="/i18n-strings.js" defer></script>
     <script src="/i18n.js" defer></script>
-    <script src="/cities.js" defer></script>
-    <script src="/spot.js" defer></script>
     <script src="/home.js" defer></script>
   </body>
 </html>
