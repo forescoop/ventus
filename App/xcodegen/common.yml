@@ -309,9 +309,8 @@ targets:
     platform: macOS
     sources:
     - path: "../Ventus/AppDelegate.swift"
+    - path: "../VentusMacOS/VentusMacApp.swift"
     - path: "../VentusMacOS/Assets.xcassets"
-      buildPhase: resources
-    - path: "../VentusMacOS/Base.lproj/Main.storyboard"
       buildPhase: resources
     - path: "../Localizable.xcstrings"
       buildPhase: resources
