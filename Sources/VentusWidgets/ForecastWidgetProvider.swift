@@ -80,7 +80,10 @@ public struct ForecastWidgetProvider: TimelineProvider, Sendable {
             ?? ForecastPlaceLoader.location(forSpotID: spotID, savedLocations: environment.savedMapLocationStore.load()) {
             let name = selectedCoordinate?.locationName ?? savedLocationName
             return await withTimeout(seconds: 12) {
-                guard let forecast = await ForecastPlaceLoader.forecast(at: location, modelIDs: modelIDs) else { return nil }
+                let loaded = await ForecastCallPolicy.$usesOnlySavedLimitedData.withValue(true) {
+                    await ForecastPlaceLoader.forecast(at: location, modelIDs: modelIDs)
+                }
+                guard let forecast = loaded else { return nil }
                 return ForecastWidgetEntryBuilder.snapshot(from: forecast, coordinateLocationName: name, replacing: previous, environment: environment)
             }
         }

@@ -424,14 +424,19 @@ private fun ModelUpdatesMenu(
 }
 
 @Composable
+internal fun providerLimitText(limit: org.forescoop.ventus.data.provider.ForecastProviderLimitException): String {
+    val resetTime = remember(limit.resetsAtMillis) {
+        java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(limit.resetsAtMillis))
+    }
+    return stringResource(R.string.provider_limit_reached, limit.providerName, limit.dailyLimit, resetTime)
+}
+
+@Composable
 private fun ProviderLimitNotice(spotForecast: SpotForecast) {
     val limit = spotForecast.providerLimits?.firstOrNull() ?: return
     var dismissed by remember(spotForecast) { mutableStateOf(false) }
     if (dismissed) return
     val openSettings = org.forescoop.ventus.ui.common.LocalOpenProviderSettings.current
-    val resetTime = remember(limit.resetsAtMillis) {
-        java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(limit.resetsAtMillis))
-    }
     androidx.compose.material3.Surface(
         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -440,7 +445,7 @@ private fun ProviderLimitNotice(spotForecast: SpotForecast) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = VentusSpacing.m)) {
             Icon(androidx.compose.material.icons.Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(
-                stringResource(R.string.provider_limit_reached, limit.providerName, limit.dailyLimit, resetTime),
+                providerLimitText(limit),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.weight(1f).padding(horizontal = VentusSpacing.s, vertical = VentusSpacing.s)
             )
