@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import org.forescoop.ventus.data.model.SpotForecast
+import org.forescoop.ventus.ui.theme.LocalVentusColors
+import org.forescoop.ventus.ui.theme.nightSkyGradient
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -44,9 +46,10 @@ fun AnimatedWeatherBackground(
 
     Box(modifier = modifier.fillMaxSize()) {
         // Base Gradient
-        val bgColors = remember(condition) {
+        val isDark = LocalVentusColors.current.isDark
+        val bgColors = remember(condition, isDark) {
             when {
-                condition.isNight -> listOf(Color(0xFF1A237E), Color(0xFF0D47A1), Color.Transparent)
+                condition.isNight -> nightSkyGradient(isDark)
                 condition.isSunny -> listOf(Color(0xFFFFEB3B).copy(alpha = 0.25f), Color(0xFF00BCD4).copy(alpha = 0.17f), Color.Transparent)
                 condition.isRainy || condition.isSnowy -> listOf(Color(0xFF2196F3).copy(alpha = 0.2f), Color.Gray.copy(alpha = 0.14f), Color.Transparent)
                 else -> listOf(Color.Gray.copy(alpha = 0.15f), Color(0xFF2196F3).copy(alpha = 0.08f), Color.Transparent)
