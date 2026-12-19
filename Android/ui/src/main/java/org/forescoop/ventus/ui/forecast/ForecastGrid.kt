@@ -281,7 +281,13 @@ fun ForecastColumn(
                 drawContent()
                 if (isSelected) {
                     drawRect(accent.copy(alpha = 0.10f))
-                    drawRect(accent, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
+                    val borderWidth = 2.dp.roundToPx().toFloat()
+                    drawRect(
+                        accent,
+                        topLeft = Offset(borderWidth / 2, borderWidth / 2),
+                        size = androidx.compose.ui.geometry.Size(size.width - borderWidth, size.height - borderWidth),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = borderWidth)
+                    )
                 }
             }
             .then(
