@@ -14,9 +14,12 @@ import Ventus
 @main
 struct VentusMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @AppStorage(VentusMenuBarExtra.isShownKey) private var showsMenuBarExtra = VentusMenuBarExtra.isShownByDefault
+
+    private static let forecastWindowID = "forecast"
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: Self.forecastWindowID) {
             ForecastDashboardView(environment: appDelegate.environment)
                 .frame(minWidth: 900, minHeight: 650)
         }
@@ -36,6 +39,13 @@ struct VentusMacApp: App {
         Settings {
             VentusSettingsWindow(environment: appDelegate.environment)
         }
+
+        MenuBarExtra(isInserted: $showsMenuBarExtra) {
+            VentusMenuBarContent(environment: appDelegate.environment, windowID: Self.forecastWindowID)
+        } label: {
+            VentusMenuBarLabel(environment: appDelegate.environment)
+        }
+        .menuBarExtraStyle(.window)
     }
 }
 #endif
