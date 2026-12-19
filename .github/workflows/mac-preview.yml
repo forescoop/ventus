@@ -45,9 +45,14 @@ jobs:
           xcode-version: latest-stable
 
       - name: Generate Xcode projects
-        env:
-          VENTUS_LOCAL_PACKAGES: "YES"
-        run: ventus/App/Scripts/generate-projects.sh
+        run: |
+          set -euo pipefail
+          # Generate both projects as usual (this also fetches XcodeGen), then
+          # regenerate only the app project with the local packages above.
+          ventus/App/Scripts/generate-projects.sh
+          xcodegen="$HOME/Library/Caches/ventus-xcodegen/$(sed -n 's/^VERSION=//p' ventus/App/Scripts/generate-projects.sh)/xcodegen/bin/xcodegen"
+          command -v xcodegen >/dev/null 2>&1 && xcodegen="xcodegen"
+          (cd ventus/App && VENTUS_LOCAL_PACKAGES=YES "$xcodegen" generate --spec project.yml --quiet)
 
       - name: Build VentusMacOS
         run: |
