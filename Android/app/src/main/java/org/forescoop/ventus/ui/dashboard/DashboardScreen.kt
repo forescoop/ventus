@@ -16,6 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import org.forescoop.ventus.ui.theme.NightSkyTheme
 import org.forescoop.ventus.ui.theme.VentusSpacing
 import org.forescoop.ventus.ui.theme.VentusShapes
 import androidx.compose.material.icons.filled.WaterDrop
@@ -167,6 +168,9 @@ fun DashboardScreen(
                     )
                 ) {
                     AnimatedWeatherBackground(forecast = state.spotForecast, hour = state.selectedHour)
+                    val isNight = remember(state.spotForecast, state.selectedHour) {
+                        WeatherBackgroundCondition(state.spotForecast, state.selectedHour).isNight
+                    }
                     val dashboardScroll = rememberScrollState()
                     val locationTitleThreshold = with(LocalDensity.current) { 420.dp.toPx() }
                     val showsLocationTitle by remember {
@@ -260,6 +264,7 @@ fun DashboardScreen(
                     }
                     val forecastAvailable = state.spotForecast.forecast != null && state.spotForecast.availableForecastHours.isNotEmpty()
                     val hourSection: @Composable () -> Unit = {
+                        NightSkyTheme(isNight) {
                         ForecastHourSelector(
                             forecast = state.spotForecast,
                             selectedHour = state.selectedHour,
@@ -268,11 +273,13 @@ fun DashboardScreen(
                         )
 
                         ForecastDaylightSummary(forecast = state.spotForecast, selectedHour = state.selectedHour)
+                        }
                     }
                     val windowWidth = LocalConfiguration.current.screenWidthDp
                     val fold = LocalFoldLayout.current
                     val compactLayout = windowWidth < 360
                     val hero: @Composable () -> Unit = {
+                    NightSkyTheme(isNight) {
                     DashboardContent(
                         spotForecast = state.spotForecast,
                         selectedHour = state.selectedHour,
@@ -287,6 +294,7 @@ fun DashboardScreen(
                         onPreviousHour = { viewModel.previousHour() },
                         onSelectTempUnit = viewModel::setTempUnit
                     )
+                    }
                     }
                     val details: @Composable () -> Unit = {
                     ForecastDetailCard {
@@ -429,8 +437,7 @@ fun DashboardContent(
 ) {
     val forecast = spotForecast.forecast
     val hour = selectedHour ?: spotForecast.currentForecastHour
-    val condition = remember(spotForecast, hour) { WeatherBackgroundCondition(spotForecast, hour) }
-    val contentColor = if (condition.isNight) Color.White else MaterialTheme.colorScheme.onBackground
+    val contentColor = MaterialTheme.colorScheme.onBackground
     val uriHandler = LocalUriHandler.current
 
     Column(
