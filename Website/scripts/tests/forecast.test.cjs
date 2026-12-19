@@ -83,3 +83,13 @@ test("invalid links use the existing localized error messages", () => {
     assert.equal(elements.lede.textContent, strings["This page doesn't exist. It may have moved, or the link may be mistyped."]);
   }
 });
+
+test("Ventus for the web has the forecast and the city list in every language", () => {
+  for (const directory of ["", "de/", "es/", "fr/", "pt-br/"]) {
+    const page = fs.readFileSync(path.join(publicDirectory, directory, "web/index.html"), "utf8");
+    for (const id of ["spot-title", "spot-forecast", "grid-body", "city-list"]) {
+      assert.ok(page.includes(`id="${id}"`), `${directory}web/ is missing #${id}`);
+    }
+    assert.ok(page.includes('data-city="bariloche"'), `${directory}web/ has no cities`);
+  }
+});
