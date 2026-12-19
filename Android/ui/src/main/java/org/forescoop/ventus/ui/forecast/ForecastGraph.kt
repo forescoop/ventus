@@ -112,6 +112,8 @@ fun ForecastGraphContent(
     val allLayers = remember(samples) { GraphLayerSelection.available(samples) }
     var visibleLayers by rememberSaveable(stateSaver = GraphLayerSaver) { mutableStateOf(GraphLayer.entries.toSet()) }
     var selectedIndex by rememberSaveable(samples.size) { mutableStateOf(sharedIndex) }
+    val opensCard = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp >= 600
+    var showsCard by rememberSaveable { mutableStateOf(opensCard) }
     val context = LocalContext.current
     val seriesSummary = remember(samples, visibleLayers, colors) { graphSeriesSummary(context, samples, visibleLayers, colors) }
 
@@ -150,15 +152,20 @@ fun ForecastGraphContent(
                             val hours = (offset.x - GraphHorizontalInset.toPx()) / GraphHourWidth.toPx()
                             val date = Date(first.date.time + (hours * 3_600_000f).toLong())
                             val index = GraphLayerSelection.nearestIndex(samples, date)
-                            selectedIndex = if (selectedIndex != null) null else index
-                            if (selectedIndex != null) index?.let { samples.getOrNull(it) }?.let { onSelectHour(it.id) }
+                            if (showsCard && selectedIndex != null) {
+                                showsCard = false
+                            } else {
+                                selectedIndex = index
+                                showsCard = index != null
+                                index?.let { samples.getOrNull(it) }?.let { onSelectHour(it.id) }
+                            }
                         }
                     }
             ) {
                 val hourLabelStart = if (zoneLabel != null) scrollState.value + zoneLabelWidth + 4.dp.toPx() else 0f
                 drawForecastGraph(samples, events, textMeasurer, colors, visibleLayers, selectedIndex, selectedLabel, use24Hour, timeZone, hourLabelStart)
             }
-            selectedSample?.let { sample ->
+            selectedSample?.takeIf { showsCard }?.let { sample ->
                 val first = samples.first()
                 val cardWidth = 236.dp
                 val gap = 14.dp
@@ -183,7 +190,7 @@ fun ForecastGraphContent(
                     GraphValuesCard(
                         sample, timeZone, visibleLayers, colors, hasWave,
                         modifier = Modifier.offset(x = cardX, y = 44.dp).width(cardWidth),
-                        onClose = { selectedIndex = null }
+                        onClose = { showsCard = false }
                     )
                 }
             }
