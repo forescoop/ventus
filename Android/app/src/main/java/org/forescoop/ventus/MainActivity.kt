@@ -105,6 +105,11 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
+    override fun onStart() {
+        super.onStart()
+        org.forescoop.ventus.data.remote.RemoteConfigSync.refresh(this)
+    }
+
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         spotIdFrom(intent)?.let { widgetSpotId.value = it }

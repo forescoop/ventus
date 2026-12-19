@@ -76,13 +76,22 @@ public final class VentusFirebase: AnalyticsLogging, @unchecked Sendable {
 }
 
 extension VentusFirebase: RemoteConfigProviding {
-    public func fetchValue(forKey key: String) async -> Data? {
+    public func fetchValues(forKeys keys: [String]) async -> [String: String]? {
 #if canImport(FirebaseRemoteConfig)
         guard FirebaseApp.app() != nil else { return nil }
         let config = RemoteConfig.remoteConfig()
-        _ = try? await config.fetchAndActivate()
-        let data = config.configValue(forKey: key).dataValue
-        return data.isEmpty ? nil : data
+        let settings = RemoteConfigSettings()
+        settings.minimumFetchInterval = 3_600
+        config.configSettings = settings
+        do {
+            _ = try await config.fetchAndActivate()
+        } catch {
+            return nil
+        }
+        return keys.reduce(into: [:]) { values, key in
+            let value = config.configValue(forKey: key).stringValue
+            if !value.isEmpty { values[key] = value }
+        }
 #else
         return nil
 #endif
