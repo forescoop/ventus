@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/forescoop/ventus-core.git",
       "state" : {
-        "branch" : "578_mac-redesign",
-        "revision" : "46e39f98299512c910139ff24b29e5a81dcf5178"
+        "branch" : "dev",
+        "revision" : "edb1ca346b1c3949a38f6da1e3adaf24058c8174"
       }
     },
     {

@@ -571,6 +571,6 @@ settings:
 packages:
   VentusCore:
     url: https://github.com/forescoop/ventus-core.git
-    branch: 578_mac-redesign # 578: back to dev before merging
+    branch: dev
   VentusPackage:
     path: "../.."
