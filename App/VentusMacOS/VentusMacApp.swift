@@ -32,6 +32,10 @@ struct VentusMacApp: App {
                 .accessibilityIdentifier("widgets.addForecastWidget")
             }
         }
+
+        Settings {
+            VentusSettingsWindow(environment: appDelegate.environment)
+        }
     }
 }
 #endif
