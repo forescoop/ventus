@@ -22,45 +22,52 @@ public struct ForecastWidgetProvider: TimelineProvider, Sendable {
     public func placeholder(in context: Context) -> ForecastWidgetEntry { .placeholder }
 
     public func getSnapshot(in context: Context, completion: @escaping @Sendable (ForecastWidgetEntry) -> Void) {
-        Task { completion(await currentEntry()) }
+        Task {
+            let (snapshot, _) = await currentSnapshot()
+            completion(entries(from: snapshot).first ?? .needsUpdate)
+        }
     }
 
     public func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<ForecastWidgetEntry>) -> Void) {
         Task {
-            let entry = await currentEntry()
-            let nextReloadDate = Self.nextHalfHourBoundary(after: .now)
-            completion(Timeline(entries: [entry], policy: .after(nextReloadDate)))
+            let (snapshot, isFresh) = await currentSnapshot()
+            let nextReload = Date().addingTimeInterval(isFresh ? Self.reloadInterval : Self.retryInterval)
+            completion(Timeline(entries: entries(from: snapshot), policy: .after(nextReload)))
         }
-    }
-
-    private static func nextHalfHourBoundary(after date: Date) -> Date {
-        let calendar = Calendar.current
-        let halfHour = calendar.date(bySetting: .minute, value: 30, of: date)
-            .flatMap { calendar.date(bySetting: .second, value: 0, of: $0) }
-            ?? date
-        if halfHour > date {
-            return halfHour
-        }
-        return calendar.date(byAdding: .hour, value: 1, to: halfHour) ?? date.addingTimeInterval(3_600)
     }
 
     private static let snapshotFreshnessWindow: TimeInterval = 50 * 60
+    private static let reloadInterval: TimeInterval = 3 * 3_600
+    private static let retryInterval: TimeInterval = 3_600
 
-    private func currentEntry() async -> ForecastWidgetEntry {
-        if let snapshot = environment.sharedForecastSnapshotStore.load(),
-           Date().timeIntervalSince(snapshot.date) < Self.snapshotFreshnessWindow {
-            return entry(from: snapshot)
-        }
-        if let liveEntry = await fetchLiveEntry() {
-            return liveEntry
-        }
-        if let snapshot = environment.sharedForecastSnapshotStore.load() {
-            return entry(from: snapshot)
-        }
-        return .needsUpdate
+    private func entries(from snapshot: SharedForecastSnapshot?) -> [ForecastWidgetEntry] {
+        guard let snapshot else { return [.needsUpdate] }
+        return ForecastWidgetEntryBuilder.timeline(from: snapshot, sources: sources, environment: environment)
     }
 
-    private func fetchLiveEntry() async -> ForecastWidgetEntry? {
+    private func currentSnapshot() async -> (snapshot: SharedForecastSnapshot?, isFresh: Bool) {
+        let store = environment.sharedForecastSnapshotStore
+        let saved = store.load()
+        if let saved, Date().timeIntervalSince(saved.date) < Self.snapshotFreshnessWindow {
+            return (saved, true)
+        }
+        let spotID = environment.selectedSpotStore.load()
+        let coordinate = environment.selectedSpotStore.selectedCoordinate
+        let fetched = await fetchSnapshot(replacing: saved)
+        let latest = store.load()
+        if let latest, latest.date != saved?.date {
+            return (latest, true)
+        }
+        guard let fetched, (latest == nil) == (saved == nil) else { return (latest, false) }
+        let currentCoordinate = environment.selectedSpotStore.selectedCoordinate
+        guard environment.selectedSpotStore.load() == spotID,
+              currentCoordinate?.latitude == coordinate?.latitude,
+              currentCoordinate?.longitude == coordinate?.longitude else { return (latest, false) }
+        store.saveWithoutReloadingWidgets(fetched)
+        return (fetched, true)
+    }
+
+    private func fetchSnapshot(replacing previous: SharedForecastSnapshot?) async -> SharedForecastSnapshot? {
         let spotID = ForecastPlaceLoader.knownSpotID(
             environment.selectedSpotStore.load(),
             savedLocations: environment.savedMapLocationStore.load()
@@ -74,7 +81,7 @@ public struct ForecastWidgetProvider: TimelineProvider, Sendable {
             let name = selectedCoordinate?.locationName ?? savedLocationName
             return await withTimeout(seconds: 12) {
                 guard let forecast = await ForecastPlaceLoader.forecast(at: location, modelIDs: modelIDs) else { return nil }
-                return self.entry(from: forecast, coordinateLocationName: name)
+                return ForecastWidgetEntryBuilder.snapshot(from: forecast, coordinateLocationName: name, replacing: previous, environment: environment)
             }
         }
         return nil
@@ -91,14 +98,6 @@ public struct ForecastWidgetProvider: TimelineProvider, Sendable {
             group.cancelAll()
             return result ?? nil
         }
-    }
-
-    private func entry(from forecast: SpotForecast, coordinateLocationName: String?) -> ForecastWidgetEntry {
-        ForecastWidgetEntryBuilder.entry(from: forecast, coordinateLocationName: coordinateLocationName, sources: sources, environment: environment)
-    }
-
-    private func entry(from snapshot: SharedForecastSnapshot) -> ForecastWidgetEntry {
-        ForecastWidgetEntryBuilder.entry(from: snapshot, sources: sources)
     }
 
     private var sources: [String] {
