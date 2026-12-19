@@ -79,6 +79,7 @@ footer a, .legal-page a { color: var(--aqua); text-underline-offset: .25em; }
 .home-hero-text { flex: 1 1 26rem; min-width: 0; }
 .home-hero h1 { max-width: 11ch; font-size: clamp(3.2rem, 8vw, 5rem); }
 .badge { display: inline-block; margin: 0 0 1rem; padding: .35rem .8rem; border-radius: 99rem; background: rgba(101, 215, 209, .12); color: var(--aqua); font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.hero-downloads .button.secondary:hover { border-color: var(--aqua); }
 .hero-note { margin: 1.4rem 0 0; color: var(--muted); font-size: .95rem; }
 .hero-devices { position: relative; flex: 1 1 20rem; display: flex; justify-content: center; padding-bottom: 1rem; }
 .phone-frame { width: min(17rem, 70vw); padding: .55rem; border-radius: 2.6rem; background: #1a2c3a; box-shadow: 0 2rem 5rem rgba(0, 0, 0, .45); }
@@ -147,7 +148,9 @@ footer a, .legal-page a { color: var(--aqua); text-underline-offset: .25em; }
 .steps p { margin: 0; color: var(--muted); line-height: 1.55; }
 .step-number { display: inline-flex; width: 2.2rem; height: 2.2rem; align-items: center; justify-content: center; border-radius: 50%; background: var(--aqua); color: #05212b; font-weight: 900; }
 .notice { margin: 0; padding: 1.2rem 1.6rem; border-radius: 1.4rem; background: rgba(57, 143, 238, .12); line-height: 1.5; }
-.try { margin: 1rem 0 5rem; padding: clamp(1.6rem, 5vw, 3rem); border: 1px solid var(--line); border-radius: 1.8rem; background: linear-gradient(135deg, #0f2b3d, #0b2030); }
+.web-teaser { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; margin: 1rem 0 5rem; padding: clamp(1.6rem, 5vw, 3rem); border: 1px solid var(--line); border-radius: 1.8rem; background: linear-gradient(135deg, #0f2b3d, #0b2030); }
+.web-teaser > div { flex: 1 1 22rem; }
+.web-teaser .section-text { margin-bottom: 0; }
 .platforms { margin-top: 1.6rem; }
 .platforms .panel { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
 .platforms .actions { margin-top: 0; }
@@ -215,8 +218,9 @@ nav.city-list { display: block; padding: 0; }
 .city-list a[aria-current="page"] { color: #05212b; background: var(--aqua); }
 .spot-title { margin: 0 0 .4rem; font-size: clamp(2.2rem, 5vw, 3.2rem); letter-spacing: -.04em; }
 .spot-open { margin: 1.2rem 0 0; }
-.try .spot-layout { margin: 2rem 0 0; }
-.try .panel { background: rgba(7, 19, 30, .55); border: 1px solid var(--line); }
+.web-badge { padding: .2rem .55rem; border-radius: 99rem; background: rgba(101, 215, 209, .14); color: var(--aqua); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.web-intro { margin: 0 0 1rem; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
+.web-app .spot-layout { margin-top: 0; }
 
 @media (max-width: 52rem) {
   .spot-layout { grid-template-columns: minmax(0, 1fr); }
