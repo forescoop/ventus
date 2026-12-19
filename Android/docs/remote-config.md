@@ -5,7 +5,7 @@ invalid or out-of-range values fall back to local defaults. Remote values are
 cached and normally apply on the next launch, except `minimum_version`,
 `message_banner` and `features.providers`, which apply after fetch completes.
 The apps fetch on launch and when they come back to the front, at most once an
-hour. User preferences take
+hour (debug builds fetch every time). User preferences take
 precedence over remote defaults.
 
 | Parameter | Type | Example | Default |
