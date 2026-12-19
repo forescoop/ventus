@@ -266,6 +266,7 @@
     <string name="remote_update_message">This version of Ventus is no longer supported. Please install the latest version to keep getting forecasts.</string>
     <string name="remote_update_action">Update</string>
     <string name="remote_banner_more">More info</string>
+    <string name="remote_providers_off">Turned off for now: %1$s. Your forecast uses the other providers.</string>
     <string name="shortcut_refresh">Refresh</string>
     <string name="shortcut_search">Search locations</string>
     <string name="shortcut_previous_hour">Previous hour</string>

@@ -83,4 +83,20 @@ class EnabledForecastProvidersTest {
         assertEquals(turnedOn to applied, EnabledForecastProviders.withDefaultsOff(turnedOn, applied, withWeatherKit, setOf("weatherkit")))
         assertEquals(emptySet<String>() to emptySet<String>(), EnabledForecastProviders.withDefaultsOff(emptySet(), emptySet(), all, setOf("weatherkit")))
     }
+
+    @Test
+    fun onlyProvidersInUseAreReportedWhenTurnedOffRemotely() {
+        val remote = setOf("metno", "accuweather")
+        fun off(disabled: Set<String>, on: Set<String>, hasKey: Boolean) =
+            EnabledForecastProviders.turnedOffRemotely(remote, withKeyed, disabled, on) { hasKey }.map { it.id }
+        assertEquals(listOf("metno", "accuweather"), off(emptySet(), setOf("accuweather"), true))
+        assertEquals(listOf("metno"), off(emptySet(), setOf("accuweather"), false))
+        assertEquals(emptyList<String>(), off(setOf("metno"), emptySet(), true))
+    }
+
+    @Test
+    fun openMeteoTakesOverWhenNothingElseIsLeft() {
+        val left = listOf(Fake("open-meteo"), Fake("weatherkit"))
+        assertEquals(listOf("open-meteo"), EnabledForecastProviders.enabled(left, setOf("open-meteo", "weatherkit"), emptySet()) { false }.map { it.id })
+    }
 }
