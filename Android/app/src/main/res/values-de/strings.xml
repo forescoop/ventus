@@ -265,6 +265,7 @@
     <string name="remote_update_message">Diese Version von Ventus wird nicht mehr unterstützt. Installiere die neueste Version, um weiterhin Vorhersagen zu erhalten.</string>
     <string name="remote_update_action">Aktualisieren</string>
     <string name="remote_banner_more">Mehr Infos</string>
+    <string name="remote_providers_off">Vorübergehend deaktiviert: %1$s. Deine Vorhersage nutzt die anderen Quellen.</string>
     <string name="shortcut_refresh">Aktualisieren</string>
     <string name="shortcut_search">Orte suchen</string>
     <string name="shortcut_previous_hour">Vorherige Stunde</string>

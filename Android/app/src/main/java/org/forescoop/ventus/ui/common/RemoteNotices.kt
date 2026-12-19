@@ -1,5 +1,6 @@
 package org.forescoop.ventus.ui.common
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +40,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import org.forescoop.ventus.EnabledForecastProviders
 import org.forescoop.ventus.R
 import org.forescoop.ventus.data.remote.RemoteBanner
 import org.forescoop.ventus.data.remote.RemoteSettings
@@ -67,13 +70,40 @@ fun RemoteNotices() {
         return
     }
 
-    val banner = settings.bannerFor(version)?.takeIf { it.id != dismissed } ?: return
+    val remotelyOff by EnabledForecastProviders.remotelyOff.collectAsState(emptyList())
+    var dismissedProviders by remember { mutableStateOf(RemoteProviderNotices.dismissed(context)) }
+    LaunchedEffect(settings.disabledProviderIds) {
+        dismissedProviders = RemoteProviderNotices.prune(context, settings.disabledProviderIds)
+    }
+    val announced = remotelyOff.filter { it.id !in dismissedProviders }
+    val banner = settings.bannerFor(version)?.takeIf { it.id != dismissed }
+    if (banner == null && announced.isEmpty()) return
     Box(modifier = Modifier.fillMaxSize().navigationBarsPadding().padding(16.dp), contentAlignment = Alignment.BottomCenter) {
-        RemoteBannerCard(
-            banner = banner,
-            onOpen = { link -> runCatching { uriHandler.openUri(link) } },
-            onDismiss = { dismissed = banner.id }
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (announced.isNotEmpty()) {
+                RemoteBannerCard(
+                    banner = RemoteBanner(
+                        id = "providers",
+                        title = "",
+                        text = stringResource(R.string.remote_providers_off, announced.joinToString(", ") { it.name }),
+                        link = null,
+                        severity = RemoteBanner.Severity.INFO,
+                        platforms = emptySet(),
+                        minVersion = null,
+                        maxVersion = null
+                    ),
+                    onOpen = {},
+                    onDismiss = { dismissedProviders = RemoteProviderNotices.dismiss(context, announced.map { it.id }) }
+                )
+            }
+            banner?.let { shown ->
+                RemoteBannerCard(
+                    banner = shown,
+                    onOpen = { link -> runCatching { uriHandler.openUri(link) } },
+                    onDismiss = { dismissed = shown.id }
+                )
+            }
+        }
     }
 }
 

@@ -1,6 +1,7 @@
 package org.forescoop.ventus.wear
 
 import org.forescoop.ventus.data.provider.CombinedForecastProvider
+import org.forescoop.ventus.data.provider.ForecastModelSelection
 import org.forescoop.ventus.data.provider.ForecastProvider
 import org.forescoop.ventus.data.provider.UnavailableForecastProvider
 
@@ -32,7 +33,7 @@ object WearProviders {
 
     fun defaultModels(provider: ForecastProvider): List<String> {
         val available = provider.models.map { it.id }
-        return provider.defaultModelIds.filter { it in available }.ifEmpty { available }
+        return ForecastModelSelection.startingModelIds(provider).filter { it in available }.ifEmpty { available }
     }
 
     fun selectedModels(stored: Set<String>, provider: ForecastProvider): List<String> =

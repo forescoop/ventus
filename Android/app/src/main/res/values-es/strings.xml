@@ -269,6 +269,7 @@
     <string name="remote_update_message">Esta versión de Ventus ya no es compatible. Instala la última versión para seguir recibiendo pronósticos.</string>
     <string name="remote_update_action">Actualizar</string>
     <string name="remote_banner_more">Más información</string>
+    <string name="remote_providers_off">Desactivado por ahora: %1$s. Tu pronóstico usa los otros proveedores.</string>
     <string name="shortcut_refresh">Actualizar</string>
     <string name="shortcut_search">Buscar ubicaciones</string>
     <string name="shortcut_previous_hour">Hora anterior</string>
