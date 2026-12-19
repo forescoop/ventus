@@ -1,0 +1,80 @@
+name: Mac preview build
+
+# Preview of the Mac redesign (#578) for trying it before ventus-core#51 is on dev.
+# Builds VentusMacOS against the ventus-core 578_mac-redesign branch and uploads an
+# ad-hoc signed app. Remove this workflow before merging #580.
+
+on:
+  push:
+    branches: [578_mac-redesign]
+  workflow_dispatch:
+
+concurrency:
+  group: mac-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Mac preview
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ventus
+
+      - uses: actions/checkout@v4
+        with:
+          repository: forescoop/ventus-core
+          ref: 578_mac-redesign
+          path: ventus-core
+          persist-credentials: false
+
+      - name: Check out provider packages
+        run: |
+          set -euo pipefail
+          for package in ventus-openmeteo ventus-metno ventus-accuweather ventus-weatherkit ventus-pirateweather ventus-stormglass; do
+            git clone --quiet --depth 1 --branch dev "https://github.com/forescoop/$package" "$package"
+          done
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Generate Xcode projects
+        env:
+          VENTUS_LOCAL_PACKAGES: "YES"
+        run: ventus/App/Scripts/generate-projects.sh
+
+      - name: Build VentusMacOS
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project ventus/App/Ventus.xcodeproj \
+            -scheme VentusMacOS \
+            -configuration Release \
+            -destination "generic/platform=macOS" \
+            -derivedDataPath DerivedData \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Sign ad hoc and zip
+        run: |
+          set -euo pipefail
+          app="$(find DerivedData/Build/Products/Release -maxdepth 1 -name '*.app' | head -1)"
+          echo "App: $app"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          mkdir -p preview
+          ditto -c -k --keepParent "$app" "preview/Ventus-mac-preview-${GITHUB_SHA::7}.zip"
+          ls -l preview
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ventus-mac-preview
+          path: preview/*.zip
+          retention-days: 14
