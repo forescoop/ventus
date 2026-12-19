@@ -266,9 +266,10 @@ private fun ModelCard(model: ForecastModelInfo, isSelected: Boolean, hasNoData: 
             }
             if (hasNoData) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.CloudOff, contentDescription = null, tint = NoDataColor, modifier = Modifier.size(16.dp))
+                    val limit = remember(model.id) { org.forescoop.ventus.data.provider.ForecastProviderRegistry.reachedLimit(model.id) }
+                    Icon(if (limit == null) Icons.Outlined.CloudOff else Icons.Outlined.Key, contentDescription = null, tint = NoDataColor, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(VentusSpacing.xs))
-                    Text(stringResource(R.string.models_no_data_here), style = MaterialTheme.typography.bodySmall, color = NoDataColor)
+                    Text(limit?.let { providerLimitText(it) } ?: stringResource(R.string.models_no_data_here), style = MaterialTheme.typography.bodySmall, color = NoDataColor)
                 }
             }
         }

@@ -56,6 +56,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.forescoop.ventus.MainActivity
 import org.forescoop.ventus.R
 import org.forescoop.ventus.VentusApplication
@@ -70,6 +71,7 @@ import org.forescoop.ventus.data.model.ForecastWidgetHour
 import org.forescoop.ventus.ui.common.ForecastSelection
 import org.forescoop.ventus.data.provider.ForecastLocation
 import org.forescoop.ventus.data.provider.ForecastModelSelection
+import org.forescoop.ventus.data.provider.SavedLimitedDataOnly
 import org.forescoop.ventus.ui.common.ForecastUnitPreferences
 import org.forescoop.ventus.ui.common.TemperatureUnit
 import org.forescoop.ventus.ui.common.PrecipitationUnit
@@ -167,7 +169,8 @@ open class ForecastWidget(private val kind: WidgetKind = WidgetKind.SMALL) : Gla
             requireNotNull(place)
             val mixMode = PrecipitationMixMode.from(prefs.getString(ForecastPrecipitationSettings.KEY_MIX_MODE).first())
             val selectedModels = ForecastModelSelection.selection(prefs.getString(place.modelSelectionKey).first())
-            val forecast = provider.forecast(ForecastLocation(place.latitude, place.longitude, place.name, country = place.country, spotId = place.spotId))
+            val location = ForecastLocation(place.latitude, place.longitude, place.name, country = place.country, spotId = place.spotId)
+            val forecast = withContext(SavedLimitedDataOnly) { provider.forecast(location) }
                 .withMix(mixMode)
                 .restrictedTo(selectedModels)
                 .withMix(mixMode)
