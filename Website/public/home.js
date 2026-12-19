@@ -40,32 +40,6 @@ for (const tab of tabs) {
   });
 }
 
-const homeCityList = document.getElementById("city-list");
-if (homeCityList && typeof ventusConnectCityList === "function") {
-  let homeCity = ventusCityById("bariloche");
-  let homeLoaded = false;
-  const loadHomeCity = () => {
-    homeLoaded = true;
-    ventusShowCity(homeCity, { title: false });
-  };
-  ventusConnectCityList(homeCityList, (item) => {
-    homeCity = item;
-    loadHomeCity();
-    if (window.matchMedia("(max-width: 52rem)").matches) document.getElementById("spot-title").scrollIntoView({ behavior: "smooth", block: "start" });
-    return true;
-  });
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      if (!homeLoaded) loadHomeCity();
-    }, { rootMargin: "300px" });
-    observer.observe(document.getElementById("try"));
-  } else {
-    loadHomeCity();
-  }
-}
-
 if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   for (const promo of document.querySelectorAll(".promo-card video")) {
     promo.removeAttribute("autoplay");
