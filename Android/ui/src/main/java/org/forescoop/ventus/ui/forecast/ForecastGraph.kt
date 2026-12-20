@@ -231,10 +231,8 @@ data class ForecastGraphColors(
 
     fun windNumber(knots: Double): String = Knots(knots).value(windUnit).roundToInt().toString()
 
-    fun pressureNumber(hectopascals: Double): String {
-        val value = AtmosphericPressure(hectopascals).value(pressureUnit)
-        return if (pressureUnit == PressureUnit.INCHES_OF_MERCURY) String.format(Locale.getDefault(), "%.2f", value) else value.roundToInt().toString()
-    }
+    fun pressureNumber(hectopascals: Double): String =
+        AtmosphericPressure(hectopascals).value(pressureUnit).roundToInt().toString()
 
     fun precipitationNumber(millimeters: Double): String =
         String.format(Locale.getDefault(), if (precipitationUnit == PrecipitationUnit.INCHES) "%.2f" else "%.1f", Precipitation(millimeters).value(precipitationUnit))

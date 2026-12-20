@@ -351,8 +351,7 @@ private fun ConditionsSection(spotForecast: SpotForecast, hour: String, units: O
         weather.cloudCoverTotal(hour)?.let { ConditionRow(Icons.Outlined.Cloud, stringResource(R.string.overview_clouds), "$it%") }
         weather.seaLevelPressure(hour)?.let {
             val value = AtmosphericPressure(it).value(units.pressure)
-            val text = if (units.pressure == PressureUnit.entries.firstOrNull { u -> u.label == "inHg" }) String.format(locale, "%.2f", value) else value.roundToInt().toString()
-            ConditionRow(Icons.Outlined.Speed, stringResource(R.string.overview_pressure), "$text ${units.pressure.label}")
+            ConditionRow(Icons.Outlined.Speed, stringResource(R.string.overview_pressure), "${value.roundToInt()} ${units.pressure.label}")
         }
     }
 }
