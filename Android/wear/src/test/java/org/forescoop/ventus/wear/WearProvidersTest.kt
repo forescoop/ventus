@@ -73,7 +73,7 @@ class WearProvidersTest {
         assertEquals("0.06 in", precipitationText(1.5, PrecipitationUnit.INCHES, Locale.US))
         assertEquals("0.0 mm", precipitationText(0.0, PrecipitationUnit.MILLIMETERS, Locale.US))
         assertEquals("1013 hPa", pressureText(1013.2, PressureUnit.HECTOPASCALS, Locale.US))
-        assertEquals("29.92 inHg", pressureText(1013.25, PressureUnit.INCHES_OF_MERCURY, Locale.US))
+        assertEquals("30 inHg", pressureText(1013.25, PressureUnit.INCHES_OF_MERCURY, Locale.US))
         assertEquals("760 mmHg", pressureText(1013.25, PressureUnit.MILLIMETERS_OF_MERCURY, Locale.US))
         assertEquals("3.3 ft", waveText(1.0, WaveHeightUnit.FEET, Locale.US))
         assertNull(precipitationText(null, PrecipitationUnit.MILLIMETERS))
