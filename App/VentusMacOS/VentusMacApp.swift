@@ -9,6 +9,16 @@ struct VentusMacApp: App {
 
     private static let forecastWindowID = "forecast"
 
+    private var menuBarExtraInserted: Binding<Bool> {
+        Binding(
+            get: { showsMenuBarExtra },
+            set: { isInserted in
+                guard isInserted != showsMenuBarExtra else { return }
+                showsMenuBarExtra = isInserted
+            }
+        )
+    }
+
     var body: some Scene {
         WindowGroup(id: Self.forecastWindowID) {
             ForecastDashboardView(environment: appDelegate.environment)
@@ -31,7 +41,7 @@ struct VentusMacApp: App {
             VentusSettingsWindow(environment: appDelegate.environment)
         }
 
-        MenuBarExtra(isInserted: $showsMenuBarExtra) {
+        MenuBarExtra(isInserted: menuBarExtraInserted) {
             VentusMenuBarContent(environment: appDelegate.environment, windowID: Self.forecastWindowID)
         } label: {
             VentusMenuBarLabel(environment: appDelegate.environment)
