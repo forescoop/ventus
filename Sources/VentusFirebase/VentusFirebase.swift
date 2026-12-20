@@ -81,7 +81,11 @@ extension VentusFirebase: RemoteConfigProviding {
         guard FirebaseApp.app() != nil else { return nil }
         let config = RemoteConfig.remoteConfig()
         let settings = RemoteConfigSettings()
+#if DEBUG
+        settings.minimumFetchInterval = 0
+#else
         settings.minimumFetchInterval = 3_600
+#endif
         config.configSettings = settings
         do {
             _ = try await config.fetchAndActivate()
