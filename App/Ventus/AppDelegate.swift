@@ -17,9 +17,8 @@ import VentusWindguru
 import Cocoa
 import SwiftUI
 
-@NSApplicationMain
-class AppDelegate: NSObject, NSApplicationDelegate {
-    private let environment = AppEnvironment(analytics: VentusFirebase())
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let environment = AppEnvironment(analytics: VentusFirebase())
 
     override init() {
         VentusProviders.register()
@@ -28,106 +27,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 #endif
         super.init()
     }
-    private var window: NSWindow?
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         environment.analytics.configure()
         environment.syncRemoteConfig()
-        let window = NSWindow(contentViewController: NSHostingController(rootView: ForecastDashboardView(environment: environment)))
-        window.title = "Ventus"
-        window.setContentSize(NSSize(width: 1_180, height: 820))
-        window.minSize = NSSize(width: 900, height: 650)
-        window.isReleasedWhenClosed = false
-        window.center()
-        window.setFrameAutosaveName("VentusMainWindow")
-        window.setFrameUsingName("VentusMainWindow")
-        window.makeKeyAndOrderFront(nil)
-        self.window = window
-        addWidgetMenu()
-        connectAppMenus()
         ForecastAlertMacBackgroundRefresh.start()
     }
 
-    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if !flag {
-            showMainWindow()
-        }
-        return true
-    }
-
-    func application(_ application: NSApplication, open urls: [URL]) {
-        showMainWindow()
-    }
-
-    func application(
-        _ application: NSApplication,
-        continue userActivity: NSUserActivity,
-        restorationHandler: @escaping ([any NSUserActivityRestoring]) -> Void
-    ) -> Bool {
-        showMainWindow()
-        return true
-    }
-
-    private func showMainWindow() {
-        guard let window else { return }
-        if window.isMiniaturized {
-            window.deminiaturize(nil)
-        }
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate()
-    }
-
-    private func addWidgetMenu() {
-        let widgetsMenu = NSMenu(title: "Widgets".localized)
-        let addWidgetItem = NSMenuItem(
-            title: "Add Ventus Widget…".localized,
-            action: #selector(addVentusWidget(_:)),
-            keyEquivalent: ""
-        )
-        addWidgetItem.target = self
-        addWidgetItem.setAccessibilityIdentifier("widgets.addForecastWidget")
-        widgetsMenu.addItem(addWidgetItem)
-
-        let widgetsMenuItem = NSMenuItem(title: "Widgets".localized, action: nil, keyEquivalent: "")
-        widgetsMenuItem.submenu = widgetsMenu
-        NSApp.mainMenu?.addItem(widgetsMenuItem)
-    }
-
-    private func connectAppMenus() {
-        let items = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items) ?? []
-        for item in items {
-            switch item.action {
-            case #selector(NSApplication.showHelp(_:)):
-                item.target = self
-                item.action = #selector(showVentusHelp(_:))
-            case #selector(NSApplication.orderFrontStandardAboutPanel(_:)):
-                item.target = self
-                item.action = #selector(showVentusAbout(_:))
-            default:
-                break
-            }
-        }
-    }
-
-    @objc private func showVentusHelp(_ sender: Any?) {
-        present(.ventusShowHelp)
-    }
-
-    @objc private func showVentusAbout(_ sender: Any?) {
-        present(.ventusShowAbout)
-    }
-
-    private func present(_ notification: Notification.Name) {
-        showMainWindow()
-        NotificationCenter.default.post(name: notification, object: nil)
-    }
-
-    @objc private func addVentusWidget(_ sender: Any?) {
+    @MainActor
+    func addVentusWidget() {
         environment.analytics.log(.widgetAddRequested)
         let didOpenGallery = NSApp.sendAction(
             Selector(("showWidgetGallery:")),
             to: nil,
-            from: sender
+            from: nil
         )
 
         guard !didOpenGallery else { return }
@@ -137,7 +50,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         alert.informativeText = "Right-click an empty area of the desktop and choose Edit Widgets, or click the date and time in the menu bar and choose Edit Widgets at the bottom. Search for “Ventus”, choose a size and drag it to the desktop or Notification Center.".localized
         alert.addButton(withTitle: "Done".localized)
 
-        if let window {
+        if let window = NSApp.keyWindow ?? NSApp.mainWindow {
             alert.beginSheetModal(for: window)
         } else {
             alert.runModal()
