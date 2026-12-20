@@ -1,12 +1,3 @@
-//
-//  VentusMacApp.swift
-//  Ventus
-//
-//  The Mac app as a SwiftUI app (#578): a window with a sidebar, toolbar
-//  and inspector, plus View, Forecast, Location and Widgets menus. It
-//  replaces the AppKit window and Main.storyboard.
-//
-
 #if os(macOS)
 import SwiftUI
 import Ventus

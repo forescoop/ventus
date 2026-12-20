@@ -17,9 +17,6 @@ import VentusWindguru
 import Cocoa
 import SwiftUI
 
-/// The Mac app's delegate. Since #578 the app itself is the SwiftUI
-/// `VentusMacApp`, which owns the windows and menus; this delegate keeps the
-/// launch work and the widget gallery.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let environment = AppEnvironment(analytics: VentusFirebase())
 
