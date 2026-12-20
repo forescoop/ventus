@@ -474,8 +474,7 @@ object ForecastIntelligence {
 
         private fun formatPressure(hpa: Double, unit: PressureUnit, locale: Locale): String {
             val value = AtmosphericPressure(hpa).value(unit)
-            val precision = if (unit == PressureUnit.INCHES_OF_MERCURY) 2 else 0
-            return String.format(locale, "%.${precision}f %s", value, unit.label)
+            return String.format(locale, "%.0f %s", value, unit.label)
         }
 
         private fun formatWaveHeight(meters: Double, unit: WaveHeightUnit, locale: Locale): String {

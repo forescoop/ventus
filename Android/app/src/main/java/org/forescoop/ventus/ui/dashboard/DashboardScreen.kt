@@ -902,12 +902,7 @@ fun WeatherDetailsSection(
         UnitDetailRow(
             icon = Icons.Outlined.Speed,
             label = stringResource(R.string.sea_level_pressure),
-            value = forecast.seaLevelPressure(hour)?.let {
-                val converted = AtmosphericPressure(it).value(pressureUnit)
-                val text = if (pressureUnit == PressureUnit.INCHES_OF_MERCURY)
-                    String.format(Locale.getDefault(), "%.2f", converted) else converted.toInt().toString()
-                "$text ${pressureUnit.label}"
-            } ?: "",
+            value = forecast.seaLevelPressure(hour)?.let { formatPressure(it, pressureUnit) } ?: "",
             options = PressureUnit.entries,
             unitLabel = { it.label },
             onSelect = onSelectPressureUnit,

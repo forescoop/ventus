@@ -60,8 +60,7 @@ fun precipitationText(millimeters: Double?, unit: PrecipitationUnit, locale: Loc
 
 fun pressureText(hectopascals: Double?, unit: PressureUnit, locale: Locale = Locale.getDefault()): String? {
     val value = hectopascals ?: return null
-    val precision = if (unit == PressureUnit.INCHES_OF_MERCURY) 2 else 0
-    return String.format(locale, "%.${precision}f %s", AtmosphericPressure(value).value(unit), unit.label)
+    return String.format(locale, "%.0f %s", AtmosphericPressure(value).value(unit), unit.label)
 }
 
 fun waveText(meters: Double?, unit: WaveHeightUnit, locale: Locale = Locale.getDefault()): String? {
