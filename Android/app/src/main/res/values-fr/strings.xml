@@ -478,4 +478,10 @@
     <string name="provider_limit_reached">Votre clé %1$s n’a plus d’appels aujourd’hui (%2$d par jour). Ils se renouvellent à %3$s.</string>
     <string name="model_updates_title">Mis à jour</string>
     <string name="refresh_forecast_now">Actualiser</string>
+    <string name="widget_small_name">Ventus : maintenant</string>
+    <string name="widget_small_description">Température, pluie, nuages et vent en ce moment.</string>
+    <string name="widget_medium_name">Ventus : prochaines heures</string>
+    <string name="widget_medium_description">La météo maintenant et dans les prochaines heures.</string>
+    <string name="widget_large_name">Ventus : heures et jours</string>
+    <string name="widget_large_description">Les prochaines heures et les prochains jours, avec vent et pluie.</string>
 </resources>

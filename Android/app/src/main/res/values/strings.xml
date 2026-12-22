@@ -474,4 +474,10 @@
     <string name="provider_limit_reached">Your %1$s key has no calls left today (%2$d a day). They reset at %3$s.</string>
     <string name="model_updates_title">Updated</string>
     <string name="refresh_forecast_now">Refresh</string>
+    <string name="widget_small_name">Ventus: now</string>
+    <string name="widget_small_description">Temperature, rain, clouds and wind right now.</string>
+    <string name="widget_medium_name">Ventus: next hours</string>
+    <string name="widget_medium_description">The weather now and for the next hours.</string>
+    <string name="widget_large_name">Ventus: hours and days</string>
+    <string name="widget_large_description">The next hours and the days ahead, with wind and rain.</string>
 </resources>

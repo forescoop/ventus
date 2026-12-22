@@ -52,9 +52,28 @@ class ForecastWidgetEntryBuilderTest {
 
     @Test
     fun largeWidgetFitsDaysToItsHeight() {
-        assertEquals(7, largeDayRowCount(380f, 1f, 10))
+        assertEquals(8, largeDayRowCount(380f, 1f, 10))
+        assertEquals(10, largeDayRowCount(900f, 1f, 14))
         assertEquals(3, largeDayRowCount(380f, 1f, 3))
         assertEquals(0, largeDayRowCount(150f, 1f, 10))
         assertEquals(6, largeDayRowCount(0f, 1f, 10))
+    }
+
+    @Test
+    fun shortWidgetsDropDetailsInsteadOfCuttingThem() {
+        assertEquals(
+            listOf(HourlyDetail.FULL, HourlyDetail.FULL, HourlyDetail.COMPACT, HourlyDetail.NO_WIND, HourlyDetail.NO_ICON, HourlyDetail.HIDDEN),
+            listOf(0f, 180f, 153f, 140f, 115f, 100f).map { mediumHourlyDetail(it, 1f) }
+        )
+        assertEquals(
+            listOf(HourlyDetail.FULL, HourlyDetail.FULL, HourlyDetail.COMPACT, HourlyDetail.NO_ICON, HourlyDetail.HIDDEN),
+            listOf(0f, 172f, 155f, 140f, 125f).map { smallHourlyDetail(it, 1f) }
+        )
+    }
+
+    @Test
+    fun largeTextNeedsTallerWidgets() {
+        assertEquals(HourlyDetail.NO_WIND, mediumHourlyDetail(175f, 1.3f))
+        assertEquals(HourlyDetail.NO_ICON, smallHourlyDetail(172f, 1.3f))
     }
 }
