@@ -5,6 +5,8 @@
     android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
+    android:description="@string/widget_small_description"
+    android:previewImage="@drawable/widget_preview_small"
     android:initialLayout="@layout/glance_default_layout"
     android:resizeMode="none"
     android:widgetCategory="home_screen">

@@ -133,7 +133,7 @@ class LargeForecastWidget : ForecastWidget(WidgetKind.LARGE)
 
 open class ForecastWidget(private val kind: WidgetKind = WidgetKind.SMALL) : GlanceAppWidget() {
 
-    override val sizeMode: SizeMode = if (kind == WidgetKind.SMALL) SizeMode.Single else SizeMode.Exact
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val initial = loadEntry(context)
@@ -325,10 +325,10 @@ private fun Dot(colors: WidgetColors) {
 }
 
 @Composable
-private fun Header(entry: ForecastWidgetEntry, colors: WidgetColors, showsRainCloud: Boolean = false) {
+private fun Header(entry: ForecastWidgetEntry, colors: WidgetColors, showsRainCloud: Boolean = false, spacing: androidx.compose.ui.unit.Dp = 4.dp) {
     Column(modifier = GlanceModifier.fillMaxWidth()) {
         PlaceTitle(entry, colors, 22.dp, 15)
-        Spacer(GlanceModifier.height(4.dp))
+        Spacer(GlanceModifier.height(spacing))
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TemperatureWithRange(entry, colors, 20)
             Spacer(GlanceModifier.defaultWeight())
@@ -358,14 +358,16 @@ private fun hourWind(hour: ForecastWidgetHour): String {
 }
 
 @Composable
-private fun HourlyRow(hours: List<ForecastWidgetHour>, colors: WidgetColors, labelSize: Int = 11, iconSize: androidx.compose.ui.unit.Dp = 22.dp, temperatureSize: Int = 13, showsWind: Boolean = false) {
+private fun HourlyRow(hours: List<ForecastWidgetHour>, colors: WidgetColors, labelSize: Int = 11, iconSize: androidx.compose.ui.unit.Dp = 22.dp, temperatureSize: Int = 13, showsWind: Boolean = false, showsIcon: Boolean = true, spacing: androidx.compose.ui.unit.Dp = 3.dp) {
     Row(modifier = GlanceModifier.fillMaxWidth()) {
         hours.forEach { hour ->
             Column(modifier = GlanceModifier.defaultWeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(hour.label, maxLines = 1, style = TextStyle(fontSize = labelSize.sp, fontWeight = FontWeight.Medium, color = colors.secondary))
-                Spacer(GlanceModifier.height(3.dp))
-                ConditionImage(hour.symbolName, iconSize, colors)
-                Spacer(GlanceModifier.height(3.dp))
+                if (showsIcon) {
+                    Spacer(GlanceModifier.height(spacing))
+                    ConditionImage(hour.symbolName, iconSize, colors)
+                    Spacer(GlanceModifier.height(spacing))
+                }
                 Text(hour.temperature, maxLines = 1, style = TextStyle(fontSize = temperatureSize.sp, fontWeight = FontWeight.Bold, color = ColorProvider(WeatherColorScale.temperatureColor(hour.temperatureCelsius))))
                 if (showsWind) {
                     Text(hourWind(hour), maxLines = 1, style = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Medium, color = colors.secondary))
@@ -400,7 +402,7 @@ private fun DailyRows(days: List<ForecastWidgetDay>, colors: WidgetColors, track
             }
             Text(day.high, maxLines = 1, modifier = GlanceModifier.width(30.dp).padding(start = 4.dp), style = TextStyle(fontSize = fontSize.sp, fontWeight = FontWeight.Bold, color = colors.text))
             if (showsRain) {
-                Text(day.rain ?: "", maxLines = 1, modifier = GlanceModifier.width(44.dp).padding(start = 4.dp), style = TextStyle(fontSize = fontSize.sp, color = if (day.rain != null) colors.accent else colors.secondary))
+                Text(day.rain ?: "", maxLines = 1, modifier = GlanceModifier.width((RAIN_COLUMN_WIDTH * fontScale()).dp).padding(start = 4.dp), style = TextStyle(fontSize = fontSize.sp, color = if (day.rain != null) colors.accent else colors.secondary))
             }
             Spacer(GlanceModifier.defaultWeight())
             DayWind(day, colors, fontSize)
@@ -431,13 +433,33 @@ private fun fontScale(): Float = LocalContext.current.resources.configuration.fo
 
 internal fun largeDayRowCount(heightDp: Float, fontScale: Float, available: Int): Int {
     if (heightDp <= 0f) return minOf(6, available)
-    val fixed = 214f * fontScale
+    val fixed = 202f * fontScale
     val row = 22f * fontScale
-    return ((heightDp - fixed) / row).toInt().coerceIn(0, available)
+    return ((heightDp - fixed) / row).toInt().coerceIn(0, minOf(available, MAX_GLANCE_CHILDREN))
 }
 
-internal fun largeTrackWidth(widthDp: Float): Float =
-    if (widthDp <= 0f) 60f else (widthDp - 256f).coerceIn(30f, 60f)
+internal fun largeTrackWidth(widthDp: Float, fontScale: Float = 1f): Float =
+    if (widthDp <= 0f) 60f else (widthDp - 212f - RAIN_COLUMN_WIDTH * fontScale).coerceIn(24f, 60f)
+
+private const val RAIN_COLUMN_WIDTH = 58
+private const val MAX_GLANCE_CHILDREN = 10
+
+internal enum class HourlyDetail { FULL, COMPACT, NO_WIND, NO_ICON, HIDDEN }
+
+internal fun mediumHourlyDetail(heightDp: Float, fontScale: Float): HourlyDetail = when {
+    heightDp <= 0f || heightDp >= 64f + 110f * fontScale -> HourlyDetail.FULL
+    heightDp >= 44f + 108f * fontScale -> HourlyDetail.COMPACT
+    heightDp >= 44f + 94f * fontScale -> HourlyDetail.NO_WIND
+    heightDp >= 22f + 92f * fontScale -> HourlyDetail.NO_ICON
+    else -> HourlyDetail.HIDDEN
+}
+
+internal fun smallHourlyDetail(heightDp: Float, fontScale: Float): HourlyDetail = when {
+    heightDp <= 0f || heightDp >= 56f + 116f * fontScale -> HourlyDetail.FULL
+    heightDp >= 43f + 111f * fontScale -> HourlyDetail.COMPACT
+    heightDp >= 25f + 111f * fontScale -> HourlyDetail.NO_ICON
+    else -> HourlyDetail.HIDDEN
+}
 
 internal fun mediumInsightLines(heightDp: Float, fontScale: Float): Int = when {
     heightDp >= 224f * fontScale -> 2
@@ -447,26 +469,36 @@ internal fun mediumInsightLines(heightDp: Float, fontScale: Float): Int = when {
 
 @Composable
 private fun SmallWidget(entry: ForecastWidgetEntry, colors: WidgetColors) {
+    val size = LocalSize.current
+    val detail = smallHourlyDetail(size.height.value, fontScale())
+    val isCompact = detail != HourlyDetail.FULL
+    val isWide = size.width.value >= 200f * fontScale()
     Column(
-        modifier = GlanceModifier.fillMaxSize().padding(12.dp)
+        modifier = GlanceModifier.fillMaxSize().padding(horizontal = 12.dp, vertical = if (isCompact) 10.dp else 12.dp)
             .semantics { contentDescription = "${entry.locationName}, ${entry.temperature}, ${entry.condition}" }
     ) {
         PlaceTitle(entry, colors, 18.dp, 14)
-        Spacer(GlanceModifier.height(6.dp))
-        TemperatureWithRange(entry, colors, 20)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(entry.condition, maxLines = 1, style = TextStyle(fontSize = 12.sp, color = colors.text))
-            Spacer(GlanceModifier.width(8.dp))
-            SymbolMetric("cloud.fill", entry.cloudCover, colors)
+        Spacer(GlanceModifier.height(if (isCompact) 3.dp else 6.dp))
+        TemperatureWithRange(entry, colors, if (isCompact) 18 else 20)
+        Spacer(GlanceModifier.height(2.dp))
+        if (isWide) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(entry.condition, maxLines = 1, style = TextStyle(fontSize = 12.sp, color = colors.text))
+                Dot(colors)
+                RainCloud(entry, colors)
+            }
+        } else {
+            RainCloud(entry, colors)
         }
         Spacer(GlanceModifier.defaultWeight())
-        HourlyRow(entry.hourly.take(3), colors, labelSize = 10, iconSize = 18.dp, temperatureSize = 12)
-        Spacer(GlanceModifier.defaultWeight())
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            WindLine(LocalContext.current.getString(R.string.overview_wind), formatWindDirection(entry.windDirectionDegrees, false), "${splitMeasurement(entry.wind).first}/${entry.gust}", colors)
-            Dot(colors)
-            SymbolMetric("cloud.rain.fill", entry.rain, colors)
+        if (detail != HourlyDetail.HIDDEN) {
+            HourlyRow(
+                entry.hourly.take(3), colors, labelSize = 10, iconSize = if (isCompact) 16.dp else 18.dp, temperatureSize = 12,
+                showsIcon = detail != HourlyDetail.NO_ICON, spacing = if (isCompact) 1.dp else 3.dp
+            )
+            Spacer(GlanceModifier.defaultWeight())
         }
+        WindLine(LocalContext.current.getString(R.string.overview_wind), formatWindDirection(entry.windDirectionDegrees, false), "${splitMeasurement(entry.wind).first}/${entry.gust}", colors)
     }
 }
 
@@ -474,14 +506,25 @@ private fun SmallWidget(entry: ForecastWidgetEntry, colors: WidgetColors) {
 private fun MediumWidget(entry: ForecastWidgetEntry, colors: WidgetColors) {
     val size = LocalSize.current
     val insightLines = if (entry.insight.isBlank()) 0 else mediumInsightLines(size.height.value, fontScale())
-    Column(modifier = GlanceModifier.fillMaxSize().padding(14.dp)) {
-        Header(entry, colors, showsRainCloud = size.width.value <= 0f || size.width.value >= 300f * fontScale())
+    val detail = mediumHourlyDetail(size.height.value, fontScale())
+    val isCompact = detail != HourlyDetail.FULL
+    Column(modifier = GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = if (isCompact) 10.dp else 14.dp)) {
+        Header(
+            entry, colors, showsRainCloud = size.width.value <= 0f || size.width.value >= 300f * fontScale(),
+            spacing = if (isCompact) 2.dp else 4.dp
+        )
         if (insightLines > 0) {
             Spacer(GlanceModifier.height(6.dp))
             InsightBox(entry.insight, colors, insightLines)
         }
         Spacer(GlanceModifier.defaultWeight())
-        HourlyRow(entry.hourly.take(6), colors, labelSize = 12, iconSize = 26.dp, temperatureSize = 15, showsWind = true)
+        if (detail != HourlyDetail.HIDDEN) {
+            HourlyRow(
+                entry.hourly.take(6), colors, labelSize = if (isCompact) 11 else 12, iconSize = if (isCompact) 20.dp else 26.dp,
+                temperatureSize = if (isCompact) 13 else 15, showsWind = detail == HourlyDetail.FULL || detail == HourlyDetail.COMPACT,
+                showsIcon = detail != HourlyDetail.NO_ICON, spacing = if (isCompact) 1.dp else 3.dp
+            )
+        }
     }
 }
 
@@ -496,7 +539,9 @@ private fun LargeWidget(entry: ForecastWidgetEntry, colors: WidgetColors) {
         Spacer(GlanceModifier.height(6.dp))
         val size = LocalSize.current
         val days = entry.daily.drop(1)
-        DailyRows(days.take(largeDayRowCount(size.height.value, fontScale(), days.size)), colors, track = largeTrackWidth(size.width.value), compact = false, showsRain = true)
+        Column(modifier = GlanceModifier.fillMaxWidth()) {
+            DailyRows(days.take(largeDayRowCount(size.height.value, fontScale(), days.size)), colors, track = largeTrackWidth(size.width.value, fontScale()), compact = false, showsRain = true)
+        }
         Spacer(GlanceModifier.defaultWeight())
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             RainCloud(entry, colors)

@@ -478,4 +478,10 @@
     <string name="provider_limit_reached">Sua chave do %1$s não tem mais chamadas hoje (%2$d por dia). Elas renovam às %3$s.</string>
     <string name="model_updates_title">Atualizado</string>
     <string name="refresh_forecast_now">Atualizar</string>
+    <string name="widget_small_name">Ventus: agora</string>
+    <string name="widget_small_description">Temperatura, chuva, nuvens e vento neste momento.</string>
+    <string name="widget_medium_name">Ventus: próximas horas</string>
+    <string name="widget_medium_description">O tempo agora e nas próximas horas.</string>
+    <string name="widget_large_name">Ventus: horas e dias</string>
+    <string name="widget_large_description">As próximas horas e os próximos dias, com vento e chuva.</string>
 </resources>

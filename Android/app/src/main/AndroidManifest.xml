@@ -48,6 +48,7 @@
 
         <receiver
             android:name=".ui.widget.ForecastWidgetReceiver"
+            android:label="@string/widget_small_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -60,6 +61,7 @@
         </receiver>
         <receiver
             android:name=".ui.widget.MediumForecastWidgetReceiver"
+            android:label="@string/widget_medium_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -72,6 +74,7 @@
         </receiver>
         <receiver
             android:name=".ui.widget.LargeForecastWidgetReceiver"
+            android:label="@string/widget_large_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

@@ -473,4 +473,10 @@
     <string name="provider_limit_reached">Dein %1$s-Schlüssel hat heute keine Aufrufe mehr (%2$d pro Tag). Sie werden um %3$s zurückgesetzt.</string>
     <string name="model_updates_title">Aktualisiert</string>
     <string name="refresh_forecast_now">Aktualisieren</string>
+    <string name="widget_small_name">Ventus: jetzt</string>
+    <string name="widget_small_description">Temperatur, Regen, Wolken und Wind im Moment.</string>
+    <string name="widget_medium_name">Ventus: nächste Stunden</string>
+    <string name="widget_medium_description">Das Wetter jetzt und in den nächsten Stunden.</string>
+    <string name="widget_large_name">Ventus: Stunden und Tage</string>
+    <string name="widget_large_description">Die nächsten Stunden und Tage mit Wind und Regen.</string>
 </resources>
