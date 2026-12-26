@@ -48,4 +48,12 @@ class FirebaseWeatherKitTokenProviderTest {
         assertNull(FirebaseWeatherKitTokenProvider.parse(mapOf("token" to "abc")))
         assertNull(FirebaseWeatherKitTokenProvider.parse("abc"))
     }
+
+    @Test
+    fun rejectedCallsMeanTheAppWasNotVerified() {
+        assertEquals(org.forescoop.ventus.data.provider.ForecastProviderProblem.APP_NOT_VERIFIED, FirebaseWeatherKitTokenProvider.problem("UNAUTHENTICATED"))
+        assertEquals(org.forescoop.ventus.data.provider.ForecastProviderProblem.APP_NOT_VERIFIED, FirebaseWeatherKitTokenProvider.problem("PERMISSION_DENIED"))
+        assertEquals(org.forescoop.ventus.data.provider.ForecastProviderProblem.NO_CONNECTION, FirebaseWeatherKitTokenProvider.problem("UNAVAILABLE"))
+        assertNull(FirebaseWeatherKitTokenProvider.problem("INTERNAL"))
+    }
 }

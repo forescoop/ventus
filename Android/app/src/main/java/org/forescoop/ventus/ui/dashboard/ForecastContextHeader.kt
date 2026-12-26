@@ -432,6 +432,13 @@ internal fun providerLimitText(limit: org.forescoop.ventus.data.provider.Forecas
 }
 
 @Composable
+internal fun providerProblemText(problem: org.forescoop.ventus.data.provider.ForecastProviderProblemException): String =
+    when (problem.problem) {
+        org.forescoop.ventus.data.provider.ForecastProviderProblem.APP_NOT_VERIFIED -> stringResource(R.string.models_app_not_verified, problem.providerName)
+        org.forescoop.ventus.data.provider.ForecastProviderProblem.NO_CONNECTION -> stringResource(R.string.models_no_connection, problem.providerName)
+    }
+
+@Composable
 private fun ProviderLimitNotice(spotForecast: SpotForecast) {
     val limit = spotForecast.providerLimits?.firstOrNull() ?: return
     var dismissed by remember(spotForecast) { mutableStateOf(false) }

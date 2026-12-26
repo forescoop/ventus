@@ -2,9 +2,13 @@ package org.forescoop.ventus
 
 import com.google.firebase.FirebaseApp
 import com.google.firebase.functions.FirebaseFunctions
+import com.google.firebase.functions.FirebaseFunctionsException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
+import org.forescoop.ventus.data.provider.ForecastProviderProblem
+import org.forescoop.ventus.data.provider.ForecastProviderProblemException
+import org.forescoop.ventus.weatherkit.WeatherKitForecastProvider
 import org.forescoop.ventus.weatherkit.WeatherKitTokenProvider
 
 class FirebaseWeatherKitTokenProvider(
@@ -33,7 +37,19 @@ class FirebaseWeatherKitTokenProvider(
 
         fun create(app: FirebaseApp): FirebaseWeatherKitTokenProvider {
             val callable = FirebaseFunctions.getInstance(app, REGION).getHttpsCallable(FUNCTION)
-            return FirebaseWeatherKitTokenProvider(fetch = { parse(callable.call().await().getData()) })
+            return FirebaseWeatherKitTokenProvider(fetch = {
+                try {
+                    parse(callable.call().await().getData())
+                } catch (e: FirebaseFunctionsException) {
+                    throw problem(e.code.name)?.let { ForecastProviderProblemException(WeatherKitForecastProvider.ID, "Apple Weather", it, e) } ?: e
+                }
+            })
+        }
+
+        fun problem(code: String): ForecastProviderProblem? = when (code) {
+            "UNAUTHENTICATED", "PERMISSION_DENIED" -> ForecastProviderProblem.APP_NOT_VERIFIED
+            "UNAVAILABLE", "DEADLINE_EXCEEDED" -> ForecastProviderProblem.NO_CONNECTION
+            else -> null
         }
 
         fun parse(data: Any?): IssuedToken? {
