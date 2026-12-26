@@ -146,6 +146,8 @@
     <string name="models_deselect_all">Alle abwählen</string>
     <string name="models_resolution">Auflösung %1$s</string>
     <string name="models_no_data_here">Dieses Modell hat gerade keine Vorhersage für diesen Ort.</string>
+    <string name="models_app_not_verified">%1$s konnte diese App nicht überprüfen. Prüfe, ob Ventus aus Google Play installiert ist, und versuche es später erneut.</string>
+    <string name="models_no_connection">%1$s ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="models_reset_defaults">Auf Standard zurücksetzen</string>
     <string name="models_select_one">Wähle mindestens ein Modell.</string>
     <string name="models_tap_done">Tippe auf Fertig, um die Vorhersage zu aktualisieren.</string>

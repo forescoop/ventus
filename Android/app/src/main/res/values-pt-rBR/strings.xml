@@ -147,6 +147,8 @@
     <string name="models_deselect_all">Desmarcar tudo</string>
     <string name="models_resolution">Resolução %1$s</string>
     <string name="models_no_data_here">Este modelo não tem previsão para este local no momento.</string>
+    <string name="models_app_not_verified">%1$s não conseguiu verificar este app. Confira se o Ventus foi instalado pelo Google Play e tente de novo mais tarde.</string>
+    <string name="models_no_connection">Não foi possível acessar %1$s. Verifique sua conexão e tente de novo.</string>
     <string name="models_reset_defaults">Restaurar padrões</string>
     <string name="models_select_one">Selecione pelo menos um modelo.</string>
     <string name="models_tap_done">Toque em Concluído para atualizar a previsão.</string>

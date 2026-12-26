@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import org.forescoop.ventus.data.provider.ForecastModelInfo
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.GppMaybe
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
@@ -267,9 +268,18 @@ private fun ModelCard(model: ForecastModelInfo, isSelected: Boolean, hasNoData: 
             if (hasNoData) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val limit = remember(model.id) { org.forescoop.ventus.data.provider.ForecastProviderRegistry.reachedLimit(model.id) }
-                    Icon(if (limit == null) Icons.Outlined.CloudOff else Icons.Outlined.Key, contentDescription = null, tint = NoDataColor, modifier = Modifier.size(16.dp))
+                    val problem = remember(model.id) { org.forescoop.ventus.data.provider.ForecastProviderRegistry.problem(model.id) }
+                    val icon = when {
+                        limit != null -> Icons.Outlined.Key
+                        problem?.problem == org.forescoop.ventus.data.provider.ForecastProviderProblem.APP_NOT_VERIFIED -> Icons.Outlined.GppMaybe
+                        else -> Icons.Outlined.CloudOff
+                    }
+                    Icon(icon, contentDescription = null, tint = NoDataColor, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(VentusSpacing.xs))
-                    Text(limit?.let { providerLimitText(it) } ?: stringResource(R.string.models_no_data_here), style = MaterialTheme.typography.bodySmall, color = NoDataColor)
+                    Text(
+                        limit?.let { providerLimitText(it) } ?: problem?.let { providerProblemText(it) } ?: stringResource(R.string.models_no_data_here),
+                        style = MaterialTheme.typography.bodySmall, color = NoDataColor
+                    )
                 }
             }
         }

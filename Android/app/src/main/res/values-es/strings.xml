@@ -148,6 +148,8 @@
     <string name="models_deselect_all">Deseleccionar todo</string>
     <string name="models_resolution">Resolución %1$s</string>
     <string name="models_no_data_here">Este modelo no tiene pronóstico para este lugar por ahora.</string>
+    <string name="models_app_not_verified">%1$s no pudo verificar esta app. Fijate que Ventus esté instalada desde Google Play y volvé a intentar más tarde.</string>
+    <string name="models_no_connection">No se pudo conectar con %1$s. Revisá tu conexión y volvé a intentar.</string>
     <string name="models_reset_defaults">Restablecer valores predeterminados</string>
     <string name="models_select_one">Selecciona al menos un modelo.</string>
     <string name="models_tap_done">Toca Listo para actualizar el pronóstico.</string>
