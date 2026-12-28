@@ -91,6 +91,7 @@ fun SettingsScreen(
         }
     }
     val windUnit by viewModel.windUnit.collectAsState()
+    val windDirectionStyle by viewModel.windDirectionStyle.collectAsState()
     val tempUnit by viewModel.tempUnit.collectAsState()
     val pressureUnit by viewModel.pressureUnit.collectAsState()
     val precipitationUnit by viewModel.precipitationUnit.collectAsState()
@@ -366,6 +367,26 @@ fun SettingsScreen(
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
+                        stringResource(R.string.wind_direction),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.s)
+                    )
+                    org.forescoop.ventus.ui.common.WindDirectionStyle.entries.forEach { style ->
+                        SettingsOptionRow(
+                            title = stringResource(style.titleRes),
+                            icon = Icons.Outlined.Navigation,
+                            isSelected = windDirectionStyle == style,
+                            onClick = { viewModel.setWindDirectionStyle(style) }
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.wind_direction_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.s)
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
                         stringResource(UiR.string.temperature),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(horizontal = VentusSpacing.l, vertical = VentusSpacing.s)
@@ -419,6 +440,12 @@ fun SettingsScreen(
                             isSelected = waveHeightUnit == unit,
                             onClick = { viewModel.setWaveHeightUnit(unit) }
                         )
+                    }
+                    TextButton(
+                        onClick = viewModel::resetUnits,
+                        modifier = Modifier.padding(horizontal = VentusSpacing.s)
+                    ) {
+                        Text(stringResource(R.string.models_reset_defaults))
                     }
                 }
             }
@@ -550,6 +577,14 @@ fun SettingsSection(
         }
     }
 }
+
+private val org.forescoop.ventus.ui.common.WindDirectionStyle.titleRes: Int
+    get() = when (this) {
+        org.forescoop.ventus.ui.common.WindDirectionStyle.ARROW -> R.string.wind_direction_arrow
+        org.forescoop.ventus.ui.common.WindDirectionStyle.STRENGTH -> R.string.wind_direction_strength
+        org.forescoop.ventus.ui.common.WindDirectionStyle.LETTERS -> R.string.wind_direction_letters
+        org.forescoop.ventus.ui.common.WindDirectionStyle.DEGREES -> R.string.wind_direction_degrees
+    }
 
 @Composable
 fun SettingsOptionRow(

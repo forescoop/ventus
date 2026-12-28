@@ -35,6 +35,7 @@ import org.forescoop.ventus.data.provider.ProviderApiKeys
 import org.forescoop.ventus.weatherkit.WeatherKitForecastProvider
 import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.FirebaseAppCheck
+import java.io.File
 
 class VentusApplication : Application() {
     val analytics: AnalyticsLogging by lazy { DebugAnalyticsLogger() }
@@ -42,6 +43,9 @@ class VentusApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        kotlinx.coroutines.runBlocking {
+            PreferenceStore(this@VentusApplication).keepUnitsOfExistingInstall(hasSavedForecasts = File(filesDir, "recent_forecasts").exists())
+        }
         ProviderApiKeys.store = KeystoreProviderApiKeyStore(this)
         ForecastProviderRegistry.register(OpenMeteoForecastProvider())
         ForecastProviderRegistry.register(MetNorwayForecastProvider.withAppVersion(BuildConfig.VERSION_NAME.substringBefore(" ")))

@@ -358,6 +358,7 @@ class MainActivity : AppCompatActivity() {
                     composable("overview") {
                         val state by dashboardViewModel.uiState.collectAsState()
                         val lastUpdated by dashboardViewModel.lastUpdatedAt.collectAsState()
+                        val windDirectionStyle by dashboardViewModel.windDirectionStyle.collectAsState()
                         if (state is DashboardUiState.Success) {
                             val success = state as DashboardUiState.Success
                             org.forescoop.ventus.ui.overview.ForecastOverviewScreen(
@@ -366,6 +367,7 @@ class MainActivity : AppCompatActivity() {
                                 summary = success.summary,
                                 units = org.forescoop.ventus.ui.overview.OverviewUnits(
                                     wind = success.windUnit,
+                                    windDirection = windDirectionStyle,
                                     temperature = success.tempUnit,
                                     precipitation = success.precipitationUnit,
                                     pressure = success.pressureUnit,

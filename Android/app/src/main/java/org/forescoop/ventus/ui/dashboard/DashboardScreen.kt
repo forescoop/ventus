@@ -303,6 +303,8 @@ fun DashboardScreen(
                         selectedHour = state.selectedHour,
                         windUnit = state.windUnit,
                         tempUnit = state.tempUnit,
+                        directionStyle = viewModel.windDirectionStyle.collectAsState().value,
+                        onChangeDirectionStyle = viewModel::toggleWindDirectionStyle,
                         onSelectWindUnit = viewModel::setWindUnit,
                         onSelectTempUnit = viewModel::setTempUnit,
                         comparisonSources = if (isComparing) comparisonSources else emptyList()
@@ -728,6 +730,8 @@ fun WindDetailsSection(
     selectedHour: String?,
     windUnit: WindSpeedUnit,
     tempUnit: TemperatureUnit,
+    directionStyle: WindDirectionStyle,
+    onChangeDirectionStyle: () -> Unit,
     onSelectWindUnit: (WindSpeedUnit) -> Unit,
     onSelectTempUnit: (TemperatureUnit) -> Unit,
     comparisonSources: List<ForecastModel> = emptyList()
@@ -735,7 +739,6 @@ fun WindDetailsSection(
     val forecast = spotForecast.forecast ?: return
     val hour = selectedHour ?: spotForecast.currentForecastHour ?: return
     val baseStamp = forecast.initStamp
-    var showDirectionDegrees by rememberSaveable { mutableStateOf(false) }
 
     DetailCard(title = stringResource(R.string.wind_section)) {
         UnitDetailRow(
@@ -762,13 +765,14 @@ fun WindDetailsSection(
         DetailRow(
             icon = Icons.Outlined.Navigation,
             label = stringResource(R.string.wind_direction),
-            value = direction?.let { formatWindDirection(it, showDirectionDegrees) } ?: "",
-            onClick = if (direction != null) ({ showDirectionDegrees = !showDirectionDegrees }) else null,
+            value = direction?.let { formatWindDirection(it, directionStyle) } ?: "",
+            onClick = if (direction != null) onChangeDirectionStyle else null,
             accentLabel = false,
-            valueStyle = if (direction != null && !showDirectionDegrees) MaterialTheme.typography.titleLarge else null,
+            valueStyle = if (direction != null && directionStyle == WindDirectionStyle.ARROW) MaterialTheme.typography.titleLarge else null,
+            trailing = if (direction != null && directionStyle == WindDirectionStyle.STRENGTH) ({ WindStrengthArrow(direction, forecast.windSpeed(hour)) }) else null,
             valueDescription = direction?.let { pluralStringResource(R.plurals.degrees_value, it.roundToInt(), it.roundToInt()) }
         )
-        ForecastModelSourceRows(comparisonSources, comparisonSources.isNotEmpty()) { it.info?.windDirection(it.alignedHour(hour, baseStamp))?.let { d -> "${d.roundToInt()}°" } ?: "" }
+        ForecastModelSourceRows(comparisonSources, comparisonSources.isNotEmpty()) { it.info?.windDirection(it.alignedHour(hour, baseStamp))?.let { d -> formatWindDirection(d, if (directionStyle == WindDirectionStyle.LETTERS) directionStyle else WindDirectionStyle.DEGREES) } ?: "" }
         forecast.windChill(hour)?.let { chill ->
             UnitDetailRow(
                 icon = Icons.Outlined.AcUnit,

@@ -17,6 +17,11 @@
     <string name="wind_speed">Velocidade do vento</string>
     <string name="wind_gusts">Rajadas de vento</string>
     <string name="wind_direction">Direção do vento</string>
+    <string name="wind_direction_arrow">Seta</string>
+    <string name="wind_direction_strength">Seta com intensidade</string>
+    <string name="wind_direction_letters">Letras</string>
+    <string name="wind_direction_degrees">Graus</string>
+    <string name="wind_direction_note">As setas apontam para onde o vento vai. As letras e os graus dizem de onde ele vem.</string>
     <string name="real_temperature">Temperatura real</string>
     <string name="wind_chill">Sensação térmica</string>
     <string name="freezing_level">Isoterma 0°C</string>

@@ -66,7 +66,9 @@ import org.forescoop.ventus.ui.common.Temperature
 import org.forescoop.ventus.ui.common.TemperatureUnit
 import org.forescoop.ventus.ui.common.VentusTopBar
 import org.forescoop.ventus.ui.common.WeatherColorScale
+import org.forescoop.ventus.ui.common.WindDirectionStyle
 import org.forescoop.ventus.ui.common.WindSpeedUnit
+import org.forescoop.ventus.ui.common.WindStrengthArrow
 import org.forescoop.ventus.ui.common.conditionImageVector
 import org.forescoop.ventus.ui.common.formatWindDirection
 import org.forescoop.ventus.ui.common.use24HourClock
@@ -85,7 +87,8 @@ data class OverviewUnits(
     val temperature: TemperatureUnit,
     val precipitation: PrecipitationUnit,
     val pressure: PressureUnit,
-    val freezingLevel: FreezingLevelUnit
+    val freezingLevel: FreezingLevelUnit,
+    val windDirection: WindDirectionStyle = WindDirectionStyle.ARROW
 )
 
 data class OverviewDay(val label: String, val symbolName: String, val low: Double, val high: Double, val hours: List<String> = emptyList())
@@ -285,7 +288,7 @@ private fun HourlySection(spotForecast: SpotForecast, units: OverviewUnits) {
                     temp?.let { "${Temperature(it).value(units.temperature).roundToInt()}°" } ?: "",
                     wind?.let { "${Knots(it).value(units.wind).roundToInt()}" } ?: "",
                     gust?.let { "${Knots(it).value(units.wind).roundToInt()}" } ?: "",
-                    direction?.let { formatWindDirection(it, false) } ?: "",
+                    direction?.let { formatWindDirection(it, units.windDirection) } ?: "",
                     freezing?.let { String.format(locale, "%,d", FreezingLevel(it).value(units.freezingLevel).roundToInt()) } ?: "",
                     precip?.takeIf { it > 0 }?.let { String.format(locale, "%.1f", Precipitation(it).value(units.precipitation)) } ?: ""
                 )
@@ -306,7 +309,9 @@ private fun HourlySection(spotForecast: SpotForecast, units: OverviewUnits) {
                     }
                     cells.forEachIndexed { cellIndex, value ->
                         Box(Modifier.height(rowHeight), contentAlignment = Alignment.Center) {
-                            Text(
+                            if (cellIndex == 3 && direction != null && units.windDirection == WindDirectionStyle.STRENGTH) {
+                                WindStrengthArrow(direction, wind, size = 18.dp)
+                            } else Text(
                                 value,
                                 style = if (cellIndex == 0) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodySmall,
                                 fontWeight = if (cellIndex == 0) FontWeight.SemiBold else FontWeight.Normal,
@@ -342,7 +347,12 @@ private fun ConditionsSection(spotForecast: SpotForecast, hour: String, units: O
         weather.windSpeed(hour)?.let { ConditionRow(Icons.Outlined.Air, stringResource(R.string.overview_wind), String.format(locale, "%.0f %s", Knots(it).value(units.wind), units.wind.label)) }
         weather.windGustsKnots(hour)?.let { ConditionRow(Icons.Outlined.Air, stringResource(R.string.overview_gusts), String.format(locale, "%.0f %s", Knots(it).value(units.wind), units.wind.label)) }
         weather.windDirection(hour)?.let { degrees ->
-            ConditionRow(Icons.Outlined.Navigation, stringResource(R.string.overview_direction), "${formatWindDirection(degrees, false)} ${degrees.roundToInt()}°")
+            ConditionRow(Icons.Outlined.Navigation, stringResource(R.string.overview_direction), directionText(degrees, units.windDirection)) {
+                if (units.windDirection == WindDirectionStyle.STRENGTH) {
+                    WindStrengthArrow(degrees, weather.windSpeed(hour), size = 18.dp)
+                    Spacer(Modifier.width(VentusSpacing.s))
+                }
+            }
         }
         (weather.precipitation(hour) ?: weather.precipitation1(hour))?.let {
             ConditionRow(Icons.Outlined.WaterDrop, stringResource(R.string.overview_rain), String.format(locale, "%.1f %s", Precipitation(it).value(units.precipitation), units.precipitation.label))
@@ -356,12 +366,21 @@ private fun ConditionsSection(spotForecast: SpotForecast, hour: String, units: O
     }
 }
 
+private fun directionText(degrees: Double, style: WindDirectionStyle): String {
+    val number = formatWindDirection(degrees, WindDirectionStyle.DEGREES)
+    return when (style) {
+        WindDirectionStyle.STRENGTH, WindDirectionStyle.DEGREES -> number
+        WindDirectionStyle.ARROW, WindDirectionStyle.LETTERS -> "${formatWindDirection(degrees, style)} $number"
+    }
+}
+
 @Composable
-private fun ConditionRow(icon: ImageVector, title: String, value: String) {
+private fun ConditionRow(icon: ImageVector, title: String, value: String, accessory: @Composable () -> Unit = {}) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(VentusSpacing.m))
         Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        accessory()
         Text(value, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Medium)
     }
 }

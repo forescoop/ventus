@@ -5,6 +5,7 @@ import androidx.core.content.edit
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.forescoop.ventus.data.location.ForecastLocations
+import org.forescoop.ventus.ui.common.ForecastUnitDefaults
 import org.forescoop.ventus.ui.common.PrecipitationUnit
 import org.forescoop.ventus.ui.common.PressureUnit
 import org.forescoop.ventus.ui.common.TemperatureUnit
@@ -27,6 +28,33 @@ internal data class WearLocationSelection(val spots: List<WearSpot>, val selecte
 class WearStore(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val gson = Gson()
+    private val unitDefaults by lazy { ForecastUnitDefaults.system(context) }
+
+    init {
+        keepUnitsOfExistingInstall()
+    }
+
+    fun resetUnits() = prefs.edit {
+        listOf(KEY_WIND, KEY_TEMPERATURE, KEY_PRESSURE, KEY_PRECIPITATION, KEY_WAVE).forEach(::remove)
+    }
+
+    private fun keepUnitsOfExistingInstall() {
+        if (prefs.getBoolean(KEY_STARTING_UNITS_DECIDED, false)) return
+        val isExisting = prefs.all.isNotEmpty()
+        prefs.edit(commit = true) {
+            if (isExisting) {
+                val previous = ForecastUnitDefaults.METRIC
+                mapOf(
+                    KEY_WIND to previous.wind.name,
+                    KEY_TEMPERATURE to previous.temperature.name,
+                    KEY_PRESSURE to previous.pressure.name,
+                    KEY_PRECIPITATION to previous.precipitation.name,
+                    KEY_WAVE to previous.waveHeight.name
+                ).forEach { (key, value) -> if (!prefs.contains(key)) putString(key, value) }
+            }
+            putBoolean(KEY_STARTING_UNITS_DECIDED, true)
+        }
+    }
 
     private val locationSelection: WearLocationSelection
         get() {
@@ -45,23 +73,23 @@ class WearStore(context: Context) {
         set(value) = prefs.edit { putString(KEY_SELECTED, value) }
 
     var windUnit: WindSpeedUnit
-        get() = prefs.getString(KEY_WIND, null)?.let { name -> WindSpeedUnit.entries.firstOrNull { it.name == name } } ?: WindSpeedUnit.KNOTS
+        get() = prefs.getString(KEY_WIND, null)?.let { name -> WindSpeedUnit.entries.firstOrNull { it.name == name } } ?: unitDefaults.wind
         set(value) = prefs.edit { putString(KEY_WIND, value.name) }
 
     var temperatureUnit: TemperatureUnit
-        get() = prefs.getString(KEY_TEMPERATURE, null)?.let { name -> TemperatureUnit.entries.firstOrNull { it.name == name } } ?: TemperatureUnit.CELSIUS
+        get() = prefs.getString(KEY_TEMPERATURE, null)?.let { name -> TemperatureUnit.entries.firstOrNull { it.name == name } } ?: unitDefaults.temperature
         set(value) = prefs.edit { putString(KEY_TEMPERATURE, value.name) }
 
     var pressureUnit: PressureUnit
-        get() = prefs.getString(KEY_PRESSURE, null)?.let { name -> PressureUnit.entries.firstOrNull { it.name == name } } ?: PressureUnit.HECTOPASCALS
+        get() = prefs.getString(KEY_PRESSURE, null)?.let { name -> PressureUnit.entries.firstOrNull { it.name == name } } ?: unitDefaults.pressure
         set(value) = prefs.edit { putString(KEY_PRESSURE, value.name) }
 
     var precipitationUnit: PrecipitationUnit
-        get() = prefs.getString(KEY_PRECIPITATION, null)?.let { name -> PrecipitationUnit.entries.firstOrNull { it.name == name } } ?: PrecipitationUnit.MILLIMETERS
+        get() = prefs.getString(KEY_PRECIPITATION, null)?.let { name -> PrecipitationUnit.entries.firstOrNull { it.name == name } } ?: unitDefaults.precipitation
         set(value) = prefs.edit { putString(KEY_PRECIPITATION, value.name) }
 
     var waveUnit: WaveHeightUnit
-        get() = prefs.getString(KEY_WAVE, null)?.let { name -> WaveHeightUnit.entries.firstOrNull { it.name == name } } ?: WaveHeightUnit.METERS
+        get() = prefs.getString(KEY_WAVE, null)?.let { name -> WaveHeightUnit.entries.firstOrNull { it.name == name } } ?: unitDefaults.waveHeight
         set(value) = prefs.edit { putString(KEY_WAVE, value.name) }
 
     var palette: WearPalette
@@ -85,6 +113,7 @@ class WearStore(context: Context) {
         private const val KEY_PRESSURE = "pressure_unit"
         private const val KEY_PRECIPITATION = "precipitation_unit"
         private const val KEY_WAVE = "wave_unit"
+        private const val KEY_STARTING_UNITS_DECIDED = "starting_units_decided"
         private const val KEY_THEME = "theme"
         private const val KEY_DISABLED_PROVIDERS = "disabled_forecast_providers"
         private const val KEY_MODELS = "forecast_models"
