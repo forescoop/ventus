@@ -88,6 +88,7 @@ fun ForecastGridScreen(
         )
     }
     val windUnit by viewModel.windUnit.collectAsState()
+    val directionStyle by viewModel.windDirectionStyle.collectAsState()
     val tempUnit by viewModel.tempUnit.collectAsState()
     val precipUnit by viewModel.precipitationUnit.collectAsState()
     val pressureUnit by viewModel.pressureUnit.collectAsState()
@@ -257,7 +258,7 @@ fun ForecastGridScreen(
                     if (comparing && "wind" in comparedRows) GridSourceLabels(comparisonSources, isLabelsExpanded)
                     GridLabel(stringResource(R.string.wind_gusts), icon = Icons.Outlined.WindPower, unit = windUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleWindUnit() }, isComparing = rowCompare("gusts"), onToggleCompare = { toggleRow("gusts") })
                     if (comparing && "gusts" in comparedRows) GridSourceLabels(comparisonSources, isLabelsExpanded)
-                    GridLabel(stringResource(R.string.wind_direction), icon = Icons.Outlined.Explore, isExpanded = isLabelsExpanded)
+                    GridLabel(stringResource(R.string.wind_direction), icon = Icons.Outlined.Explore, unit = directionStyle.indicator, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleWindDirectionStyle() })
                     GridLabel(stringResource(UiR.string.temperature), icon = Icons.Outlined.DeviceThermostat, unit = tempUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleTempUnit() }, isComparing = rowCompare("temp"), onToggleCompare = { toggleRow("temp") })
                     if (comparing && "temp" in comparedRows) GridSourceLabels(comparisonSources, isLabelsExpanded)
                     GridLabel(stringResource(R.string.real_temperature), icon = Icons.Outlined.DeviceThermostat, unit = tempUnit.label, isExpanded = isLabelsExpanded, onClick = { viewModel.toggleTempUnit() })
@@ -295,6 +296,7 @@ fun ForecastGridScreen(
                                 comparisonSources = if (comparing) comparisonSources else emptyList(),
                                 comparedRows = comparedRows,
                                 columnWidth = columnWidth,
+                                directionStyle = directionStyle,
                                 onSelect = {
                                     val target = when (hour) {
                                         is GridHour.Forecast -> hour.hour

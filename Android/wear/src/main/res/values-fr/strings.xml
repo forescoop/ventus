@@ -31,6 +31,8 @@
     <string name="wear_pressure_unit">Unité de pression</string>
     <string name="wear_precipitation_unit">Unité de pluie</string>
     <string name="wear_wave_unit">Unité des vagues</string>
+    <string name="wear_reset_units">Réinitialiser les unités</string>
+    <string name="wear_reset_units_detail">Utiliser les unités du système</string>
     <string name="wear_theme">Thème</string>
     <string name="wear_theme_system">Système</string>
     <string name="wear_theme_liquid_glass">Liquid Glass</string>

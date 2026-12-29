@@ -17,6 +17,11 @@
     <string name="wind_speed">Vitesse du vent</string>
     <string name="wind_gusts">Rafales de vent</string>
     <string name="wind_direction">Direction du vent</string>
+    <string name="wind_direction_arrow">Flèche</string>
+    <string name="wind_direction_strength">Flèche avec intensité</string>
+    <string name="wind_direction_letters">Lettres</string>
+    <string name="wind_direction_degrees">Degrés</string>
+    <string name="wind_direction_note">Les flèches pointent vers où va le vent. Les lettres et les degrés indiquent d’où il vient.</string>
     <string name="real_temperature">Température réelle</string>
     <string name="wind_chill">Refroidissement éolien</string>
     <string name="freezing_level">Isotherme 0°C</string>

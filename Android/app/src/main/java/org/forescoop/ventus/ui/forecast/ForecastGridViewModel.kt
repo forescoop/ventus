@@ -21,37 +21,35 @@ import org.forescoop.ventus.ui.common.*
 
 class ForecastGridViewModel @JvmOverloads constructor(application: Application) : AndroidViewModel(application) {
     private val preferenceStore = PreferenceStore(application)
+    private val unitDefaults = ForecastUnitDefaults.system(application)
 
     val windUnit: StateFlow<WindSpeedUnit> = preferenceStore.getString(PreferenceStore.KEY_WIND_UNIT)
-        .map { WindSpeedUnit.fromWindguruPreference(it) ?: WindSpeedUnit.KNOTS }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WindSpeedUnit.KNOTS)
+        .map { WindSpeedUnit.fromWindguruPreference(it) ?: unitDefaults.wind }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), unitDefaults.wind)
+
+    val windDirectionStyle: StateFlow<WindDirectionStyle> = preferenceStore.getString(PreferenceStore.KEY_WIND_DIRECTION_STYLE)
+        .map(WindDirectionStyle::fromPreference)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WindDirectionStyle.ARROW)
 
     val tempUnit: StateFlow<TemperatureUnit> = preferenceStore.getString(PreferenceStore.KEY_TEMP_UNIT)
-        .map { TemperatureUnit.fromWindguruPreference(it) ?: TemperatureUnit.CELSIUS }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TemperatureUnit.CELSIUS)
+        .map { TemperatureUnit.fromWindguruPreference(it) ?: unitDefaults.temperature }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), unitDefaults.temperature)
 
     val precipitationUnit: StateFlow<PrecipitationUnit> = preferenceStore.getString(PreferenceStore.KEY_PRECIP_UNIT)
-        .map { if (it == "in") PrecipitationUnit.INCHES else PrecipitationUnit.MILLIMETERS }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PrecipitationUnit.MILLIMETERS)
+        .map { PrecipitationUnit.fromPreference(it, unitDefaults.precipitation) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), unitDefaults.precipitation)
 
     val pressureUnit: StateFlow<PressureUnit> = preferenceStore.getString(PreferenceStore.KEY_PRESSURE_UNIT)
-        .map { 
-            when(it) {
-                "mbar" -> PressureUnit.MILLIBARS
-                "inHg" -> PressureUnit.INCHES_OF_MERCURY
-                "mmHg" -> PressureUnit.MILLIMETERS_OF_MERCURY
-                else -> PressureUnit.HECTOPASCALS
-            }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PressureUnit.HECTOPASCALS)
+        .map { PressureUnit.fromPreference(it, unitDefaults.pressure) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), unitDefaults.pressure)
 
     val freezingLevelUnit: StateFlow<FreezingLevelUnit> = preferenceStore.getString(PreferenceStore.KEY_FREEZING_LEVEL_UNIT)
-        .map { if (it == "ft") FreezingLevelUnit.FEET else FreezingLevelUnit.METERS }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), FreezingLevelUnit.METERS)
+        .map { FreezingLevelUnit.fromPreference(it, unitDefaults.freezingLevel) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), unitDefaults.freezingLevel)
 
     val waveHeightUnit: StateFlow<WaveHeightUnit> = preferenceStore.getString(PreferenceStore.KEY_WAVE_HEIGHT_UNIT)
-        .map { if (it == "ft") WaveHeightUnit.FEET else WaveHeightUnit.METERS }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WaveHeightUnit.METERS)
+        .map { WaveHeightUnit.fromPreference(it, unitDefaults.waveHeight) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), unitDefaults.waveHeight)
 
     val isLabelsExpanded: StateFlow<Boolean> = preferenceStore.getBoolean(PreferenceStore.KEY_EXPAND_LABELS, false)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
@@ -60,6 +58,12 @@ class ForecastGridViewModel @JvmOverloads constructor(application: Application) 
         viewModelScope.launch {
             val next = windUnit.value.next()
             preferenceStore.saveString(PreferenceStore.KEY_WIND_UNIT, next.name.lowercase())
+        }
+    }
+
+    fun toggleWindDirectionStyle() {
+        viewModelScope.launch {
+            preferenceStore.saveString(PreferenceStore.KEY_WIND_DIRECTION_STYLE, windDirectionStyle.value.next().key)
         }
     }
 

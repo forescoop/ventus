@@ -72,6 +72,7 @@ import org.forescoop.ventus.ui.common.ForecastSelection
 import org.forescoop.ventus.data.provider.ForecastLocation
 import org.forescoop.ventus.data.provider.ForecastModelSelection
 import org.forescoop.ventus.data.provider.SavedLimitedDataOnly
+import org.forescoop.ventus.ui.common.ForecastUnitDefaults
 import org.forescoop.ventus.ui.common.ForecastUnitPreferences
 import org.forescoop.ventus.ui.common.TemperatureUnit
 import org.forescoop.ventus.ui.common.PrecipitationUnit
@@ -154,15 +155,16 @@ open class ForecastWidget(private val kind: WidgetKind = WidgetKind.SMALL) : Gla
         val provider = app.forecastProvider
         val prefs = PreferenceStore(context)
         val (spotId, place) = ForecastSelection.current(prefs)
-        val windUnit = WindSpeedUnit.fromWindguruPreference(prefs.getString(PreferenceStore.KEY_WIND_UNIT).first()) ?: WindSpeedUnit.KNOTS
-        val tempUnit = TemperatureUnit.fromWindguruPreference(prefs.getString(PreferenceStore.KEY_TEMP_UNIT).first()) ?: TemperatureUnit.CELSIUS
+        val unitDefaults = ForecastUnitDefaults.system(context)
+        val windUnit = WindSpeedUnit.fromWindguruPreference(prefs.getString(PreferenceStore.KEY_WIND_UNIT).first()) ?: unitDefaults.wind
+        val tempUnit = TemperatureUnit.fromWindguruPreference(prefs.getString(PreferenceStore.KEY_TEMP_UNIT).first()) ?: unitDefaults.temperature
         val unitPreferences = ForecastUnitPreferences(
             temperatureUnit = tempUnit,
             windSpeedUnit = windUnit,
-            precipitationUnit = PrecipitationUnit.fromPreference(prefs.getString(PreferenceStore.KEY_PRECIP_UNIT).first()),
-            freezingLevelUnit = FreezingLevelUnit.fromPreference(prefs.getString(PreferenceStore.KEY_FREEZING_LEVEL_UNIT).first()),
-            pressureUnit = PressureUnit.fromPreference(prefs.getString(PreferenceStore.KEY_PRESSURE_UNIT).first()),
-            waveHeightUnit = WaveHeightUnit.fromPreference(prefs.getString(PreferenceStore.KEY_WAVE_HEIGHT_UNIT).first())
+            precipitationUnit = PrecipitationUnit.fromPreference(prefs.getString(PreferenceStore.KEY_PRECIP_UNIT).first(), unitDefaults.precipitation),
+            freezingLevelUnit = FreezingLevelUnit.fromPreference(prefs.getString(PreferenceStore.KEY_FREEZING_LEVEL_UNIT).first(), unitDefaults.freezingLevel),
+            pressureUnit = PressureUnit.fromPreference(prefs.getString(PreferenceStore.KEY_PRESSURE_UNIT).first(), unitDefaults.pressure),
+            waveHeightUnit = WaveHeightUnit.fromPreference(prefs.getString(PreferenceStore.KEY_WAVE_HEIGHT_UNIT).first(), unitDefaults.waveHeight)
         )
         val palette = VentusPalette.from(prefs.getString(PreferenceStore.KEY_THEME_TYPE).first())
         val entry = try {

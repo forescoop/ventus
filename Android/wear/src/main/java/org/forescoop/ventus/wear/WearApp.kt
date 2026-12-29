@@ -139,6 +139,7 @@ fun WearApp(viewModel: WearForecastViewModel = viewModel()) {
                             onPressure = viewModel::cyclePressureUnit,
                             onPrecipitation = viewModel::cyclePrecipitationUnit,
                             onWave = viewModel::cycleWaveUnit,
+                            onResetUnits = viewModel::resetUnits,
                             onTheme = { navController.navigate(Routes.THEME) },
                             onModels = { navController.navigate(Routes.MODELS) },
                             onToggleProvider = viewModel::toggleProvider
@@ -442,6 +443,7 @@ class SettingsActions(
     val onPressure: () -> Unit,
     val onPrecipitation: () -> Unit,
     val onWave: () -> Unit,
+    val onResetUnits: () -> Unit,
     val onTheme: () -> Unit,
     val onModels: () -> Unit,
     val onToggleProvider: (String) -> Unit
@@ -479,6 +481,7 @@ private fun SettingsScreen(state: WearUiState, actions: SettingsActions) {
             item { SettingButton(stringResource(R.string.wear_pressure_unit), state.pressureUnit.label, actions.onPressure) }
             item { SettingButton(stringResource(R.string.wear_precipitation_unit), state.precipitationUnit.label, actions.onPrecipitation) }
             item { SettingButton(stringResource(R.string.wear_wave_unit), state.waveUnit.label, actions.onWave) }
+            item { SettingButton(stringResource(R.string.wear_reset_units), stringResource(R.string.wear_reset_units_detail), actions.onResetUnits) }
             item { SettingButton(stringResource(R.string.wear_theme), stringResource(state.palette.label), actions.onTheme, Icons.Outlined.Palette) }
             item {
                 SettingButton(

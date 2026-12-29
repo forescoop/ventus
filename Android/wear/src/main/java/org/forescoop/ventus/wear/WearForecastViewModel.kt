@@ -187,6 +187,20 @@ class WearForecastViewModel(application: Application) : AndroidViewModel(applica
         _state.update { it.copy(waveUnit = next) }
     }
 
+    fun resetUnits() {
+        store.resetUnits()
+        _state.update {
+            it.copy(
+                windUnit = store.windUnit,
+                temperatureUnit = store.temperatureUnit,
+                pressureUnit = store.pressureUnit,
+                precipitationUnit = store.precipitationUnit,
+                waveUnit = store.waveUnit
+            )
+        }
+        WearSurfaces.requestUpdate(getApplication())
+    }
+
     fun selectPalette(palette: WearPalette) {
         store.palette = palette
         _state.update { it.copy(palette = palette) }

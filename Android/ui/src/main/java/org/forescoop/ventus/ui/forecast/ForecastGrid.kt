@@ -46,6 +46,9 @@ import org.forescoop.ventus.data.model.ForecastPrecipitationAgreement
 import org.forescoop.ventus.data.model.SpotForecast
 import org.forescoop.ventus.data.model.precipitationAgreement
 import org.forescoop.ventus.ui.common.PrecipitationUnit
+import org.forescoop.ventus.ui.common.WindDirectionStyle
+import org.forescoop.ventus.ui.common.WindStrengthArrow
+import org.forescoop.ventus.ui.common.formatWindDirection
 import androidx.compose.runtime.collectAsState
 import org.forescoop.ventus.data.model.ForecastPrecipitationDisplay
 import org.forescoop.ventus.data.model.ForecastPrecipitationSettings
@@ -237,6 +240,7 @@ fun ForecastColumn(
     comparisonSources: List<org.forescoop.ventus.data.model.ForecastModel> = emptyList(),
     comparedRows: Set<String>? = null,
     columnWidth: Dp = GridColumnWidth,
+    directionStyle: WindDirectionStyle = WindDirectionStyle.ARROW,
     onSelect: () -> Unit = {}
 ) {
     val forecast = spotForecast.forecast ?: return
@@ -355,13 +359,9 @@ fun ForecastColumn(
             }
         }
         DataCell(
-            text = dirDegrees?.let { 
-                // Convert wind direction (from) to travel direction (to) by adding 180 as in iOS
-                val travel = (it + 180.0) % 360.0
-                val arrows = listOf("↑", "↗", "→", "↘", "↓", "↙", "←", "↖")
-                arrows[( ((travel + 22.5) / 45.0).toInt() % 8 )]
-            } ?: "",
-            isDirection = true
+            text = dirDegrees?.let { formatWindDirection(it, directionStyle) } ?: "",
+            isDirection = directionStyle == WindDirectionStyle.ARROW,
+            content = if (dirDegrees != null && directionStyle == WindDirectionStyle.STRENGTH) ({ WindStrengthArrow(dirDegrees, rawWind, size = 20.dp) }) else null
         )
         
         // Temperature
@@ -685,7 +685,8 @@ fun DataCell(
     isHeader: Boolean = false,
     isDirection: Boolean = false,
     backgroundColor: Color = Color.Transparent,
-    textColor: Color = Color.Unspecified
+    textColor: Color = Color.Unspecified,
+    content: (@Composable () -> Unit)? = null
 ) {
     Box(
         modifier = Modifier
@@ -695,7 +696,7 @@ fun DataCell(
             .padding(2.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        if (content != null) content() else Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             fontSize = if (isDirection) 14.sp else if (isHeader) 12.sp else 11.sp,

@@ -18,6 +18,11 @@
     <string name="wind_speed">Wind speed</string>
     <string name="wind_gusts">Wind gusts</string>
     <string name="wind_direction">Wind direction</string>
+    <string name="wind_direction_arrow">Arrow</string>
+    <string name="wind_direction_strength">Arrow with strength</string>
+    <string name="wind_direction_letters">Letters</string>
+    <string name="wind_direction_degrees">Degrees</string>
+    <string name="wind_direction_note">Arrows point where the wind is going. Letters and degrees say where it comes from.</string>
     <string name="real_temperature">Real temperature</string>
     <string name="wind_chill">Wind chill</string>
     <string name="freezing_level">Freezing level</string>

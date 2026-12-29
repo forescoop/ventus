@@ -29,33 +29,31 @@ import org.forescoop.ventus.analytics.log
 
 class SettingsViewModel(application: Application, private val analytics: AnalyticsLogging) : AndroidViewModel(application) {
     private val preferenceStore = PreferenceStore(application)
+    private val unitDefaults = ForecastUnitDefaults.system(application)
 
     val windUnit: StateFlow<WindSpeedUnit> = preferenceStore.getString(PreferenceStore.KEY_WIND_UNIT)
-        .map { WindSpeedUnit.fromWindguruPreference(it) ?: WindSpeedUnit.KNOTS }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WindSpeedUnit.KNOTS)
+        .map { WindSpeedUnit.fromWindguruPreference(it) ?: unitDefaults.wind }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), unitDefaults.wind)
+
+    val windDirectionStyle: StateFlow<org.forescoop.ventus.ui.common.WindDirectionStyle> = preferenceStore.getString(PreferenceStore.KEY_WIND_DIRECTION_STYLE)
+        .map(org.forescoop.ventus.ui.common.WindDirectionStyle::fromPreference)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), org.forescoop.ventus.ui.common.WindDirectionStyle.ARROW)
 
     val tempUnit: StateFlow<TemperatureUnit> = preferenceStore.getString(PreferenceStore.KEY_TEMP_UNIT)
-        .map { TemperatureUnit.fromWindguruPreference(it) ?: TemperatureUnit.CELSIUS }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TemperatureUnit.CELSIUS)
+        .map { TemperatureUnit.fromWindguruPreference(it) ?: unitDefaults.temperature }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), unitDefaults.temperature)
 
     val pressureUnit: StateFlow<org.forescoop.ventus.ui.common.PressureUnit> = preferenceStore.getString(PreferenceStore.KEY_PRESSURE_UNIT)
-        .map {
-            when (it) {
-                "mbar" -> org.forescoop.ventus.ui.common.PressureUnit.MILLIBARS
-                "inHg" -> org.forescoop.ventus.ui.common.PressureUnit.INCHES_OF_MERCURY
-                "mmHg" -> org.forescoop.ventus.ui.common.PressureUnit.MILLIMETERS_OF_MERCURY
-                else -> org.forescoop.ventus.ui.common.PressureUnit.HECTOPASCALS
-            }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), org.forescoop.ventus.ui.common.PressureUnit.HECTOPASCALS)
+        .map { org.forescoop.ventus.ui.common.PressureUnit.fromPreference(it, unitDefaults.pressure) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), unitDefaults.pressure)
 
     val precipitationUnit: StateFlow<org.forescoop.ventus.ui.common.PrecipitationUnit> = preferenceStore.getString(PreferenceStore.KEY_PRECIP_UNIT)
-        .map { if (it == "in") org.forescoop.ventus.ui.common.PrecipitationUnit.INCHES else org.forescoop.ventus.ui.common.PrecipitationUnit.MILLIMETERS }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), org.forescoop.ventus.ui.common.PrecipitationUnit.MILLIMETERS)
+        .map { org.forescoop.ventus.ui.common.PrecipitationUnit.fromPreference(it, unitDefaults.precipitation) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), unitDefaults.precipitation)
 
     val waveHeightUnit: StateFlow<org.forescoop.ventus.ui.common.WaveHeightUnit> = preferenceStore.getString(PreferenceStore.KEY_WAVE_HEIGHT_UNIT)
-        .map { if (it == "ft") org.forescoop.ventus.ui.common.WaveHeightUnit.FEET else org.forescoop.ventus.ui.common.WaveHeightUnit.METERS }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), org.forescoop.ventus.ui.common.WaveHeightUnit.METERS)
+        .map { org.forescoop.ventus.ui.common.WaveHeightUnit.fromPreference(it, unitDefaults.waveHeight) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), unitDefaults.waveHeight)
 
     val gridHourStep: StateFlow<Int> = preferenceStore.getInt(PreferenceStore.KEY_GRID_HOUR_STEP, 3)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 3)
@@ -153,6 +151,14 @@ class SettingsViewModel(application: Application, private val analytics: Analyti
             preferenceStore.saveString(PreferenceStore.KEY_WAVE_HEIGHT_UNIT, if (unit == org.forescoop.ventus.ui.common.WaveHeightUnit.FEET) "ft" else "m")
             analytics.log(AnalyticsEvent.UnitChanged("wave_height", unit.name.lowercase()))
         }
+    }
+
+    fun setWindDirectionStyle(style: org.forescoop.ventus.ui.common.WindDirectionStyle) {
+        viewModelScope.launch { preferenceStore.saveString(PreferenceStore.KEY_WIND_DIRECTION_STYLE, style.key) }
+    }
+
+    fun resetUnits() {
+        viewModelScope.launch { preferenceStore.resetUnits() }
     }
 
     fun setGridHourStep(step: Int) {

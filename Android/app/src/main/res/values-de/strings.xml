@@ -17,6 +17,11 @@
     <string name="wind_speed">Windstärke</string>
     <string name="wind_gusts">Windböen</string>
     <string name="wind_direction">Windrichtung</string>
+    <string name="wind_direction_arrow">Pfeil</string>
+    <string name="wind_direction_strength">Pfeil mit Stärke</string>
+    <string name="wind_direction_letters">Buchstaben</string>
+    <string name="wind_direction_degrees">Grad</string>
+    <string name="wind_direction_note">Pfeile zeigen, wohin der Wind weht. Buchstaben und Grad geben an, woher er kommt.</string>
     <string name="real_temperature">Reale Temperatur</string>
     <string name="wind_chill">Windchill</string>
     <string name="freezing_level">0° Isotherm</string>
